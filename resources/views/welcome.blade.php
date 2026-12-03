@@ -255,7 +255,7 @@
                                 <i class="fa-solid fa-globe text-xl text-[#b85000] shrink-0"></i>
                                 <div class="min-w-0">
                                     <span class="block t-small font-bold text-[#103040]">ربط فوري للنطاق</span>
-                                    <span class="block t-small text-[#425661] truncate">store.fekrty.com</span>
+                                    <span class="block t-small text-[#425661] truncate">store.{{ config('app.main_domain', 'fakrtak.com') }}</span>
                                 </div>
                             </div>
                             <span class="t-small font-bold text-[#103040] shrink-0">نشط</span>

@@ -627,7 +627,7 @@ class Site extends Model
             return "http://{$sub}.localhost{$portSuffix}";
         }
 
-        return $scheme . "{$sub}." . config('app.main_domain', 'fekrty.com');
+        return $scheme . "{$sub}." . config('app.main_domain', 'fakrtak.com');
     }
 
     /**

@@ -160,7 +160,7 @@
                             </span>
                         </div>
                         <div class="flex items-center justify-between text-xs text-[#475b66]">
-                            <span class="truncate max-w-[130px] dir-ltr">{{ $site->slug }}.fekrty.com</span>
+                            <span class="truncate max-w-[130px] dir-ltr">{{ $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
                             <a href="{{ $site->public_url }}" target="_blank" class="text-[#1f6fa8] hover:text-[#103040] font-semibold inline-flex items-center gap-1 transition shrink-0">
                                 <span>معاينة</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -1469,7 +1469,7 @@
                                         <label class="block text-xs font-semibold text-[#103040] mb-1">النطاق الفرعي المجاني (Subdomain)</label>
                                         <div class="flex items-center gap-1.5 dir-ltr">
                                             <input type="text" name="subdomain" value="{{ $site->subdomain ?? $site->slug }}" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white font-mono">
-                                            <span class="text-xs text-[#475b66] font-mono">.fekrty.com</span>
+                                            <span class="text-xs text-[#475b66] font-mono">.{{ config('app.main_domain', 'fakrtak.com') }}</span>
                                         </div>
                                     </div>
                                     <div>
@@ -1493,9 +1493,9 @@
                                                 <span class="text-[#475b66] block text-[11px] font-sans">Type / Host:</span>
                                                 <strong class="text-[#103040]">CNAME &bull; www</strong>
                                                 <span class="text-[#475b66] block text-[11px] font-sans mt-1">Points to:</span>
-                                                <span class="text-[#047857] font-bold">{{ $site->subdomain ?? $site->slug }}.fekrty.com</span>
+                                                <span class="text-[#047857] font-bold">{{ $site->subdomain ?? $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
                                             </div>
-                                            <button type="button" onclick="copyTextValue('{{ $site->subdomain ?? $site->slug }}.fekrty.com', 'تم نسخ قيمة CNAME')" class="p-2 rounded-lg border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] hover:bg-[#f5f7fa]" title="نسخ القيمة"><i class="fa-regular fa-copy"></i></button>
+                                            <button type="button" onclick="copyTextValue('{{ $site->subdomain ?? $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}', 'تم نسخ قيمة CNAME')" class="p-2 rounded-lg border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] hover:bg-[#f5f7fa]" title="نسخ القيمة"><i class="fa-regular fa-copy"></i></button>
                                         </div>
                                         <div class="bg-white p-3 rounded-lg border border-[#e2e8f0] flex items-center justify-between gap-2">
                                             <div>
@@ -1559,7 +1559,7 @@
                                                 <p id="livePreviewDesc" class="text-xs text-[#475b66] line-clamp-2">
                                                     {{ $site->og_description ?? $site->tagline ?? 'تواصل معنا مباشرة عبر واتساب واستفد من خدماتنا.' }}
                                                 </p>
-                                                <span class="text-[11px] font-mono text-[#475b66] dir-ltr block pt-1">{{ $site->slug }}.fekrty.com</span>
+                                                <span class="text-[11px] font-mono text-[#475b66] dir-ltr block pt-1">{{ $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
                                             </div>
                                         </div>
                                     </div>

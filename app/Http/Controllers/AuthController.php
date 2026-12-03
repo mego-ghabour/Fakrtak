@@ -132,7 +132,9 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('tenant.dashboard')->with('success', "مبروك يا {$user->name}! تم إطلاق موقعك بنجاح على رابط: {$site->subdomain}.fekrty.com باشتراك دائم ومباشر.");
+        $mainDomain = config('app.main_domain', 'fakrtak.com');
+
+        return redirect()->route('tenant.dashboard')->with('success', "مبروك يا {$user->name}! تم إطلاق موقعك بنجاح على رابط: {$site->subdomain}.{$mainDomain} باشتراك دائم ومباشر.");
     }
 
     /**
