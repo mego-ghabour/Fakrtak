@@ -1,0 +1,2009 @@
+{
+ "url": ".taste-skill/dashboard_before.html",
+ "at": "2026-12-03T11:38:38.770Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 2,
+   "filled": [
+    0.8,
+    0.78
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 983,
+     "screens": 1.1,
+     "words": 227,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 2,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 24,
+     "vw": 1.7,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.33,
+     "top": 77,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "lines": 1,
+     "size": 24,
+     "font": "IBM Plex Sans Arabic"
+    },
+    "headings": [],
+    "headingSummary": {
+     "count": 0,
+     "maxLines": 0,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "IBM Plex Sans Arabic",
+       "share": 0.94,
+       "mono": false
+      },
+      {
+       "family": "IBM Plex Mono",
+       "share": 0.06,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      18,
+      24,
+      26
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "IBM Plex Sans Arabic",
+      "size": 12,
+      "leading": 1.33,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 4.8
+     },
+     "measureChars": 54,
+     "max": {
+      "size": 26,
+      "vw": 1.8,
+      "font": "IBM Plex Sans Arabic",
+      "text": "1"
+     },
+     "monoShare": 0.06,
+     "monoProseShare": 0.06,
+     "monoFamilies": [
+      "IBM Plex Mono"
+     ],
+     "monoSamples": [
+      "WaaS Platform",
+      "sajed-demo.fekrty",
+      "2",
+      "rowad@corp.com",
+      "http://sajed-demo.localhost:8000"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.11,
+     "centerShare": 0.2,
+     "smallText": 48
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f9fbfc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.33,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f9fbfc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.33,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 24,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#94a3b8",
+       "share": 0.25
+      },
+      {
+       "color": "#0f172a",
+       "share": 0.24
+      },
+      {
+       "color": "#64748b",
+       "share": 0.19
+      },
+      {
+       "color": "#475569",
+       "share": 0.15
+      },
+      {
+       "color": "#334155",
+       "share": 0.09
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#334155"
+     },
+     "lowContrast": [
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 12,
+       "fg": "#34d399",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "WaaS Platform",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "نظرة عامة",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "المتجر والعملاء",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "التصميم والمحتوى",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 11,
+     "radius": 8,
+     "height": 34,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 1,
+     "upper": 0,
+     "heroLabels": [
+      "نظرة عامة",
+      "تصميم المتجر (محرر مرئي) استوديو",
+      "تصميم المتجر (محرر مرئي)",
+      "نسخ الرابط",
+      "زيارة الموقع"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 5,
+     "hairlineSamples": [
+      "aside#sidebarDrawer.fixed.lg:sticky 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "div.flex.flex-col 1070px",
+      "div.pt-8.mt-10 1070px"
+     ],
+     "outlinedBoxes": 9,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 9,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 158
+      },
+      {
+       "count": 3,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 519
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 0,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "ibm plex mono",
+     "ibm plex sans arabic",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 983,
+    "margins": {
+     "left": 74,
+     "right": 12
+    },
+    "sections": [
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 296,
+      "height": 122,
+      "words": 29,
+      "media": 0,
+      "middle": 149,
+      "heading": {
+       "text": "0%",
+       "size": 26,
+       "tag": "div"
+      },
+      "left": 186,
+      "right": 334,
+      "textLeft": 186,
+      "textRight": 334,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 442,
+      "height": 196,
+      "words": 39,
+      "media": 0,
+      "middle": 96,
+      "heading": {
+       "text": "أدوات التسويق ونشر المتجر",
+       "size": 14,
+       "tag": "h3"
+      },
+      "left": 89,
+      "right": 334,
+      "textLeft": 89,
+      "textRight": 334,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.space-y-4",
+      "tag": "div",
+      "top": 662,
+      "height": 175,
+      "words": 31,
+      "media": 0,
+      "middle": 262,
+      "heading": {
+       "text": "أحدث الاستفسارات وطلبات العملاء",
+       "size": 14,
+       "tag": "h3"
+      },
+      "left": 57,
+      "right": 313,
+      "textLeft": 57,
+      "textRight": 313,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "نظرة عامة على المتجر",
+      "size": 24,
+      "top": 77,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 808,
+      "n": 1
+     },
+     {
+      "x": 923,
+      "n": 1
+     },
+     {
+      "x": 934,
+      "n": 1
+     },
+     {
+      "x": 956,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 12,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.07,
+    "voidBox": {
+     "x": 180,
+     "y": 600,
+     "w": 720,
+     "h": 120
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#f9fbfc",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 57,
+     "right": 12
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 24,
+     "vw": 1.7,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.33,
+     "top": 77,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 3,
+     "firstScreen": 3,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 10,
+     "radii": [
+      [
+       12,
+       5
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       16,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 26
+    },
+    "rows": {
+     "count": 1,
+     "median": 81
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.84,
+     "tiny": 20,
+     "tinySamples": [
+      "WaaS Platform 10px",
+      "نشط ويعمل 10px",
+      "sajed-demo.fekrty 10px",
+      "استوديو 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      24,
+      26
+     ]
+    },
+    "title": {
+     "text": "نظرة عامة على المتجر",
+     "size": 24,
+     "top": 77
+    },
+    "colourShare": 0
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 2,
+   "filled": [
+    0.82,
+    0.88
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 1278,
+     "screens": 1.2,
+     "words": 231,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 2,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 24,
+     "vw": 3.1,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.33,
+     "top": 134,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "lines": 1,
+     "size": 24,
+     "font": "IBM Plex Sans Arabic"
+    },
+    "headings": [
+     {
+      "text": "1",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 3.4,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.38,
+      "top": 482,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 3.4,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.38,
+      "top": 483,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 3.4,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.38,
+      "top": 604,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "0%",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 26,
+      "vw": 3.4,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.38,
+      "top": 604,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "IBM Plex Sans Arabic",
+       "share": 0.95,
+       "mono": false
+      },
+      {
+       "family": "IBM Plex Mono",
+       "share": 0.05,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      18,
+      24,
+      26
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "IBM Plex Sans Arabic",
+      "size": 12,
+      "leading": 1.33,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 4.8
+     },
+     "measureChars": 54,
+     "max": {
+      "size": 26,
+      "vw": 3.4,
+      "font": "IBM Plex Sans Arabic",
+      "text": "1"
+     },
+     "monoShare": 0.05,
+     "monoProseShare": 0.05,
+     "monoFamilies": [
+      "IBM Plex Mono"
+     ],
+     "monoSamples": [
+      "WaaS Platform",
+      "sajed-demo.fekrty",
+      "2",
+      "rowad@corp.com",
+      "http://sajed-demo.localhost:8000"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.11,
+     "centerShare": 0.2,
+     "smallText": 48
+    },
+    "eyebrows": [
+     {
+      "text": "إجمالي الزيارات والمشاهدات",
+      "above": "1",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 462
+     },
+     {
+      "text": "نقرات طلبات الواتساب",
+      "above": "0",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 463
+     },
+     {
+      "text": "طلبات واستفسارات النماذج",
+      "above": "0",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 584
+     },
+     {
+      "text": "معدل التحويل البيعي",
+      "above": "0%",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 584
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f9fbfc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.33,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f9fbfc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.33,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 81,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#0f172a",
+       "share": 0.25
+      },
+      {
+       "color": "#94a3b8",
+       "share": 0.24
+      },
+      {
+       "color": "#64748b",
+       "share": 0.18
+      },
+      {
+       "color": "#475569",
+       "share": 0.14
+      },
+      {
+       "color": "#334155",
+       "share": 0.1
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#334155"
+     },
+     "lowContrast": [
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 12,
+       "fg": "#34d399",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "WaaS Platform",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "نظرة عامة",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "المتجر والعملاء",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "التصميم والمحتوى",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 12,
+     "inHero": 12,
+     "radius": 8,
+     "height": 34,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 1,
+     "upper": 0,
+     "heroLabels": [
+      "المتجر الحي",
+      "نظرة عامة",
+      "تصميم المتجر (محرر مرئي) استوديو",
+      "تصميم المتجر (محرر مرئي)",
+      "نسخ الرابط"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 9,
+     "hairlineSamples": [
+      "header.lg:hidden.bg-white 768px",
+      "aside#sidebarDrawer.fixed.lg:sticky 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "div.flex.flex-col 662px"
+     ],
+     "outlinedBoxes": 9,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 9,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 215
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 442
+      },
+      {
+       "count": 3,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 785
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 61,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "ibm plex mono",
+     "ibm plex sans arabic",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 1278,
+    "margins": {
+     "left": 53,
+     "right": 53
+    },
+    "sections": [
+     {
+      "sel": "div.bg-[#f9fbfc].border",
+      "tag": "div",
+      "top": 215,
+      "height": 202,
+      "words": 36,
+      "media": 0,
+      "middle": 56,
+      "heading": {
+       "text": "مجموعة ساجد للأعمال والحلول المتكاملة",
+       "size": 18,
+       "tag": "h2"
+      },
+      "left": 74,
+      "right": 74,
+      "textLeft": 87,
+      "textRight": 74,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 441,
+      "height": 243,
+      "words": 29,
+      "media": 0,
+      "middle": 201,
+      "heading": {
+       "text": "0%",
+       "size": 26,
+       "tag": "div"
+      },
+      "left": 246,
+      "right": 74,
+      "textLeft": 246,
+      "textRight": 74,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 708,
+      "height": 229,
+      "words": 39,
+      "media": 0,
+      "middle": 62,
+      "heading": {
+       "text": "أدوات التسويق ونشر المتجر",
+       "size": 14,
+       "tag": "h3"
+      },
+      "left": 85,
+      "right": 74,
+      "textLeft": 85,
+      "textRight": 74,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.space-y-4",
+      "tag": "div",
+      "top": 961,
+      "height": 175,
+      "words": 31,
+      "media": 0,
+      "middle": 108,
+      "heading": {
+       "text": "أحدث الاستفسارات وطلبات العملاء",
+       "size": 14,
+       "tag": "h3"
+      },
+      "left": 53,
+      "right": 53,
+      "textLeft": 53,
+      "textRight": 53,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "نظرة عامة على المتجر",
+      "size": 24,
+      "top": 134,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 466,
+      "n": 1
+     },
+     {
+      "x": 511,
+      "n": 1
+     },
+     {
+      "x": 522,
+      "n": 1
+     },
+     {
+      "x": 544,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 12,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#f9fbfc",
+    "sidebar": null,
+    "topbar": {
+     "h": 61
+    },
+    "canvas": {
+     "left": 53,
+     "right": -244
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 24,
+     "vw": 3.1,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.33,
+     "top": 134,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 3,
+     "firstScreen": 3,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 13,
+     "radii": [
+      [
+       12,
+       5
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       16,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 2,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 28,
+       "radius": "8px"
+      },
+      {
+       "hue": 222,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 26
+    },
+    "rows": {
+     "count": 1,
+     "median": 81
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.84,
+     "tiny": 20,
+     "tinySamples": [
+      "WaaS Platform 10px",
+      "نشط ويعمل 10px",
+      "sajed-demo.fekrty 10px",
+      "استوديو 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      24,
+      26
+     ]
+    },
+    "title": {
+     "text": "نظرة عامة على المتجر",
+     "size": 24,
+     "top": 134
+    },
+    "colourShare": 0.001
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 2,
+   "filled": [
+    0.86,
+    0.92
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 1629,
+     "screens": 1.9,
+     "words": 231,
+     "img": 4,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 2,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 20,
+     "vw": 5.1,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.4,
+     "top": 114,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "lines": 1,
+     "size": 20,
+     "font": "IBM Plex Sans Arabic"
+    },
+    "headings": [
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 6.7,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.31,
+      "top": 591,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "1",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 6.7,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.31,
+      "top": 606,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "0%",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 26,
+      "vw": 6.7,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.31,
+      "top": 727,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 26,
+      "vw": 6.7,
+      "font": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.5,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.31,
+      "top": 743,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "IBM Plex Sans Arabic",
+       "share": 0.95,
+       "mono": false
+      },
+      {
+       "family": "IBM Plex Mono",
+       "share": 0.05,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      26
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "IBM Plex Sans Arabic",
+      "size": 12,
+      "leading": 1.33,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 4.8
+     },
+     "measureChars": 35,
+     "max": {
+      "size": 26,
+      "vw": 6.7,
+      "font": "IBM Plex Sans Arabic",
+      "text": "1"
+     },
+     "monoShare": 0.05,
+     "monoProseShare": 0.05,
+     "monoFamilies": [
+      "IBM Plex Mono"
+     ],
+     "monoSamples": [
+      "WaaS Platform",
+      "sajed-demo.fekrty",
+      "2",
+      "rowad@corp.com",
+      "http://sajed-demo.localhost:8000"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.11,
+     "centerShare": 0.2,
+     "smallText": 48
+    },
+    "eyebrows": [
+     {
+      "text": "نقرات طلبات الواتساب",
+      "above": "0",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 571
+     },
+     {
+      "text": "إجمالي الزيارات والمشاهدات",
+      "above": "1",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 570
+     },
+     {
+      "text": "معدل التحويل البيعي",
+      "above": "0%",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 707
+     },
+     {
+      "text": "طلبات واستفسارات النماذج",
+      "above": "0",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 707
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f9fbfc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.33,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f9fbfc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.33,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 73,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#0f172a",
+       "share": 0.25
+      },
+      {
+       "color": "#94a3b8",
+       "share": 0.24
+      },
+      {
+       "color": "#64748b",
+       "share": 0.18
+      },
+      {
+       "color": "#475569",
+       "share": 0.14
+      },
+      {
+       "color": "#334155",
+       "share": 0.1
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#334155"
+     },
+     "lowContrast": [
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 12,
+       "fg": "#34d399",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "WaaS Platform",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "نظرة عامة",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "المتجر والعملاء",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      },
+      {
+       "text": "التصميم والمحتوى",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#94a3b8",
+       "bg": "#f9fbfc"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 12,
+     "inHero": 9,
+     "radius": 8,
+     "height": 50,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 1,
+     "upper": 0,
+     "heroLabels": [
+      "المتجر الحي",
+      "نظرة عامة",
+      "تصميم المتجر (محرر مرئي) استوديو",
+      "تصميم المتجر (محرر مرئي)",
+      "نسخ الرابط"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 6,
+     "hairlineSamples": [
+      "header.lg:hidden.bg-white 390px",
+      "aside#sidebarDrawer.fixed.lg:sticky 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "div.flex.flex-col 324px"
+     ],
+     "outlinedBoxes": 9,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 9,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 257
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 550
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 61,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "ibm plex mono",
+     "ibm plex sans arabic",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 1629,
+    "margins": {
+     "left": 43,
+     "right": 33
+    },
+    "sections": [
+     {
+      "sel": "div.flex.flex-col",
+      "tag": "div",
+      "top": 94,
+      "height": 139,
+      "words": 16,
+      "media": 0,
+      "middle": 23,
+      "heading": {
+       "text": "نظرة عامة على المتجر",
+       "size": 20,
+       "tag": "h1"
+      },
+      "left": 72,
+      "right": 33,
+      "textLeft": 72,
+      "textRight": 33,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div#tab-overview.tab-content.space-y-6",
+      "tag": "div",
+      "top": 257,
+      "height": 1226,
+      "words": 135,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "0%",
+       "size": 26,
+       "tag": "div"
+      },
+      "left": 33,
+      "right": 33,
+      "textLeft": 33,
+      "textRight": 33,
+      "fullBleed": false,
+      "footer": true,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "نظرة عامة على المتجر",
+      "size": 20,
+      "top": 114,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 186,
+      "n": 2
+     },
+     {
+      "x": 108,
+      "n": 1
+     },
+     {
+      "x": 164,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 12,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#f9fbfc",
+    "sidebar": null,
+    "topbar": {
+     "h": 61
+    },
+    "canvas": {
+     "left": 34,
+     "right": -244
+    },
+    "hero": {
+     "text": "نظرة عامة على المتجر",
+     "words": 4,
+     "chars": 20,
+     "lines": 1,
+     "size": 20,
+     "vw": 5.1,
+     "font": "IBM Plex Sans Arabic",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.4,
+     "top": 114,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 3,
+     "firstScreen": 3,
+     "ragged": [
+      {
+       "diff": 1457,
+       "top": 74
+      }
+     ],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 14,
+     "radii": [
+      [
+       12,
+       5
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       16,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 2,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 28,
+       "radius": "8px"
+      },
+      {
+       "hue": 222,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 26
+    },
+    "rows": {
+     "count": 1,
+     "median": 81
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.9,
+     "tiny": 20,
+     "tinySamples": [
+      "WaaS Platform 10px",
+      "نشط ويعمل 10px",
+      "sajed-demo.fekrty 10px",
+      "استوديو 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      20,
+      26
+     ]
+    },
+    "title": {
+     "text": "نظرة عامة على المتجر",
+     "size": 20,
+     "top": 114
+    },
+    "colourShare": 0.001
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "contrast",
+   "width": 1440,
+   "message": "Unreadable text: \"نشط ويعمل\" 1.9:1 (#34d399 on #ffffff); \"نشط ويعمل\" 1.9:1 (#34d399 on #f9fbfc); \"WaaS Platform\" 2.5:1 (#94a3b8 on #f9fbfc); \"نظرة عامة\" 2.5:1 (#94a3b8 on #f9fbfc)",
+   "fix": "Raise contrast to at least 4.5:1 for text, 3:1 for large display.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "tiny-text",
+   "width": 1440,
+   "message": "20 text blocks under 11px: WaaS Platform 10px, نشط ويعمل 10px, sajed-demo.fekrty 10px, استوديو 10px.",
+   "fix": "Nothing below 11px; secondary text 12px, data 13–14px.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\dashboard_before_inspect\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

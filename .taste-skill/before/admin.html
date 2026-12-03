@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المواقع والعملاء - فكرتي WaaS</title>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* Taste-skill anti-slop selection */
+        ::selection {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex antialiased">
+
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobileDrawerOverlay" onclick="toggleAdminDrawer()" class="fixed inset-0 bg-slate-950/40 z-40 hidden md:hidden"></div>
+
+    <!-- Admin Lateral Sidebar (RTL: right side) -->
+    <aside id="adminSidebar" class="fixed inset-y-0 right-0 w-64 bg-white border-l border-slate-200 z-50 flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 translate-x-full">
+        <!-- Top Brand Header -->
+        <div class="p-5 border-b border-slate-200">
+            <div class="flex items-center justify-between">
+                <a href="http://localhost:8000/admin/sites" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-lg">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <span class="text-base font-extrabold text-slate-900 block leading-tight">فكرتي WaaS</span>
+                        <span class="text-[11px] font-semibold text-slate-500 block">إدارة المنصة والمواقع</span>
+                    </div>
+                </a>
+                <button onclick="toggleAdminDrawer()" class="md:hidden text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">نطاق الإدارة</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">Super Admin</span>
+            </div>
+        </div>
+
+        <!-- Sidebar Navigation Menu -->
+        <nav class="p-3 flex-1 overflow-y-auto space-y-1">
+            <a href="http://localhost:8000/admin/sites" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-slate-100">
+                <i class="fa-solid fa-cubes text-sm"></i>
+                <span>المواقع المنشأة</span>
+            </a>
+
+            <a href="http://localhost:8000/admin/sites/create" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition text-slate-700 hover:bg-slate-100">
+                <i class="fa-solid fa-plus text-sm"></i>
+                <span>إطلاق موقع جديد</span>
+            </a>
+
+            <a href="http://localhost:8000/admin/sites#themes-catalog" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-palette text-sm"></i>
+                <span>كتالوج الثيمات الـ 10</span>
+            </a>
+
+            <div class="pt-4 pb-2 px-3">
+                <span class="text-[10px] font-bold text-slate-400">بوابات المنصة</span>
+            </div>
+
+            <a href="http://localhost:8000/dashboard" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-store text-sm text-slate-500"></i>
+                    <span>بوابة التاجر (Merchant)</span>
+                </div>
+                <i class="fa-solid fa-arrow-left text-[10px] text-slate-400"></i>
+            </a>
+
+            <a href="http://localhost:8000" target="_blank" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-globe text-sm text-slate-500"></i>
+                    <span>واجهة المنصة الرئيسية</span>
+                </div>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+            </a>
+        </nav>
+
+        <!-- Sidebar User Footer -->
+        <div class="p-3 border-t border-slate-200 bg-slate-50">
+                            <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+                            ا
+                        </div>
+                        <div class="min-w-0">
+                            <span class="font-bold text-xs text-slate-900 block truncate">المدير العام (Super Admin)</span>
+                            <span class="text-[10px] text-slate-500 block truncate">admin@fekrty.com</span>
+                        </div>
+                    </div>
+
+                    <form action="http://localhost:8000/logout" method="POST" class="shrink-0">
+                        <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="تسجيل الخروج">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+                    </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <!-- Top Header Bar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAdminDrawer()" class="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500 hidden sm:inline">لوحة الإدارة /</span>
+                    <h1 class="text-sm font-bold text-slate-900">المواقع المنشأة</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="http://localhost:8000/admin/sites/create" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+                    <i class="fa-solid fa-plus text-[11px]"></i>
+                    <span>موقع جديد</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Alerts -->
+        <div class="px-4 sm:px-6 lg:px-8 pt-4">
+            
+                    </div>
+
+        <!-- Workspace Page Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            <div class="space-y-6">
+
+    <!-- KPI Strip (Type, not tiles) -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">نظام إدارة ومواقع العملاء (WaaS)</h2>
+                <p class="text-xs text-slate-500 mt-1">مراقبة المواقع المنشأة، حالة الاشتراكات، والتحكم الفوري في النطاقات والثيمات.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="http://localhost:8000/admin/sites/create" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>إطلاق موقع جديد</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-200">
+            <div class="space-y-1">
+                <span class="text-xs text-slate-500 block font-medium">إجمالي المواقع المنشأة</span>
+                <span class="text-3xl font-extrabold text-slate-900 tabular-nums">17</span>
+            </div>
+            <div class="space-y-1 border-r border-slate-200 pr-4">
+                <span class="text-xs text-slate-500 block font-medium">المواقع النشطة حالياً</span>
+                <span class="text-3xl font-extrabold text-emerald-700 tabular-nums">17</span>
+            </div>
+            <div class="space-y-1 border-r border-slate-200 pr-4">
+                <span class="text-xs text-slate-500 block font-medium">المواقع المجمدة (معلقة)</span>
+                <span class="text-3xl font-extrabold text-amber-700 tabular-nums">0</span>
+            </div>
+            <div class="space-y-1 border-r border-slate-200 pr-4">
+                <span class="text-xs text-slate-500 block font-medium">الثيمات الحية في المنصة</span>
+                <span class="text-3xl font-extrabold text-slate-900 tabular-nums">11</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+        <form action="http://localhost:8000/admin/sites" method="GET" class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <div class="flex-1 flex flex-col sm:flex-row items-center gap-3">
+                <!-- Search input -->
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" name="search" value="" placeholder="ابحث باسم الموقع أو الرابط أو الهاتف..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl pr-9 pl-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:bg-white transition">
+                </div>
+
+                <!-- Activity Filter -->
+                <select name="business_type" onchange="this.form.submit()" class="w-full sm:w-44 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none focus:border-slate-400">
+                    <option value="all">كل الأنشطة التجارية</option>
+                                            <option value="restaurant" >
+                            المطاعم والكافيهات
+                        </option>
+                                            <option value="realestate" >
+                            العقارات والوساطة والمقاولات
+                        </option>
+                                            <option value="law" >
+                            المحاماة والاستشارات القانونية
+                        </option>
+                                            <option value="beauty" >
+                            الصالونات ومراكز التجميل والسبا
+                        </option>
+                                            <option value="medical" >
+                            العيادات والمراكز الطبية
+                        </option>
+                                            <option value="fitness" >
+                            النوادي والمدربين الرياضيين
+                        </option>
+                                            <option value="corporate" >
+                            الشركات والمؤسسات والتجارة العامة
+                        </option>
+                                            <option value="tech" >
+                            التقنية والبرمجيات وشركات SaaS
+                        </option>
+                                            <option value="portfolio" >
+                            المصورين والمستقلين وصناع المحتوى
+                        </option>
+                                            <option value="services" >
+                            الخدمات الفنية والصيانة المنزلية
+                        </option>
+                                            <option value="retail" >
+                            المتاجر والتجزئة والمنتجات الاستهلاكية
+                        </option>
+                                            <option value="other" >
+                            أخرى (نشاط تجاري مخصص / غير مدرج بالقائمة)
+                        </option>
+                                    </select>
+
+                <!-- Theme Filter -->
+                <select name="theme" onchange="this.form.submit()" class="w-full sm:w-44 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none focus:border-slate-400">
+                    <option value="all">كل قوالب التصميم (11)</option>
+                                            <option value="corporate" >
+                            مودرن إكسكتيف
+                        </option>
+                                            <option value="restaurant" >
+                            فايبرانت وورم
+                        </option>
+                                            <option value="realestate" >
+                            جريد شوكيس
+                        </option>
+                                            <option value="law" >
+                            كلاسيك إيليت
+                        </option>
+                                            <option value="medical" >
+                            كلين مينيمال
+                        </option>
+                                            <option value="fitness" >
+                            ديناميك دارك
+                        </option>
+                                            <option value="beauty" >
+                            سوفت إيليجانت
+                        </option>
+                                            <option value="portfolio" >
+                            سينماتيك فيجوال
+                        </option>
+                                            <option value="tech" >
+                            فيوتشر تك
+                        </option>
+                                            <option value="services" >
+                            فاست أكشن
+                        </option>
+                                            <option value="sajed" >
+                            ساجد
+                        </option>
+                                    </select>
+
+                <!-- Status Filter -->
+                <select name="status" onchange="this.form.submit()" class="w-full sm:w-40 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none focus:border-slate-400">
+                    <option value="all" >كل الحالات</option>
+                    <option value="active" >النشطة فقط</option>
+                    <option value="suspended" >المجمدة فقط</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                    بحث وتصفية
+                </button>
+                            </div>
+        </form>
+    </div>
+
+    <!-- Sites List Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h3 class="text-base font-extrabold text-slate-900">مواقع المنصة</h3>
+            <p class="text-xs text-slate-500">إدارة مباشرة لروابط النطاقات والتحكم السريع في حالات المواقع</p>
+        </div>
+        <span class="text-xs bg-slate-200 text-slate-700 px-3 py-1 rounded-full font-bold tabular-nums">
+            17 موقع
+        </span>
+    </div>
+
+    <!-- Sites Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #0f5c4d">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    مجموعة ساجد للأعمال والحلول المتكاملة
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">sajed-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/17/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            حضور رقمي رفيع يجمع بين الثقة والإتقان
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    الشركات والمؤسسات والتجارة العامة
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #0f5c4d"></span>
+                                    <span>ساجد</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966501122334</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/sajed-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/17/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-17" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" selected>
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/17/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/17" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع مجموعة ساجد للأعمال والحلول المتكاملة نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #e11d48">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    شركة المدار المتطورة للحلول اللوجستية
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">almadar-logistics-112.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/16/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            شريكك الاستراتيجي في سلاسل الإمداد والشحن السريع بالمملكة
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    المدير
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    الشركات والمؤسسات والتجارة العامة
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #d97706"></span>
+                                    <span>فاست أكشن</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966920011223</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/almadar-logistics-112" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/16/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-16" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" selected>
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/16/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/16" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع شركة المدار المتطورة للحلول اللوجستية نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #b45309">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    ابداع
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">abdaaa.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#fffbeb] text-[#92400e] border-[#fde68a]">
+                                ينتهي قريباً (6 يوم)
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/15/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            موقع تعريفي متكامل مع دعم واتساب ومعلومات التواصل.
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    ماجد غبور
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    أخرى (نشاط تجاري مخصص / غير مدرج بالقائمة)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #1d4ed8"></span>
+                                    <span>مودرن إكسكتيف</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">01007852746</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/abdaaa" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/15/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-15" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" selected>
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/15/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/15" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع ابداع نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #c2410c">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    مطعم ومشويات الباشا الشامي
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">restaurant-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/5/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    المطاعم والكافيهات
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #c2410c"></span>
+                                    <span>فايبرانت وورم</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966549988776</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/restaurant-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/5/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-5" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" selected>
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/5/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/5" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع مطعم ومشويات الباشا الشامي نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #0369a1">
+                                <i class="fa-solid fa-border-all"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    شركة رواسي للتطوير والتسويق العقاري
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">realestate-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/6/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            نخبة المشاريع السكنية والتجارية في أرقى أحياء العاصمة
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    العقارات والوساطة والمقاولات
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #0369a1"></span>
+                                    <span>جريد شوكيس</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966509988112</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/realestate-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/6/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-6" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" selected>
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/6/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/6" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع شركة رواسي للتطوير والتسويق العقاري نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #b45309">
+                                <i class="fa-solid fa-gem"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    شركة العدالة للمحاماة والاستشارات القانونية
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">law-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/7/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            حماية حقوقكم وصياغة استراتيجيات قانونية استباقية محكمة
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    المحاماة والاستشارات القانونية
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #b45309"></span>
+                                    <span>كلاسيك إيليت</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966504433221</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/law-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/7/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-7" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" selected>
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/7/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/7" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع شركة العدالة للمحاماة والاستشارات القانونية نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #be185d">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    مركز لمسة حرير للتجميل والعناية والسبا
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">beauty-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/8/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            تجربة استرخاء راقية وعناية متكاملة بجمالك وأناقتك
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    الصالونات ومراكز التجميل والسبا
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #be185d"></span>
+                                    <span>سوفت إيليجانت</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966557788990</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/beauty-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/8/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-8" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" selected>
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/8/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/8" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع مركز لمسة حرير للتجميل والعناية والسبا نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #0f766e">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    عيادات الدكتورة نورة لطب وتجميل الأسنان
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">medical-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/9/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            ابتسامتك المشرقة تبدأ من هنا بأحدث تقنيات الليزر الرقمي
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    العيادات والمراكز الطبية
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #0f766e"></span>
+                                    <span>كلين مينيمال</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966551122334</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/medical-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/9/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-9" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" selected>
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/9/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/9" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع عيادات الدكتورة نورة لطب وتجميل الأسنان نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #e11d48">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    نادي أبطال اللياقة وبناء الأجسام (FitPro)
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">fitness-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/10/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            بيئة تدريبية حماسية مع نخبة المدربين وأحدث الأجهزة العالمية
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    النوادي والمدربين الرياضيين
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #e11d48"></span>
+                                    <span>ديناميك دارك</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966503344556</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/fitness-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/10/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-10" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" selected>
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/10/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/10" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع نادي أبطال اللياقة وبناء الأجسام (FitPro) نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #1d4ed8">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    شركة الرواد للاستشارات الهندسية والمقاولات
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">corporate-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/11/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            نبني المستقبل بأعلى معايير الجودة والابتكار الهندسي
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    الشركات والمؤسسات والتجارة العامة
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #1d4ed8"></span>
+                                    <span>مودرن إكسكتيف</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966501234567</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/corporate-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/11/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-11" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" selected>
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/11/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/11" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع شركة الرواد للاستشارات الهندسية والمقاولات نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #0e7490">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    منصة سحاب للأنظمة السحابية والبرمجيات SaaS
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">tech-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/12/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            برمجيات سحابية ذكية تدير عملياتك وتضاعف نمو أعمالك
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    التقنية والبرمجيات وشركات SaaS
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #0e7490"></span>
+                                    <span>فيوتشر تك</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966508899001</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/tech-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/12/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-12" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" >
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" selected>
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/12/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/12" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع منصة سحاب للأنظمة السحابية والبرمجيات SaaS نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                                            <div class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between overflow-hidden group">
+                    <!-- Card Top Header -->
+                    <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0" style="background-color: #b45309">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-slate-900 transition">
+                                    استوديو عدسة المحترف للتصوير والإنتاج البصري
+                                </h4>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] text-slate-600 font-bold dir-ltr tabular-nums truncate">portfolio-demo.fekrty.com</span>
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Subscription Status & 1-Click Pause Toggle -->
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]">
+                                نشط ويعمل
+                            </span>
+                            
+                            <form action="http://localhost:8000/admin/sites/13/toggle-status" method="POST" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <button type="submit" 
+                                        class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        title="تجميد الموقع مؤقتاً">
+                                    <i class="fa-solid fa-pause text-[9px]"></i>
+                                    <span>تجميد</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            نوثق لحظاتكم المميزة وننتج محتوى بصري احترافي يأسر الأنظار
+                        </p>
+
+                        <!-- Theme Badge, Owner & Contact Info -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>العميل المالك:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    م. عبدالرحمن (شركة الرواد)
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>النشاط التجاري:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                                    المصورين والمستقلين وصناع المحتوى
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-slate-500">
+                                <span>قالب التصميم:</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: #b45309"></span>
+                                    <span>سينماتيك فيجوال</span>
+                                </span>
+                            </div>
+
+                                                            <div class="flex items-center justify-between text-slate-500">
+                                    <span>التواصل المباشر:</span>
+                                    <div class="flex items-center gap-2">
+                                                                                    <span class="text-emerald-700 font-semibold"><i class="fa-brands fa-whatsapp"></i> واتساب</span>
+                                                                                                                            <span class="text-slate-700 font-semibold dir-ltr tabular-nums">+966556677889</span>
+                                                                            </div>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <a href="http://localhost:8000/site/portfolio-demo" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Change Theme Dropdown/Form -->
+                            <form action="http://localhost:8000/admin/sites/13/switch-theme/PLACEHOLDER" method="POST" id="switch-theme-form-13" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <select onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-slate-300 text-slate-700 py-1.5 px-2 rounded-lg focus:outline-none focus:border-slate-500">
+                                    <option value="" disabled selected>تبديل الثيم...</option>
+                                                                            <option value="corporate" >
+                                            مودرن إكسكتيف (Modern Executive)
+                                        </option>
+                                                                            <option value="restaurant" >
+                                            فايبرانت وورم (Vibrant &amp; Warm)
+                                        </option>
+                                                                            <option value="realestate" >
+                                            جريد شوكيس (Grid Showcase)
+                                        </option>
+                                                                            <option value="law" >
+                                            كلاسيك إيليت (Classic Luxury)
+                                        </option>
+                                                                            <option value="medical" >
+                                            كلين مينيمال (Clean Minimal)
+                                        </option>
+                                                                            <option value="fitness" >
+                                            ديناميك دارك (Dynamic Dark)
+                                        </option>
+                                                                            <option value="beauty" >
+                                            سوفت إيليجانت (Soft Elegant)
+                                        </option>
+                                                                            <option value="portfolio" selected>
+                                            سينماتيك فيجوال (Cinematic Visual)
+                                        </option>
+                                                                            <option value="tech" >
+                                            فيوتشر تك (Future Tech)
+                                        </option>
+                                                                            <option value="services" >
+                                            فاست أكشن (Fast Action)
+                                        </option>
+                                                                            <option value="sajed" >
+                                            ساجد بريميوم (Sajed)
+                                        </option>
+                                                                    </select>
+                            </form>
+
+                            <a href="http://localhost:8000/admin/sites/13/edit" class="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="تعديل بيانات الموقع">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+
+                            <form action="http://localhost:8000/admin/sites/13" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف موقع استوديو عدسة المحترف للتصوير والإنتاج البصري نهائياً؟');" class="inline">
+                                <input type="hidden" name="_token" value="ysjELzR3FykqNyUU2Lwg9O4kql0uLvQvW0boDa0i" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition" title="حذف الموقع">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+
+        <div class="mt-6">
+            <nav role="navigation" aria-label="Pagination Navigation">
+
+        <div class="flex gap-2 items-center justify-between sm:hidden">
+
+                            <span class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 cursor-not-allowed leading-5 rounded-md dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600">
+                    &laquo; Previous
+                </span>
+            
+                            <a href="http://localhost:8000/admin/sites?page=2" rel="next" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-800 bg-white border border-gray-300 leading-5 rounded-md hover:text-gray-700 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-gray-100 active:text-gray-800 transition ease-in-out duration-150 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200 dark:focus:border-blue-700 dark:active:bg-gray-700 dark:active:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-900 dark:hover:text-gray-200">
+                    Next &raquo;
+                </a>
+            
+        </div>
+
+        <div class="hidden sm:flex-1 sm:flex sm:gap-2 sm:items-center sm:justify-between">
+
+            <div>
+                <p class="text-sm text-gray-700 leading-5 dark:text-gray-600">
+                    Showing
+                                            <span class="font-medium">1</span>
+                        to
+                        <span class="font-medium">12</span>
+                                        of
+                    <span class="font-medium">17</span>
+                    results
+                </p>
+            </div>
+
+            <div>
+                <span class="inline-flex rtl:flex-row-reverse shadow-sm rounded-md">
+
+                    
+                                            <span aria-disabled="true" aria-label="&amp;laquo; Previous">
+                            <span class="inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 cursor-not-allowed rounded-l-md leading-5 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+                        </span>
+                    
+                    
+                                            
+                        
+                        
+                                                                                                                        <span aria-current="page">
+                                        <span class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-700 bg-gray-200 border border-gray-300 cursor-default leading-5 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">1</span>
+                                    </span>
+                                                                                                                                <a href="http://localhost:8000/admin/sites?page=2" class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-700 bg-white border border-gray-300 leading-5 hover:text-gray-700 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-gray-100 active:text-gray-700 transition ease-in-out duration-150 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:text-gray-300 dark:active:bg-gray-700 dark:focus:border-blue-800 hover:bg-gray-100 dark:hover:bg-gray-900" aria-label="Go to page 2">
+                                        2
+                                    </a>
+                                                                                                        
+                    
+                                            <a href="http://localhost:8000/admin/sites?page=2" rel="next" class="inline-flex items-center px-2 py-2 -ml-px text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md leading-5 hover:text-gray-400 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-gray-100 active:text-gray-500 transition ease-in-out duration-150 dark:bg-gray-800 dark:border-gray-600 dark:active:bg-gray-700 dark:focus:border-blue-800 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-gray-300" aria-label="Next &amp;raquo;">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                                    </span>
+            </div>
+        </div>
+    </nav>
+
+        </div>
+    
+    <!-- Catalog of all 10 Themes -->
+    <div id="themes-catalog" class="pt-8 border-t border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">كتالوج الثيمات الجاهزة (10 ثيمات)</h3>
+                <p class="text-xs text-slate-500">اختر أي ثيم للبدء مباشرة بإنشاء موقع مخصص لنشاط عميلك</p>
+            </div>
+            <span class="text-xs bg-slate-200 text-slate-800 px-3 py-1 rounded-md font-bold">
+                محرك موحد يدعم كافة القطاعات
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #1d4ed8">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                الأكثر طلباً
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            مودرن إكسكتيف (Modern Executive)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Modern Executive</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            تصميم معماري منقسم 50/50 بأقسام منسقة، دليل خدمات ثنائي، ونموذج طلب عرض سعر رسمي.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الشركات والمؤسسات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المقاولات والاستشارات الهندسية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">التجارة والتجزئة</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الأنشطة المتنوعة</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=corporate" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #c2410c">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                حيوي وتفاعلي
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            فايبرانت وورم (Vibrant &amp; Warm)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Vibrant &amp; Warm</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            واجهة بصرية عريضة للمطاعم مع لوحة منيو أفقية، سلة طلب مجمعة عبر واتساب وحجز طاولات.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المطاعم والمشويات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الكافيهات والمحامص</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المخابز والحلويات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الأسر المنتجة والتموين</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=restaurant" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #0369a1">
+                                <i class="fa-solid fa-border-all"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                عرض شبكي
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            جريد شوكيس (Grid Showcase)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Grid Showcase</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            تصميم بانورامي عريض بصورة واجهة ممتدة وبطاقات عقارية مزدوجة واسعة لعرض الوحدات والمشاريع.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">التطوير العقاري والوساطة</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">إدارة الأملاك والمجمعات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">شركات الديكور والأثاث</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المعارض التجارية</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=realestate" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #b45309">
+                                <i class="fa-solid fa-gem"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                رسمي فخم
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            كلاسيك إيليت (Classic Luxury)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Classic Luxury</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            طابع رسمي رفيع بالأوبسيديان والذهبي والعاجي، يبرز الثقة والتخصصات وحجز الاستشارات السرية.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">مكاتب المحاماة والتحكيم</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الاستشارات المالية والضريبية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">شركات الاستشارات الإدارية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المكاتب التنفيذية</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=law" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #0f766e">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                بسيط ومريح
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            كلين مينيمال (Clean Minimal)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Clean Minimal</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            ألوان طبية هادئة ونقية مع مساحات بيضاء واسعة تركز على الوضوح المباشر وحجز المواعيد.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">العيادات والمراكز الطبية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">عيادات الأسنان والجلدية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المختبرات ومراكز التأهيل</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">مراكز التغذية والعلاج الطبيعي</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=medical" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #e11d48">
+                                <i class="fa-solid fa-bolt"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                داكن جريء
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            ديناميك دارك (Dynamic Dark)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Dynamic Dark</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            طابع رياضي داكن عالي التباين يبرز الباقات، الاشتراكات الشهرية والسنوية، وحجز الحصص التجريبية.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الأندية والصالات الرياضية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المدربون الشخصيون PT</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">مراكز الفنون القتالية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الأكاديميات الرياضية</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=fitness" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #be185d">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                أناقة ناعمة
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            سوفت إيليجانت (Soft Elegant)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Soft Elegant</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            تصميم بوتيك بإطارات مقوّسة وألوان عاجية ووردية ناعمة يبرز باقات العناية والسبا وحجز المواعيد.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">صالونات التجميل النسائية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">مراكز السبا والعناية بالبشرة</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">متاجر العطور ومستحضرات التجميل</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">تجهيز العرائس والأزياء</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=beauty" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #b45309">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                إبداعي بصري
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            سينماتيك فيجوال (Cinematic Visual)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Cinematic Visual</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            تصميم مجلة تحريرية بحواف حادة وجاليري سينمائي متباين يبرز الأعمال وباقات الإنتاج.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">استوديوهات التصوير والإنتاج</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المصممون والمستقلون</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">وكالات التسويق والإبداع</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المهندسون المعماريون</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=portfolio" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #0e7490">
+                                <i class="fa-solid fa-microchip"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                تقني عصري
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            فيوتشر تك (Future Tech)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Future Tech</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            واجهة SaaS متمركزة بإطار متصفح للنظام وشبكة بنتو داكنة لعرض البرمجيات والباقات وطلب الديمو.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">شركات البرمجيات وSaaS</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">تطبيقات الجوال والأنظمة السحابية</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الأمن السيبراني والاستضافة</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الوكالات التقنية والرقمية</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=tech" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #d97706">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                اتصال وطلب فوري
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            فاست أكشن (Fast Action)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Fast Action</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            تصميم استجابة فورية بنموذج طلب فني مدمج في الواجهة وأزرار اتصال مباشر على مدار الساعة.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الصيانة المنزلية والتشغيل</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">التكييف والكهرباء والسباكة</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">شركات التنظيف ومكافحة الآفات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">النقل والخدمات اللوجستية</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=services" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background-color: #0f5c4d">
+                                <i class="fa-solid fa-award"></i>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                ثيم ساجد الاحترافي
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-slate-900 transition">
+                            ساجد بريميوم (Sajed)
+                        </h4>
+                        <span class="text-[10px] text-slate-400 block mb-2">Sajed</span>
+                        <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                            ثيم احترافي راقٍ يتميز بهيدر مرن وفوتر تنفيذي فاخر متعدد الأعمدة مع تحكم كامل في الروابط، الشعار، وحسابات التواصل الاجتماعي.
+                        </p>
+                                                    <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                                <span class="text-[11px] font-bold text-slate-800 block">مناسب للأنشطة التالية:</span>
+                                <div class="flex flex-wrap gap-1">
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الشركات والمؤسسات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المتاجر والخدمات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">الاستشارات والعيادات</span>
+                                                                            <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">المشاريع المتنوعة</span>
+                                                                    </div>
+                            </div>
+                                            </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <a href="http://localhost:8000/admin/sites/create?theme=sajed" class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white transition">
+                            <span>استخدم هذا الثيم</span>
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+                    </div>
+    </div>
+</div>
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-8 text-center text-xs text-slate-500 mt-auto">
+            <p>منصة فكرتي WaaS &copy; 2026 - نظام إطلاق المواقع السريعة والمتوافقة مع كافة القطاعات</p>
+        </footer>
+    </div>
+
+    <!-- Script for mobile drawer -->
+    <script>
+        function toggleAdminDrawer() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('mobileDrawerOverlay');
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+    </script>
+    </body>
+</html>

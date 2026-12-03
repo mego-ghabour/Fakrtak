@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم ومشويات الباشا الشامي - أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1006/1006771.png">
+    
+    <!-- WhatsApp & Social Media Preview Cards (OpenGraph & Twitter Card) -->
+    <meta name="description" content="نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.">
+    <meta property="og:title" content="مطعم ومشويات الباشا الشامي - أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان">
+    <meta property="og:description" content="نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
+    <meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="http://restaurant-demo.localhost:8000">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="مطعم ومشويات الباشا الشامي">
+    <link rel="canonical" href="http://restaurant-demo.localhost:8000">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="مطعم ومشويات الباشا الشامي - أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان">
+    <meta name="twitter:description" content="نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.">
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
+
+    <!-- Schema.org JSON-LD Structured Data for Google Rich Snippets -->
+        <script type="application/ld+json">
+    {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "مطعم ومشويات الباشا الشامي",
+    "description": "نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.",
+    "url": "http://restaurant-demo.localhost:8000",
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+    "telephone": "+966549988776",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "الدمام - كورنيش الشرقية - مجمع الشاطئ الترفيهي",
+        "addressCountry": "SA"
+    }
+}
+    </script>
+
+    <!-- Google Arabic Fonts (Multi-Font Support) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800;900&family=Almarai:wght@300;400;700;800&family=Cairo:wght@300;400;600;700;800;900&family=Changa:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=Readex+Pro:wght@300;400;600;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #c2410c; /* taste-skill-ignore */
+            --primary-text: #ffffff; /* taste-skill-ignore */
+            --secondary: #0b1117; /* taste-skill-ignore */
+            --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+            --primary-border: color-mix(in srgb, var(--primary) 28%, transparent);
+            --gallery-bg: #ffffff;
+            --gallery-card: #f8fafc;
+            --gallery-text: #0f172a;
+            --gallery-muted: #475569;
+            --gallery-border: #e2e8f0;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            line-height: 1.65;
+        }
+        h1 {
+            line-height: 1.38 !important;
+        }
+        h2, h3, h4 {
+            line-height: 1.42 !important;
+        }
+        .dir-ltr {
+            direction: ltr;
+            unicode-bidi: embed;
+            display: inline-block;
+        }
+        .bg-primary { background-color: var(--primary); color: var(--primary-text); }
+        .text-primary { color: var(--primary); }
+        .border-primary { border-color: var(--primary); }
+        .bg-primary-soft { background-color: var(--primary-soft); color: var(--primary); }
+        .border-primary-soft { border-color: var(--primary-border); }
+        .hover\:bg-primary:hover { background-color: var(--primary); color: var(--primary-text); }
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-text);
+            transition: filter 180ms ease, transform 160ms ease;
+        }
+        .btn-primary:hover { filter: brightness(0.92); }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        .bg-secondary { background-color: var(--secondary); }
+        .text-secondary { color: var(--secondary); }
+
+        /* Smooth button transitions */
+        .btn-press:active {
+            transform: scale(0.98);
+        }
+    </style>
+
+    <style>
+    :root {
+        --gallery-bg: #f8fafc;
+        --gallery-card: #ffffff;
+        --gallery-text: #0f172a;
+        --gallery-muted: #475569;
+        --gallery-border: #e2e8f0;
+    }
+</style>
+
+    <!-- Ad Pixels & Analytics Tracking -->
+    
+    
+    
+    
+    </head>
+<body class="bg-[#fcfdfd] text-[#131416] antialiased selection:bg-slate-900 selection:text-white">
+
+    <!-- Merchant Announcement Bar (If configured by merchant) -->
+    
+    <!-- Admin / Owner Quick-Test Bar (Visible only when logged in as admin or site owner) -->
+    
+    <!-- Theme Specific Content -->
+    <!-- Corporate Swiss Executive Navbar -->
+<nav class="bg-white sticky top-0 z-30 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-lg bg-primary flex items-center justify-center font-bold text-lg shrink-0">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                        <div class="min-w-0">
+                <span class="font-black text-base sm:text-lg text-slate-950 block leading-snug truncate">مطعم ومشويات الباشا الشامي</span>
+                                    <span class="text-xs text-slate-600 hidden sm:block truncate">يومياً: 12:00 ظهراً - 1:30 بعد منتصف الليل</span>
+                            </div>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+            <a href="#about" class="hover:text-slate-950 transition">من نحن</a>
+                            <a href="#products" class="hover:text-slate-950 transition">الحلول والباقات</a>
+                                                <a href="#rfq" class="hover:text-slate-950 transition">عرض سعر رسمي</a>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+                            <a href="tel:+966549988776" class="hidden md:inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-slate-950 px-3 py-2 rounded-lg border border-slate-200 transition">
+                    <i class="fa-solid fa-phone text-primary"></i>
+                    <span class="dir-ltr tabular-nums">+966549988776</span>
+                </a>
+                                        <a href="https://wa.me/966549988776?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%A8%D8%AE%D8%B5%D9%88%D8%B5+%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%D9%83%D9%85+%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%88%D8%B6%D8%A9+%D8%B9%D9%84%D9%89+%D9%85%D9%88%D9%82%D8%B9+%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A" target="_blank" class="inline-flex items-center gap-2 btn-primary px-5 py-2.5 rounded-lg text-xs font-bold">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <span>طلب عرض سعر</span>
+                </a>
+                    </div>
+    </div>
+</nav>
+
+<!-- Dynamic Section Ordering Engine -->
+                            <!-- Swiss 50/50 Full-Bleed Architectural Split Hero -->
+            <section class="bg-[#f8fafc] border-b border-slate-200 overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                        <div class="lg:col-span-6 px-4 sm:px-6 lg:px-8 py-14 lg:py-24 flex flex-col justify-between space-y-8 text-right">
+                            <div class="space-y-6">
+                                                                    <p class="text-xs sm:text-sm font-bold text-primary flex items-center gap-2">
+                                        <span class="w-6 h-0.5 bg-primary inline-block"></span>
+                                        <span>لحوم طازجة بلدي 100% يومياً</span>
+                                    </p>
+                                
+                                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-950">
+                                    أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان
+                                </h1>
+
+                                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                                    نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.
+                                </p>
+
+                                <div class="flex flex-wrap items-center gap-3 pt-2">
+                                    <a href="#rfq" class="inline-flex items-center gap-2 btn-primary px-7 py-3.5 rounded-lg font-bold text-sm">
+                                        <i class="fa-solid fa-file-contract"></i>
+                                        <span>اطلب الآن عبر واتساب</span>
+                                    </a>
+
+                                                                            <a href="#products" class="inline-flex items-center gap-2 bg-white text-slate-900 border border-slate-300 hover:border-slate-900 px-6 py-3.5 rounded-lg font-bold text-sm transition">
+                                            <span>استعراض الباقات</span>
+                                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                                        </a>
+                                                                    </div>
+                            </div>
+
+                            <div class="pt-6 grid grid-cols-3 gap-6 border-t border-slate-200">
+                                <div>
+                                    <span class="text-2xl font-black text-slate-950 block tabular-nums">100%</span>
+                                    <span class="text-xs text-slate-600 mt-0.5 block">التزام بالمواصفات</span>
+                                </div>
+                                <div>
+                                    <span class="text-2xl font-black text-slate-950 block tabular-nums">+15 عاماً</span>
+                                    <span class="text-xs text-slate-600 mt-0.5 block">خبرة معتمدة بالسوق</span>
+                                </div>
+                                <div>
+                                    <span class="text-2xl font-black text-slate-950 block tabular-nums">+150</span>
+                                    <span class="text-xs text-slate-600 mt-0.5 block">مشروع منجز بنجاح</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full-Height Bleed Architectural Photo -->
+                        <div class="lg:col-span-6 relative min-h-[320px] lg:min-h-[560px] bg-slate-200">
+                                                            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" alt="مطعم ومشويات الباشا الشامي" class="w-full h-full object-cover">
+                                                    </div>
+                    </div>
+                </div>
+            </section>
+                                            <section id="about" class="py-16 lg:py-24 bg-white text-slate-950 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Clean Split Layout (Corporate, Medical, Tech, Fitness, Restaurant, Services) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                <div class="lg:col-span-6 space-y-5 text-right">
+                    <span class="text-xs font-bold text-primary block">من نحن</span>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-snug">نبذة عن مطعم ومشويات الباشا الشامي</h2>
+                    <p class="text-base text-slate-600 leading-relaxed whitespace-pre-line">نأخذكم في رحلة طهي أصيلة تعيد إليكم مذاق المشاوي الحلبية والمقبلات الشامية الفاخرة المحضرة بأجود المكونات الطازجة يومياً.</p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                                                    <a href="https://wa.me/966549988776?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%A8%D8%AE%D8%B5%D9%88%D8%B5+%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%D9%83%D9%85+%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%88%D8%B6%D8%A9+%D8%B9%D9%84%D9%89+%D9%85%D9%88%D9%82%D8%B9+%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A" target="_blank" class="inline-flex items-center gap-2 btn-primary px-6 py-3 rounded-lg text-xs font-bold">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>تواصل معنا الآن</span>
+                            </a>
+                                                                            <a href="tel:+966549988776" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-200 text-xs font-bold">
+                                <i class="fa-solid fa-phone text-primary"></i>
+                                <span class="dir-ltr tabular-nums">+966549988776</span>
+                            </a>
+                                            </div>
+                </div>
+                <div class="lg:col-span-6">
+                    <div class="rounded-xl overflow-hidden border border-slate-200 bg-[#f8fafc] p-2">
+                        <div class="rounded-xl overflow-hidden aspect-[16/10]">
+                            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" alt="نبذة عن مطعم ومشويات الباشا الشامي" loading="lazy" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+</section>
+                            <section id="stats" class="py-12 lg:py-16 bg-slate-950 text-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-right">
+                            <div class="border-r-2 border-primary pr-4 space-y-1">
+                    <span class="text-2xl sm:text-4xl font-black block tabular-nums">+25</span>
+                    <span class="text-xs sm:text-sm opacity-80 block">صنفاً طازجاً يومياً</span>
+                </div>
+                            <div class="border-r-2 border-primary pr-4 space-y-1">
+                    <span class="text-2xl sm:text-4xl font-black block tabular-nums">4.9/5</span>
+                    <span class="text-xs sm:text-sm opacity-80 block">تقييم ضيوفنا الكرام</span>
+                </div>
+                            <div class="border-r-2 border-primary pr-4 space-y-1">
+                    <span class="text-2xl sm:text-4xl font-black block tabular-nums">25 دقيقة</span>
+                    <span class="text-xs sm:text-sm opacity-80 block">متوسط تجهيز الطلب</span>
+                </div>
+                            <div class="border-r-2 border-primary pr-4 space-y-1">
+                    <span class="text-2xl sm:text-4xl font-black block tabular-nums">100%</span>
+                    <span class="text-xs sm:text-sm opacity-80 block">مكونات بلدية مختارة</span>
+                </div>
+                    </div>
+    </div>
+</section>
+                                        <section class="py-16 lg:py-20 bg-white border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 border border-slate-200 rounded-xl overflow-hidden bg-[#f8fafc] text-right">
+                        <div class="p-8 bg-white border-b md:border-b-0 md:border-l border-slate-200 space-y-3">
+                            <span class="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center text-base">
+                                <i class="fa-solid fa-stamp"></i>
+                            </span>
+                            <h3 class="font-bold text-lg text-slate-950">معايير هندسية وترخيص معتمد</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">كادر مهني مرخص ومعتمد لدى الجهات الرسمية والمنصات الهندسية والبلدية لضمان جودة التنفيذ.</p>
+                        </div>
+                        <div class="p-8 bg-white border-b md:border-b-0 md:border-l border-slate-200 space-y-3">
+                            <span class="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center text-base">
+                                <i class="fa-solid fa-timeline"></i>
+                            </span>
+                            <h3 class="font-bold text-lg text-slate-950">حوكمة زمنية صارمة للمشاريع</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">جداول زمنية واضحة ومحددة مع تقارير إنجاز دورية تضمن تسليم الأعمال دون أي تأخير.</p>
+                        </div>
+                        <div class="p-8 bg-white space-y-3">
+                            <span class="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center text-base">
+                                <i class="fa-solid fa-handshake"></i>
+                            </span>
+                            <h3 class="font-bold text-lg text-slate-950">ضمان شامل وتقارير استلام</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">تسليم كامل بكافة المخططات التنفيذية وشهادات الضمان الرسمية على المواد والأعمال.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+                                                        <section id="products" class="py-18 lg:py-24 bg-[#f8fafc] border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                        <div class="text-right space-y-2 max-w-xl">
+                            <span class="text-xs font-bold text-primary block">الباقات والحلول التعاقدية</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-950">الباقات الهندسية والخدمات المتاحة</h2>
+                            <p class="text-sm text-slate-600">اختر الباقة المناسبة واطلب دراسة مشروعك وتقديم العرض الفني والمالي مباشرة.</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="filterCorporate('all', this)" class="corporate-filter-btn px-4 py-2 rounded-lg text-xs font-bold btn-primary">
+                                كافة العروض
+                            </button>
+                                                                                                                            <button type="button" onclick="filterCorporate('الرئيسية', this)" class="corporate-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:border-slate-900 hover:text-slate-950 transition">
+                                        الرئيسية
+                                    </button>
+                                                                                    </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" id="corporateGrid">
+                                                    <article class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-slate-400 transition-colors flex flex-col justify-between group text-right" data-name="صينية مشويات الباشا الملكية العائلية (4-5 أفراد)" data-category="الرئيسية">
+                                <div>
+                                    <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="صينية مشويات الباشا الملكية العائلية (4-5 أفراد)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                                                                    <span class="absolute top-3 right-3 bg-slate-950 text-white text-xs font-bold px-3 py-1 rounded-md">
+                                                الأكثر طلباً
+                                            </span>
+                                                                                                                            <span class="absolute top-3 left-3 bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">
+                                                خصم 17%
+                                            </span>
+                                                                            </div>
+                                    <div class="p-6 space-y-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h3 class="font-bold text-slate-950 text-base leading-snug">صينية مشويات الباشا الملكية العائلية (4-5 أفراد)</h3>
+                                            <div class="text-left shrink-0">
+                                                                                                    <span class="text-base font-black text-primary block tabular-nums">199 ر.س</span>
+                                                    <span class="text-xs text-slate-500 line-through block tabular-nums">240 ر.س</span>
+                                                                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3 text-xs text-slate-600 py-2 border-y border-slate-100">
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> إشراف معتمد</span>
+                                            <span>&bull;</span>
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> تقرير فني</span>
+                                        </div>
+
+                                                                                    <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">تشكيلة كباب حلبي، أوصال نعيمي، شيش طاووق، ريش ضأن مع سيرفيس المقبلات الشامية والأرز البسمتي.</p>
+                                                                            </div>
+                                </div>
+
+                                <div class="p-6 pt-0">
+                                    <a href="https://api.whatsapp.com/send?phone=966549988776&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D8%B5%D9%8A%D9%86%D9%8A%D8%A9+%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D9%85%D9%84%D9%83%D9%8A%D8%A9+%D8%A7%D9%84%D8%B9%D8%A7%D8%A6%D9%84%D9%8A%D8%A9+%284-5+%D8%A3%D9%81%D8%B1%D8%A7%D8%AF%29%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+199+%D8%B1.%D8%B3%0A%F0%9F%8F%B7%EF%B8%8F+%2A%D8%AE%D8%B5%D9%85%3A%2A+17%25%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Frestaurant-demo.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="w-full inline-flex items-center justify-center gap-2 btn-primary font-bold text-xs py-3 rounded-lg">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>طلب استشارة أو تسعير عبر واتساب</span>
+                                    </a>
+                                </div>
+                            </article>
+                                                    <article class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-slate-400 transition-colors flex flex-col justify-between group text-right" data-name="كيلو كباب نعيمي بلدي مشوي على الفحم" data-category="الرئيسية">
+                                <div>
+                                    <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="كيلو كباب نعيمي بلدي مشوي على الفحم" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                                                                    <span class="absolute top-3 right-3 bg-slate-950 text-white text-xs font-bold px-3 py-1 rounded-md">
+                                                لحم طازج 100%
+                                            </span>
+                                                                                                                    </div>
+                                    <div class="p-6 space-y-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h3 class="font-bold text-slate-950 text-base leading-snug">كيلو كباب نعيمي بلدي مشوي على الفحم</h3>
+                                            <div class="text-left shrink-0">
+                                                                                                    <span class="text-base font-black text-slate-950 block tabular-nums">150 ر.س</span>
+                                                                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3 text-xs text-slate-600 py-2 border-y border-slate-100">
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> إشراف معتمد</span>
+                                            <span>&bull;</span>
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> تقرير فني</span>
+                                        </div>
+
+                                                                                    <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">متبل بالخلطة الشامية الأصلية ويقدم مع الخبز المحمص بالبيواز وصلصة الثومية الحارة.</p>
+                                                                            </div>
+                                </div>
+
+                                <div class="p-6 pt-0">
+                                    <a href="https://api.whatsapp.com/send?phone=966549988776&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D9%83%D9%8A%D9%84%D9%88+%D9%83%D8%A8%D8%A7%D8%A8+%D9%86%D8%B9%D9%8A%D9%85%D9%8A+%D8%A8%D9%84%D8%AF%D9%8A+%D9%85%D8%B4%D9%88%D9%8A+%D8%B9%D9%84%D9%89+%D8%A7%D9%84%D9%81%D8%AD%D9%85%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+150+%D8%B1.%D8%B3%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Frestaurant-demo.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="w-full inline-flex items-center justify-center gap-2 btn-primary font-bold text-xs py-3 rounded-lg">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>طلب استشارة أو تسعير عبر واتساب</span>
+                                    </a>
+                                </div>
+                            </article>
+                                                    <article class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-slate-400 transition-colors flex flex-col justify-between group text-right" data-name="بوكس ساندوتشات شاورما وشيش عائلي مع البطاطس والمقبلات" data-category="الرئيسية">
+                                <div>
+                                    <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="بوكس ساندوتشات شاورما وشيش عائلي مع البطاطس والمقبلات" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                                                                    <span class="absolute top-3 right-3 bg-slate-950 text-white text-xs font-bold px-3 py-1 rounded-md">
+                                                عرض توفير
+                                            </span>
+                                                                                                                            <span class="absolute top-3 left-3 bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">
+                                                خصم 22%
+                                            </span>
+                                                                            </div>
+                                    <div class="p-6 space-y-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h3 class="font-bold text-slate-950 text-base leading-snug">بوكس ساندوتشات شاورما وشيش عائلي مع البطاطس والمقبلات</h3>
+                                            <div class="text-left shrink-0">
+                                                                                                    <span class="text-base font-black text-primary block tabular-nums">69 ر.س</span>
+                                                    <span class="text-xs text-slate-500 line-through block tabular-nums">88 ر.س</span>
+                                                                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3 text-xs text-slate-600 py-2 border-y border-slate-100">
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> إشراف معتمد</span>
+                                            <span>&bull;</span>
+                                            <span class="flex items-center gap-1"><i class="fa-solid fa-check text-primary"></i> تقرير فني</span>
+                                        </div>
+
+                                                                                    <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">6 ساندوتشات صاج مقطعة عربي مع أصابع بطاطس مقرمشة وثومية ومخلل ومشروب لتر.</p>
+                                                                            </div>
+                                </div>
+
+                                <div class="p-6 pt-0">
+                                    <a href="https://api.whatsapp.com/send?phone=966549988776&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D8%A8%D9%88%D9%83%D8%B3+%D8%B3%D8%A7%D9%86%D8%AF%D9%88%D8%AA%D8%B4%D8%A7%D8%AA+%D8%B4%D8%A7%D9%88%D8%B1%D9%85%D8%A7+%D9%88%D8%B4%D9%8A%D8%B4+%D8%B9%D8%A7%D8%A6%D9%84%D9%8A+%D9%85%D8%B9+%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B7%D8%B3+%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A8%D9%84%D8%A7%D8%AA%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+69+%D8%B1.%D8%B3%0A%F0%9F%8F%B7%EF%B8%8F+%2A%D8%AE%D8%B5%D9%85%3A%2A+22%25%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Frestaurant-demo.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="w-full inline-flex items-center justify-center gap-2 btn-primary font-bold text-xs py-3 rounded-lg">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>طلب استشارة أو تسعير عبر واتساب</span>
+                                    </a>
+                                </div>
+                            </article>
+                                            </div>
+                </div>
+            </section>
+                                                                    <section id="process" class="py-16 lg:py-24 bg-[#f8fafc] text-slate-950 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 text-right">
+            <div class="space-y-2 max-w-2xl">
+                <span class="text-xs font-bold text-primary block">آلية العمل</span>
+                <h2 class="text-2xl sm:text-3xl font-black">خطوات واضحة وسريعة لإنجاز طلبك</h2>
+            </div>
+            <p class="text-sm text-slate-600 max-w-md">نحرص في مطعم ومشويات الباشا الشامي على تبسيط التجربة من أول تواصل وحتى التسليم النهائي.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-right">
+                            <div class="bg-[#f8fafc] rounded-xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-9 h-9 rounded-lg btn-primary font-black text-sm flex items-center justify-center tabular-nums">
+                            1
+                        </span>
+                        <span class="text-xs font-semibold text-slate-600">الخطوة 1</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-bold text-base sm:text-lg leading-snug">تصفح المنيو واختر أطباقك</h3>
+                                                    <p class="text-sm text-slate-600 leading-relaxed">استعرض القائمة المصورة وأضف الأصناف المفضلة إلى سلتك بضغطة زر.</p>
+                                            </div>
+                </div>
+                            <div class="bg-[#f8fafc] rounded-xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-9 h-9 rounded-lg btn-primary font-black text-sm flex items-center justify-center tabular-nums">
+                            2
+                        </span>
+                        <span class="text-xs font-semibold text-slate-600">الخطوة 2</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-bold text-base sm:text-lg leading-snug">أرسل طلبك عبر واتساب</h3>
+                                                    <p class="text-sm text-slate-600 leading-relaxed">يصل طلبك مجمّعاً بالأسعار والعنوان أو رقم الطاولة مباشرة للمطبخ.</p>
+                                            </div>
+                </div>
+                            <div class="bg-[#f8fafc] rounded-xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-9 h-9 rounded-lg btn-primary font-black text-sm flex items-center justify-center tabular-nums">
+                            3
+                        </span>
+                        <span class="text-xs font-semibold text-slate-600">الخطوة 3</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-bold text-base sm:text-lg leading-snug">تحضير طازج على الفحم</h3>
+                                                    <p class="text-sm text-slate-600 leading-relaxed">يبدأ الطهاة بتحضير وجبتك فورياً من أجود المكونات الطازجة.</p>
+                                            </div>
+                </div>
+                            <div class="bg-[#f8fafc] rounded-xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-9 h-9 rounded-lg btn-primary font-black text-sm flex items-center justify-center tabular-nums">
+                            4
+                        </span>
+                        <span class="text-xs font-semibold text-slate-600">الخطوة 4</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-bold text-base sm:text-lg leading-snug">توصيل ساخن أو ضيافة بالمقر</h3>
+                                                    <p class="text-sm text-slate-600 leading-relaxed">استلم طلبك ساخناً في وقت قياسي أو استمتع بالجلسات العائلية.</p>
+                                            </div>
+                </div>
+                    </div>
+    </div>
+</section>
+                                                                                    <section id="faq" class="py-16 lg:py-24 bg-white text-slate-950 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-4 space-y-3 text-right">
+                <span class="text-xs font-bold text-primary block">الأسئلة الشائعة</span>
+                <h2 class="text-2xl sm:text-3xl font-black">إجابات واضحة لأكثر استفساراتكم</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    لم تجد إجابتك هنا؟ تواصل معنا مباشرة عبر واتساب أو نموذج التواصل السريع.
+                </p>
+                                    <div class="pt-2">
+                        <a href="https://wa.me/966549988776?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%A8%D8%AE%D8%B5%D9%88%D8%B5+%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%D9%83%D9%85+%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%88%D8%B6%D8%A9+%D8%B9%D9%84%D9%89+%D9%85%D9%88%D9%82%D8%B9+%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A" target="_blank" class="inline-flex items-center gap-2 btn-primary px-5 py-2.5 rounded-lg text-xs font-bold">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <span>اسألنا عبر واتساب</span>
+                        </a>
+                    </div>
+                            </div>
+
+            <div class="lg:col-span-8 space-y-3 text-right">
+                                    <details class="group bg-[#f8fafc] rounded-xl border border-slate-200 overflow-hidden" open>
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-bold text-sm sm:text-base select-none">
+                            <span>هل تتوفر جلسات خاصة للعائلات والأفراد؟</span>
+                            <span class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-open:rotate-180">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-200">
+                            نعم، نوفر قسماً مستقلاً ومجهزاً للعائلات بخصوصية تامة، بالإضافة إلى صالة للأفراد وحجز طاولات مسبق.
+                        </div>
+                    </details>
+                                    <details class="group bg-[#f8fafc] rounded-xl border border-slate-200 overflow-hidden" >
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-bold text-sm sm:text-base select-none">
+                            <span>كم يستغرق تجهيز وتوصيل الطلبات؟</span>
+                            <span class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-open:rotate-180">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-200">
+                            تُحضر الطلبات فورياً وتستغرق عادة من 20 إلى 35 دقيقة حسب المنطقة وحجم الطلب.
+                        </div>
+                    </details>
+                                    <details class="group bg-[#f8fafc] rounded-xl border border-slate-200 overflow-hidden" >
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-bold text-sm sm:text-base select-none">
+                            <span>هل جميع اللحوم والمكونات طازجة يومياً؟</span>
+                            <span class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-open:rotate-180">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-200">
+                            نعم، نعتمد على اللحوم البلدية الطازجة والخضروات المنتقاة يومياً دون أي إضافات صناعية.
+                        </div>
+                    </details>
+                                    <details class="group bg-[#f8fafc] rounded-xl border border-slate-200 overflow-hidden" >
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-bold text-sm sm:text-base select-none">
+                            <span>هل يمكن تجهيز طلبات المناسبات والبوفيهات؟</span>
+                            <span class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 group-open:rotate-180">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </span>
+                        </summary>
+                        <div class="px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-200">
+                            بالتأكيد، نوفر باقات ضيافة وولائم خاصة للمناسبات والشركات مع تنسيق مسبق عبر واتساب.
+                        </div>
+                    </details>
+                            </div>
+        </div>
+    </div>
+</section>
+                            <section id="cta-banner" class="py-16 lg:py-20 bg-slate-950 text-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-right">
+            <div class="space-y-3 max-w-2xl">
+                <span class="text-xs font-bold text-primary bg-white/10 px-3 py-1 rounded-lg inline-block">ضيافة وطلب مباشر</span>
+                <h2 class="text-2xl sm:text-4xl font-black leading-snug">جاهز لتجربة مذاق لا يُنسى اليوم؟</h2>
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">اطلب وجبتك الآن عبر واتساب أو احجز طاولتك مسبقاً لعائلتك وضيوفك.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                                    <a href="https://wa.me/966549988776?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%A8%D8%AE%D8%B5%D9%88%D8%B5+%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%D9%83%D9%85+%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%88%D8%B6%D8%A9+%D8%B9%D9%84%D9%89+%D9%85%D9%88%D9%82%D8%B9+%D9%85%D8%B7%D8%B9%D9%85+%D9%88%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D8%A7%D8%B4%D8%A7+%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A" target="_blank" class="inline-flex items-center gap-2 btn-primary px-7 py-4 rounded-lg font-bold text-sm">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>اطلب الآن عبر واتساب</span>
+                    </a>
+                                                    <a href="tel:+966549988776" class="inline-flex items-center gap-2 bg-white text-slate-950 hover:bg-slate-100 px-6 py-4 rounded-lg font-bold text-sm transition">
+                        <i class="fa-solid fa-phone"></i>
+                        <span class="dir-ltr tabular-nums">+966549988776</span>
+                    </a>
+                            </div>
+        </div>
+    </div>
+</section>
+                                        <section id="rfq" class="py-18 lg:py-24 bg-white border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        <div class="lg:col-span-5 space-y-5 text-right">
+                            <span class="text-xs font-bold text-primary block">عرض سعر رسمي (RFQ)</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-950">طلب دراسة وعرض سعر لمشروعك</h2>
+                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                                شاركنا بيانات مشروعك وسيقوم فريقنا بإعداد كراسة العرض المالي والفني وإرسالها لك خلال ساعات العمل الرسمية.
+                            </p>
+                            <div class="space-y-3 pt-4 border-t border-slate-200 text-sm text-slate-700">
+                                                                    <div class="flex items-start gap-3">
+                                        <i class="fa-solid fa-location-dot text-primary mt-1"></i>
+                                        <span>الدمام - كورنيش الشرقية - مجمع الشاطئ الترفيهي</span>
+                                    </div>
+                                                                                                    <div class="flex items-center gap-3">
+                                        <i class="fa-regular fa-clock text-primary"></i>
+                                        <span>يومياً: 12:00 ظهراً - 1:30 بعد منتصف الليل</span>
+                                    </div>
+                                                                                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-phone text-primary"></i>
+                                        <span class="dir-ltr tabular-nums font-bold">+966549988776</span>
+                                    </div>
+                                                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-[#f8fafc] border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
+                            
+                            <form action="http://localhost:8000/site/restaurant-demo/contact" method="POST" class="space-y-4 text-right">
+                                <input type="hidden" name="_token" value="" autocomplete="off">                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-800 mb-1.5">اسم المنشأة أو العميل الكريم <span class="text-rose-600">*</span></label>
+                                        <input type="text" name="name" required placeholder="اسمك الكريم أو اسم الشركة" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-slate-900">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-800 mb-1.5">رقم الهاتف / الواتساب <span class="text-rose-600">*</span></label>
+                                        <input type="text" name="phone" required placeholder="0500000000" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-slate-900 dir-ltr text-left tabular-nums">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-800 mb-1.5">نوع المشروع أو الخدمة</label>
+                                        <select name="service" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-slate-900">
+                                            <option value="تصميم معماري وديكور داخلي VIP">تصميم معماري وديكور داخلي VIP</option>
+                                            <option value="إشراف هندسي على أعمال العظم والتشطيب">إشراف هندسي على أعمال العظم والتشطيب</option>
+                                            <option value="إصدار رخص بناء وتراخيص بلدية">إصدار رخص بناء وتراخيص بلدية</option>
+                                            <option value="مقاولات عامة وتنفيذ مشاريع تسليم مفتاح">مقاولات عامة وتنفيذ مشاريع تسليم مفتاح</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-800 mb-1.5">الموقع أو المدينة</label>
+                                        <input type="text" name="message" placeholder="مثال: الرياض - حي النرجس" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-slate-900">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full btn-primary font-bold text-sm py-3.5 rounded-lg">
+                                    إرسال طلب عرض السعر
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+                                                    
+<!-- Multi-Column Corporate Footer -->
+<footer class="bg-slate-950 text-slate-300 text-sm py-14 border-t border-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-right pb-10 border-b border-slate-800">
+            <div class="space-y-3">
+                <span class="font-black text-lg text-white block">مطعم ومشويات الباشا الشامي</span>
+                <p class="text-xs text-slate-400 leading-relaxed">أشهى المأكولات الشامية والمشويات على الفحم بنكهة زمان</p>
+            </div>
+            <div class="space-y-2 text-xs">
+                <span class="font-bold text-white block mb-3">روابط سريعة</span>
+                <a href="#about" class="block text-slate-400 hover:text-white transition">من نحن</a>
+                <a href="#products" class="block text-slate-400 hover:text-white transition">الباقات والخدمات</a>
+                <a href="#faq" class="block text-slate-400 hover:text-white transition">الأسئلة الشائعة</a>
+                <a href="#rfq" class="block text-slate-400 hover:text-white transition">طلب عرض سعر</a>
+            </div>
+            <div class="space-y-2 text-xs text-slate-400">
+                <span class="font-bold text-white block mb-3">معلومات التواصل</span>
+                <p>الدمام - كورنيش الشرقية - مجمع الشاطئ الترفيهي</p>                <p>يومياً: 12:00 ظهراً - 1:30 بعد منتصف الليل</p>                <p class="dir-ltr text-right font-bold text-white">+966549988776</p>            </div>
+        </div>
+        <p class="text-xs text-slate-500 pt-6 text-center">جميع الحقوق محفوظة &copy; 2026 مطعم ومشويات الباشا الشامي</p>
+    </div>
+</footer>
+
+<script>
+function filterCorporate(keyword, btn) {
+    document.querySelectorAll('.corporate-filter-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+    });
+    btn.classList.add('btn-primary');
+    btn.classList.remove('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+
+    const cards = document.querySelectorAll('.corporate-card');
+    cards.forEach(card => {
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        const cat = (card.getAttribute('data-category') || '').toLowerCase();
+        const kw = keyword.toLowerCase();
+        if (keyword === 'all' || name.includes(kw) || cat.includes(kw)) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+
+    <!-- Social Links Bar (If configured by merchant and not rendered inside theme footer) -->
+    
+    <!-- Floating WhatsApp Button -->
+            <a href="http://localhost:8000/site/restaurant-demo/whatsapp" target="_blank" class="fixed bottom-6 left-6 z-40 bg-emerald-700 hover:bg-emerald-800 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-md transition transform hover:scale-105 group" title="تواصل عبر واتساب">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+            <span class="absolute right-14 bg-slate-900 text-white text-xs font-medium py-1 px-2.5 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none">
+                تواصل عبر واتساب
+            </span>
+        </a>
+    
+    <!-- Conversion Event Helper & WhatsApp Ad Tracking -->
+    <script>
+        function trackConversion(eventName, params) {
+            eventName = eventName || 'Contact';
+            params = params || {};
+            const currency = params.currency || 'SAR';
+            const value = parseFloat(params.value || 0);
+            const contentName = params.name || 'مطعم ومشويات الباشا الشامي';
+
+            // Meta Pixel (Facebook & Instagram)
+            if (typeof fbq === 'function') {
+                fbq('track', eventName, {
+                    content_name: contentName,
+                    value: value,
+                    currency: currency
+                });
+            }
+
+            // Snapchat Pixel
+            if (typeof snaptr === 'function') {
+                snaptr('track', eventName === 'Purchase' ? 'PURCHASE' : 'CUSTOM_EVENT_1', {
+                    price: value,
+                    currency: currency,
+                    item_category: contentName
+                });
+            }
+
+            // TikTok Pixel
+            if (typeof ttq === 'object' && typeof ttq.track === 'function') {
+                ttq.track(eventName === 'Purchase' ? 'CompletePayment' : 'Contact', {
+                    content_name: contentName,
+                    value: value,
+                    currency: currency
+                });
+            }
+
+            // Google Analytics 4 (GA4)
+            if (typeof gtag === 'function') {
+                gtag('event', eventName === 'Purchase' ? 'purchase' : 'generate_lead', {
+                    content_name: contentName,
+                    value: value,
+                    currency: currency
+                });
+            }
+        }
+
+        // Auto-track WhatsApp Clicks and Product Ordering
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('a[href*="whatsapp"], a[href*="wa.me"], a[href*="api.whatsapp.com"]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const card = btn.closest('.menu-item-card, [data-product-price]');
+                    let price = 0;
+                    let name = 'WhatsApp Inquiry';
+                    if (card) {
+                        price = parseFloat(card.getAttribute('data-product-price') || 0);
+                        name = card.getAttribute('data-product-name') || name;
+                    }
+                    trackConversion('Contact', {
+                        value: price,
+                        name: name,
+                        currency: 'SAR'
+                    });
+                });
+            });
+
+                    });
+    </script>
+</body>
+</html>

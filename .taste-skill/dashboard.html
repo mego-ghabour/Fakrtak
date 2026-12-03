@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | منصة فكرتي</title>
+
+    <!-- Google Fonts: IBM Plex Sans Arabic + Cairo + Alexandria & Arabic Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Almarai:wght@300;400;700;800&family=Cairo:wght@300;400;500;600;700;800;900&family=Changa:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
+                        mono: ['IBM Plex Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            950: '#0b0f19',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- taste-skill Tokens & Anti-Slop Styles -->
+    <style>
+        :root {
+            --ground: #f9fbfc;
+            --surface: #ffffff;
+            --raised: #f4f6f8;
+            --active: #ebedee;
+            --border: #e8eaec;
+            --rule: #f0f1f2;
+            --control: #cdced1;
+            --text: #131416;
+            --muted: #5d5f60;
+            --accent: #0f172a;
+            --positive: #1e7b4f;
+            --negative: #c4242a;
+            --warning: #92400e;
+            --pill-positive-bg: #dcfae5;
+            --pill-positive-ink: #04250e;
+            --pill-negative-bg: #ffedea;
+            --pill-negative-ink: #831c1e;
+            --pill-warning-bg: #fffbeb;
+            --pill-warning-ink: #92400e;
+            --pill-neutral-bg: #ebedee;
+            --pill-neutral-ink: #353736;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+            background-color: var(--ground);
+            color: var(--text);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .font-alexandria { font-family: 'Alexandria', sans-serif; }
+        .font-almarai { font-family: 'Almarai', sans-serif; }
+        .font-cairo { font-family: 'Cairo', sans-serif; }
+        .font-changa { font-family: 'Changa', sans-serif; }
+        .font-ibm { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        .font-readex { font-family: 'Readex Pro', sans-serif; }
+        .font-tajawal { font-family: 'Tajawal', sans-serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Sidebar active navigation button (taste-skill neutral pill) */
+        .nav-item.active {
+            background-color: var(--active);
+            color: var(--text);
+            font-weight: 600;
+        }
+        .nav-item.active i {
+            color: var(--text);
+        }
+
+        /* Subtle focus rings */
+        input:focus, select:focus, textarea:focus {
+            outline: 1.5px solid #0f172a;
+            outline-offset: -1px;
+            border-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased flex flex-col lg:flex-row text-[#131416]">
+
+    <!-- Mobile Top Navigation Header (<lg) -->
+    <header class="lg:hidden bg-white border-b border-[#e8eaec] px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="toggleMobileSidebar()" class="w-9 h-9 rounded-lg border border-[#e8eaec] flex items-center justify-center text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-bars text-sm"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <span class="font-bold text-sm text-slate-900">فكرتي WaaS</span>
+            </div>
+        </div>
+
+                    <a href="http://al-rowad.localhost:8000" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg border border-[#e8eaec] hover:bg-slate-50 transition">
+                <span>المتجر الحي</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+            </header>
+
+    <!-- Mobile Sidebar Drawer Backdrop -->
+    <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR (RTL: appears on the right on desktop) -->
+    <aside id="sidebarDrawer" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-64 bg-[#f9fbfc] border-l border-[#e8eaec] shrink-0 flex flex-col justify-between transition-transform duration-200 ease-in-out transform translate-x-full lg:translate-x-0 overflow-y-auto">
+        <!-- Top Brand & Store Context -->
+        <div>
+            <!-- Workspace / Brand Header -->
+            <div class="p-5 border-b border-[#e8eaec]">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div>
+                            <span class="font-black text-sm text-slate-900 block leading-tight tracking-tight">فكرتي</span>
+                            <span class="text-[10px] text-slate-400 font-mono">WaaS Platform</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                                    <!-- Active Store Box -->
+                    <div class="bg-white border border-[#e8eaec] rounded-xl p-3 space-y-1.5 mt-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold text-slate-900 truncate max-w-[130px]" title="شركة الرواد للاستشارات الهندسية والمقاولات">شركة الرواد للاستشارات الهندسية والمقاولات</h2>
+                                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                نشط ويعمل
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+                            <span class="font-mono text-[10px] text-slate-500 truncate max-w-[110px] dir-ltr">al-rowad-consult.fekrty</span>
+                            <a href="http://al-rowad.localhost:8000" target="_blank" class="text-slate-600 hover:text-slate-900 font-medium inline-flex items-center gap-1 transition" title="عرض المتجر">
+                                <span>معاينة</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                            </div>
+
+            <!-- Navigation Sections -->
+            <nav class="p-3 space-y-6">
+                <!-- Group 1: General -->
+                <div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">نظرة عامة</span>
+                    <ul class="space-y-0.5 text-xs">
+                        <li>
+                            <button type="button" onclick="switchTab('overview')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition active" data-tab="overview">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i>
+                                    <span>نظرة عامة</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Group 2: Commerce & Customers -->
+                <div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">المتجر والعملاء</span>
+                    <ul class="space-y-0.5 text-xs">
+                        <li>
+                            <button type="button" onclick="switchTab('products')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="products">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-boxes-stacked w-4 text-center text-slate-400"></i>
+                                    <span>المنتجات والكتالوج</span>
+                                </span>
+                                                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold tabular-nums">3</span>
+                                                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onclick="switchTab('leads')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="leads">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-user-group w-4 text-center text-slate-400"></i>
+                                    <span>الطلبات والعملاء</span>
+                                </span>
+                                                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Group 3: Design & Layout -->
+                <div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">التصميم والمحتوى</span>
+                    <ul class="space-y-0.5 text-xs">
+                        <li>
+                            <button type="button" onclick="switchTab('branding')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="branding">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-palette w-4 text-center text-slate-400"></i>
+                                    <span>الهوية والمظهر</span>
+                                </span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onclick="switchTab('sections')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="sections">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                                    <span>ترتيب الأقسام</span>
+                                </span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onclick="switchTab('gallery')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="gallery">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-regular fa-images w-4 text-center text-slate-400"></i>
+                                    <span>معرض الصور</span>
+                                </span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onclick="switchTab('pages')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="pages">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-regular fa-file-lines w-4 text-center text-slate-400"></i>
+                                    <span>الصفحات التعريفية</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Group 4: Settings -->
+                <div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">الإعدادات والربط</span>
+                    <ul class="space-y-0.5 text-xs">
+                        <li>
+                            <button type="button" onclick="switchTab('settings')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#f4f6f8] transition" data-tab="settings">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-sliders w-4 text-center text-slate-400"></i>
+                                    <span>الإعدادات والبيكسل</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer: User Account Row -->
+        <div class="p-3 border-t border-[#e8eaec] bg-[#f9fbfc]">
+            <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-[#e8eaec]">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                        م
+                    </div>
+                    <div class="overflow-hidden">
+                        <span class="text-xs font-bold text-slate-900 block truncate leading-tight">م. عبدالرحمن (شركة الرواد)</span>
+                        <span class="text-[10px] text-slate-400 font-mono block truncate">rowad@corp.com</span>
+                    </div>
+                </div>
+
+                <form action="http://localhost:8000/logout" method="POST" class="inline shrink-0">
+                    <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                    <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-50 rounded-lg transition" title="تسجيل الخروج">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN SHEET CANVAS AREA -->
+    <main class="flex-1 min-w-0 bg-[#f9fbfc] p-3 sm:p-5 lg:p-6 overflow-y-auto">
+        <!-- White Sheet Container -->
+        <div class="bg-white border border-[#e8eaec] rounded-2xl min-h-[calc(100vh-3rem)] p-5 sm:p-8 flex flex-col justify-between">
+            <div>
+                <!-- Top Canvas Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#f0f1f2] mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-1">
+                            <span>لوحة التحكم</span>
+                            <span>/</span>
+                            <span id="breadcrumbCurrent" class="text-slate-700 font-medium">نظرة عامة</span>
+                        </div>
+                        <h1 id="canvasMainTitle" class="text-xl sm:text-2xl font-bold text-[#131416] tracking-tight">نظرة عامة على المتجر</h1>
+                    </div>
+
+                    <!-- Right Cluster Actions -->
+                    <div class="flex items-center gap-2.5">
+                                                    <button type="button" onclick="copyStoreUrl('http://al-rowad.localhost:8000')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 bg-white border border-[#cdced1] hover:bg-slate-50 transition">
+                                <i class="fa-regular fa-copy text-xs text-slate-400"></i>
+                                <span>نسخ الرابط</span>
+                            </button>
+                            <a href="http://al-rowad.localhost:8000" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition">
+                                <span>زيارة الموقع</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                                            </div>
+                </div>
+
+                <!-- Global Flash Alerts -->
+                
+                
+                                    <!-- TAB 1: OVERVIEW (نظرة عامة ومؤشرات الأداء) -->
+                    <div id="tab-overview" class="tab-content space-y-6">
+                        <!-- Quiet Scope & Status Banner -->
+                        <div class="bg-[#f9fbfc] border border-[#e8eaec] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                        نشط ويعمل
+                                    </span>
+                                    <span class="text-xs text-slate-400">|</span>
+                                    <span class="text-xs text-slate-600">
+                                        القالب: <strong class="text-slate-900">الشركات والأعمال الحديثة</strong>
+                                    </span>
+                                    <span class="text-xs text-slate-400">|</span>
+                                    <span class="text-xs text-slate-600">
+                                        الخطة: <strong class="text-slate-900"></strong>
+                                    </span>
+                                </div>
+                                <h2 class="text-lg font-bold text-slate-900">شركة الرواد للاستشارات الهندسية والمقاولات</h2>
+                                <p class="text-xs text-slate-500 max-w-xl">نبني المستقبل بأعلى معايير الجودة والابتكار الهندسي</p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="switchTab('branding')" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-700 bg-white border border-[#cdced1] hover:bg-slate-50 transition">
+                                    تخصيص المظهر
+                                </button>
+                                <button type="button" onclick="switchTab('products')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition">
+                                    + إضافة منتج
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- KPI Strip: "KPIs are type, not tiles." (Divided container by 1px rules) -->
+                        <div class="bg-white border border-[#e8eaec] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#f0f1f2]">
+                            <!-- Metric 1: Views -->
+                            <div class="p-5 space-y-1">
+                                <span class="text-xs font-medium text-slate-500 block">إجمالي الزيارات والمشاهدات</span>
+                                <div class="text-[26px] font-bold text-slate-900 tracking-tight tabular-nums">
+                                    0
+                                </div>
+                                <span class="text-[11px] text-slate-400 block">منذ تدشين الموقع</span>
+                            </div>
+
+                            <!-- Metric 2: Leads -->
+                            <div class="p-5 space-y-1">
+                                <span class="text-xs font-medium text-slate-500 block">طلبات واستفسارات العملاء</span>
+                                <div class="text-[26px] font-bold text-slate-900 tracking-tight tabular-nums">
+                                    0
+                                </div>
+                                <span class="text-[11px] text-slate-400 block">عبر الواتساب ونموذج التواصل</span>
+                            </div>
+
+                            <!-- Metric 3: Products -->
+                            <div class="p-5 space-y-1">
+                                <span class="text-xs font-medium text-slate-500 block">المنتجات بالكتالوج</span>
+                                <div class="text-[26px] font-bold text-slate-900 tracking-tight tabular-nums">
+                                    3
+                                </div>
+                                <span class="text-[11px] text-slate-400 block">مع روابط طلب واتساب مباشرة</span>
+                            </div>
+
+                            <!-- Metric 4: QR Code & Direct Link -->
+                            <div class="p-5 space-y-1 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-xs font-medium text-slate-500 block">رمز الاستجابة السريعة QR</span>
+                                    <span class="text-xs text-slate-700 font-semibold block mt-1">جاهز للطباعة والملصقات</span>
+                                </div>
+                                <a href="https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=http%3A%2F%2Fal-rowad.localhost%3A8000" download="qr-al-rowad-consult.png" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-black pt-1">
+                                    <i class="fa-solid fa-qrcode text-xs"></i>
+                                    <span>تحميل رمز QR بدقة عالية</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Overview Split: Recent Leads Table & Quick Settings summary -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">أحدث الاستفسارات وطلبات العملاء</h3>
+                                    <p class="text-xs text-slate-500">العملاء الذين طلبوا منتجات أو تواصلوا عبر الموقع</p>
+                                </div>
+                                <button type="button" onclick="switchTab('leads')" class="text-xs font-semibold text-slate-700 hover:text-slate-900">
+                                    عرض كافة الطلبات &larr;
+                                </button>
+                            </div>
+
+                            <div class="border border-[#e8eaec] rounded-xl overflow-hidden bg-white">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs">
+                                        <thead>
+                                            <tr class="border-b border-[#f0f1f2] text-slate-400 text-[11px]">
+                                                <th class="py-3 px-4 font-medium">العميل</th>
+                                                <th class="py-3 px-4 font-medium">رقم الهاتف</th>
+                                                <th class="py-3 px-4 font-medium">الخدمة / الطلب</th>
+                                                <th class="py-3 px-4 font-medium">الحالة</th>
+                                                <th class="py-3 px-4 font-medium text-left">محادثة فورية</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-[#f0f1f2]">
+                                                                                            <tr>
+                                                    <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+                                                        لا توجد استفسارات جديدة مسجلة حالياً.
+                                                    </td>
+                                                </tr>
+                                                                                    </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: PRODUCTS (المنتجات والكتالوج المصغر) -->
+                    <div id="tab-products" class="tab-content hidden space-y-6">
+                        <!-- Add Product Inline Card -->
+                        <div class="border border-[#e8eaec] rounded-xl p-5 bg-[#f9fbfc]">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">إضافة منتج جديد إلى الكتالوج</h3>
+                                    <p class="text-xs text-slate-500">يظهر المنتج مباشرة في صفحة الموقع مع زر طلب فوري بالواتساب محمل ببيانات السعر والاسم.</p>
+                                </div>
+                            </div>
+
+                            <form action="http://localhost:8000/dashboard/products" method="POST" class="space-y-4">
+                                <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">اسم المنتج / الخدمة *</label>
+                                        <input type="text" name="name" required placeholder="مثال: باقة الاستشارات الهندسية" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">السعر الأصلي (ر.س) *</label>
+                                        <input type="number" step="0.01" name="price" required placeholder="150" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">سعر الخصم / العرض (اختياري)</label>
+                                        <input type="number" step="0.01" name="discount_price" placeholder="99" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">رابط صورة المنتج (URL)</label>
+                                        <input type="url" name="image" placeholder="https://images.unsplash.com/..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">وصف مختصر للمنتج أو العرض</label>
+                                    <textarea name="description" rows="2" placeholder="اكتب نبذة سريعة أو مواصفات العرض..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white"></textarea>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                                        <input type="checkbox" name="is_available" value="1" checked class="rounded border-[#cdced1]">
+                                        <span>تفعيل العرض فوراً في الصفحة الرئيسية</span>
+                                    </label>
+                                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                        حفظ وإضافة المنتج
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Current Products Grid -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-900">المنتجات المعروضة حالياً (3)</h3>
+                                <span class="text-xs text-slate-400">تظهر في قسم "المنتجات / الكتالوج" في ثيم الموقع</span>
+                            </div>
+
+                                                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                                            <div class="border border-[#e8eaec] rounded-xl p-4 bg-white space-y-3 flex flex-col justify-between">
+                                            <div class="space-y-2">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <h4 class="text-xs font-bold text-slate-900">باقة التصميم المعماري والديكور الداخلي VIP</h4>
+                                                        <div class="flex items-baseline gap-2 mt-1">
+                                                            <span class="text-sm font-bold text-slate-900 tabular-nums">3,800.00 ر.س</span>
+                                                                                                                            <span class="text-xs text-slate-400 line-through tabular-nums">4,500.00</span>
+                                                                <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">خصم 16%</span>
+                                                                                                                    </div>
+                                                    </div>
+                                                                                                            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="باقة التصميم المعماري والديكور الداخلي VIP" class="w-12 h-12 rounded-lg object-cover border border-[#e8eaec] shrink-0">
+                                                                                                    </div>
+
+                                                                                                    <p class="text-xs text-slate-500 line-clamp-2">مخططات تنفيذية ثلاثية الأبعاد 3D مع جداول المواد والمواصفات الكاملة لتشطيب فلتك.</p>
+                                                                                            </div>
+
+                                            <div class="pt-3 border-t border-[#f0f1f2] flex items-center justify-between gap-2 text-xs">
+                                                <a href="https://api.whatsapp.com/send?phone=%2B966501234567&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D8%B4%D8%B1%D9%83%D8%A9+%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%AF+%D9%84%D9%84%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA+%D8%A7%D9%84%D9%87%D9%86%D8%AF%D8%B3%D9%8A%D8%A9+%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D9%88%D9%84%D8%A7%D8%AA%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D8%A8%D8%A7%D9%82%D8%A9+%D8%A7%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D8%B9%D9%85%D8%A7%D8%B1%D9%8A+%D9%88%D8%A7%D9%84%D8%AF%D9%8A%D9%83%D9%88%D8%B1+%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A+VIP%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+3%2C800+%D8%B1.%D8%B3%0A%F0%9F%8F%B7%EF%B8%8F+%2A%D8%AE%D8%B5%D9%85%3A%2A+16%25%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Fal-rowad.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800">
+                                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                                                    <span>تجربة الطلب</span>
+                                                </a>
+
+                                                <div class="flex items-center gap-2">
+                                                    <form action="http://localhost:8000/dashboard/products/1/toggle" method="POST" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <button type="submit" class="text-[11px] font-medium px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200" title="تغيير حالة التوفر">
+                                                            نشط
+                                                        </button>
+                                                    </form>
+                                                    <form action="http://localhost:8000/dashboard/products/1" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنتج؟')" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <input type="hidden" name="_method" value="DELETE">                                                        <button type="submit" class="text-slate-400 hover:text-rose-600 p-1" title="حذف المنتج">
+                                                            <i class="fa-regular fa-trash-can text-xs"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="border border-[#e8eaec] rounded-xl p-4 bg-white space-y-3 flex flex-col justify-between">
+                                            <div class="space-y-2">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <h4 class="text-xs font-bold text-slate-900">الإشراف الهندسي المعتمد على أعمال العظم</h4>
+                                                        <div class="flex items-baseline gap-2 mt-1">
+                                                            <span class="text-sm font-bold text-slate-900 tabular-nums">7,500.00 ر.س</span>
+                                                                                                                    </div>
+                                                    </div>
+                                                                                                            <img src="https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="الإشراف الهندسي المعتمد على أعمال العظم" class="w-12 h-12 rounded-lg object-cover border border-[#e8eaec] shrink-0">
+                                                                                                    </div>
+
+                                                                                                    <p class="text-xs text-slate-500 line-clamp-2">زيارات دورية استشارية مع إصدار تقارير هندسية معتمدة لكل مرحلة صب وخرسانة.</p>
+                                                                                            </div>
+
+                                            <div class="pt-3 border-t border-[#f0f1f2] flex items-center justify-between gap-2 text-xs">
+                                                <a href="https://api.whatsapp.com/send?phone=%2B966501234567&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D8%B4%D8%B1%D9%83%D8%A9+%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%AF+%D9%84%D9%84%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA+%D8%A7%D9%84%D9%87%D9%86%D8%AF%D8%B3%D9%8A%D8%A9+%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D9%88%D9%84%D8%A7%D8%AA%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D8%A7%D9%84%D8%A5%D8%B4%D8%B1%D8%A7%D9%81+%D8%A7%D9%84%D9%87%D9%86%D8%AF%D8%B3%D9%8A+%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%AF+%D8%B9%D9%84%D9%89+%D8%A3%D8%B9%D9%85%D8%A7%D9%84+%D8%A7%D9%84%D8%B9%D8%B8%D9%85%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+7%2C500+%D8%B1.%D8%B3%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Fal-rowad.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800">
+                                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                                                    <span>تجربة الطلب</span>
+                                                </a>
+
+                                                <div class="flex items-center gap-2">
+                                                    <form action="http://localhost:8000/dashboard/products/2/toggle" method="POST" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <button type="submit" class="text-[11px] font-medium px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200" title="تغيير حالة التوفر">
+                                                            نشط
+                                                        </button>
+                                                    </form>
+                                                    <form action="http://localhost:8000/dashboard/products/2" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنتج؟')" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <input type="hidden" name="_method" value="DELETE">                                                        <button type="submit" class="text-slate-400 hover:text-rose-600 p-1" title="حذف المنتج">
+                                                            <i class="fa-regular fa-trash-can text-xs"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="border border-[#e8eaec] rounded-xl p-4 bg-white space-y-3 flex flex-col justify-between">
+                                            <div class="space-y-2">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <h4 class="text-xs font-bold text-slate-900">إصدار رخص البناء والشهادات البلدية الفورية</h4>
+                                                        <div class="flex items-baseline gap-2 mt-1">
+                                                            <span class="text-sm font-bold text-slate-900 tabular-nums">1,850.00 ر.س</span>
+                                                                                                                            <span class="text-xs text-slate-400 line-through tabular-nums">2,200.00</span>
+                                                                <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">خصم 16%</span>
+                                                                                                                    </div>
+                                                    </div>
+                                                                                                            <img src="https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="إصدار رخص البناء والشهادات البلدية الفورية" class="w-12 h-12 rounded-lg object-cover border border-[#e8eaec] shrink-0">
+                                                                                                    </div>
+
+                                                                                                    <p class="text-xs text-slate-500 line-clamp-2">إنهاء كافة المعاملات والموافقات الرسمية عبر منصة بلدي بدقة وسرعة قياسية.</p>
+                                                                                            </div>
+
+                                            <div class="pt-3 border-t border-[#f0f1f2] flex items-center justify-between gap-2 text-xs">
+                                                <a href="https://api.whatsapp.com/send?phone=%2B966501234567&amp;text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B+%28%D8%B4%D8%B1%D9%83%D8%A9+%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%AF+%D9%84%D9%84%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA+%D8%A7%D9%84%D9%87%D9%86%D8%AF%D8%B3%D9%8A%D8%A9+%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%A7%D9%88%D9%84%D8%A7%D8%AA%29%D8%8C+%D8%A3%D9%88%D8%AF+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A8+%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC+%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%3A%0A%F0%9F%93%A6+%2A%D8%A7%D8%B3%D9%85+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%2A+%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1+%D8%B1%D8%AE%D8%B5+%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1+%D9%88%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D9%84%D8%AF%D9%8A%D8%A9+%D8%A7%D9%84%D9%81%D9%88%D8%B1%D9%8A%D8%A9%0A%F0%9F%92%B0+%2A%D8%A7%D9%84%D8%B3%D8%B9%D8%B1%3A%2A+1%2C850+%D8%B1.%D8%B3%0A%F0%9F%8F%B7%EF%B8%8F+%2A%D8%AE%D8%B5%D9%85%3A%2A+16%25%0A%F0%9F%8C%90+%2A%D8%B1%D8%A7%D8%A8%D8%B7+%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%2A+http%3A%2F%2Fal-rowad.localhost%3A8000%0A%D9%8A%D8%B1%D8%AC%D9%89+%D8%AA%D8%B2%D9%88%D9%8A%D8%AF%D9%8A+%D8%A8%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D8%A7%D9%84%D8%AF%D9%81%D8%B9+%D9%88%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84+%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84." target="_blank" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800">
+                                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                                                    <span>تجربة الطلب</span>
+                                                </a>
+
+                                                <div class="flex items-center gap-2">
+                                                    <form action="http://localhost:8000/dashboard/products/3/toggle" method="POST" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <button type="submit" class="text-[11px] font-medium px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200" title="تغيير حالة التوفر">
+                                                            نشط
+                                                        </button>
+                                                    </form>
+                                                    <form action="http://localhost:8000/dashboard/products/3" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنتج؟')" class="inline">
+                                                        <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                                        <input type="hidden" name="_method" value="DELETE">                                                        <button type="submit" class="text-slate-400 hover:text-rose-600 p-1" title="حذف المنتج">
+                                                            <i class="fa-regular fa-trash-can text-xs"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                    </div>
+                                                    </div>
+                    </div>
+
+                    <!-- TAB 3: BRANDING (الهوية والمظهر والخطوط) -->
+                    <div id="tab-branding" class="tab-content hidden space-y-6">
+                        <form action="http://localhost:8000/dashboard/site" method="POST" enctype="multipart/form-data" class="space-y-6">
+                            <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                            <!-- Theme Selector -->
+                            <div class="space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">اختيار القالب (Theme)</h3>
+                                    <p class="text-xs text-slate-500">اختر من بين 10 قوالب مجهزة للتحويل بضغطة زر دون فقدان أي بيانات.</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" data-ui>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="corporate" checked class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #1d4ed8"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-building"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">الشركات والأعمال الحديثة</span>
+                                                    <span class="text-[10px] text-slate-400">شركات وخدمات</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="medical"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #0d9488"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-user-doctor"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">العيادات والمراكز الطبية</span>
+                                                    <span class="text-[10px] text-slate-400">صحة وطب</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="restaurant"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #ea580c"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-utensils"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">المطاعم والكافيهات</span>
+                                                    <span class="text-[10px] text-slate-400">أغذية ومشروبات</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="law"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #b45309"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-scale-balanced"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">المحاماة والاستشارات القانونية</span>
+                                                    <span class="text-[10px] text-slate-400">استشارات وقانون</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="realestate"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #0284c7"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-city"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">العقارات والمقاولات</span>
+                                                    <span class="text-[10px] text-slate-400">عقارات</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="fitness"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #e11d48"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-dumbbell"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">النوادي والمدربين الرياضيين</span>
+                                                    <span class="text-[10px] text-slate-400">رياضة وصحة</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="beauty"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #db2777"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-spa"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">الصالونات ومراكز التجميل</span>
+                                                    <span class="text-[10px] text-slate-400">تجميل وعناية</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="portfolio"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #7c3aed"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-palette"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">المستقلين والمبدعين</span>
+                                                    <span class="text-[10px] text-slate-400">بورتفوليو شخصي</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="tech"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #6366f1"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-laptop-code"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">التقنية والشركات الناشئة</span>
+                                                    <span class="text-[10px] text-slate-400">تقنية وتطبيقات</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                            <label class="cursor-pointer">
+                                            <input type="radio" name="theme" value="services"  class="peer sr-only">
+                                            <div class="border border-[#e8eaec] peer-checked:border-slate-900 peer-checked:bg-slate-50 p-3 rounded-xl transition space-y-2 hover:bg-slate-50/50">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: #f59e0b"><!-- taste-skill-ignore -->
+                                                        <i class="fa-solid fa-wrench"></i>
+                                                    </div>
+                                                    <span class="w-3.5 h-3.5 rounded-full border border-[#cdced1] peer-checked:border-slate-900 peer-checked:bg-slate-900"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-bold text-xs text-slate-900 block">الخدمات والصيانة السريعة</span>
+                                                    <span class="text-[10px] text-slate-400">خدمات سريعة</span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                                                    </div>
+                            </div>
+
+                            <!-- Typography & Arabic Font Picker with Live Preview -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">الخط العربي الرئيسي للموقع</h3>
+                                    <p class="text-xs text-slate-500">اختر نوع الخط العربي المناسب لهوية نشاطك التجاري وعاينه فوراً.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                                    <div>
+                                        <select name="font_family" id="fontSelector" onchange="previewSelectedFont(this.value)" class="w-full text-xs px-3 py-2.5 rounded-lg border border-[#cdced1] bg-white">
+                                                                                                                                        <option value="Cairo" selected>
+                                                    خط كايرو (Cairo) - عصري ومتوازن
+                                                </option>
+                                                                                            <option value="IBM Plex Sans Arabic" >
+                                                    آي بي إم بلكس (IBM Plex Sans) - رقمي ومهني
+                                                </option>
+                                                                                            <option value="Alexandria" >
+                                                    الإسكندرية (Alexandria) - فخم وجذاب
+                                                </option>
+                                                                                            <option value="Almarai" >
+                                                    المراعي (Almarai) - أنيق ومقروء
+                                                </option>
+                                                                                            <option value="Tajawal" >
+                                                    تجوال (Tajawal) - هندسي وواضح
+                                                </option>
+                                                                                            <option value="Readex Pro" >
+                                                    ريدكس برو (Readex Pro) - تقني وعصري
+                                                </option>
+                                                                                            <option value="Changa" >
+                                                    شانجا (Changa) - جريء للمطاعم والرياضة
+                                                </option>
+                                                                                    </select>
+                                    </div>
+
+                                    <!-- Live Font Preview Box -->
+                                    <div id="fontPreviewBox" class="border border-[#e8eaec] rounded-xl p-4 bg-[#f9fbfc] space-y-1">
+                                        <span class="text-[10px] text-slate-400 block font-mono">معاينة مباشرة للخط المختار:</span>
+                                        <p id="fontPreviewSample" class="text-base font-bold text-slate-900">
+                                            شركة الرواد للاستشارات الهندسية والمقاولات
+                                        </p>
+                                        <p id="fontPreviewSub" class="text-xs text-slate-500">
+                                            أفضل الحلول والمنتجات بجودة عالية وسرعة تواصل عبر واتساب.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Colors & Branding -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">ألوان الهوية والبراند</h3>
+                                    <p class="text-xs text-slate-500">اللون الأساسي للأزرار والروابط، واللون الثانوي للعناصر المميزة.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-ui>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">اللون الأساسي (Primary Color)</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" name="primary_color" value="#1d4ed8" class="w-10 h-10 rounded border border-[#cdced1] cursor-pointer p-0.5"><!-- taste-skill-ignore -->
+                                            <input type="text" value="#1d4ed8" readonly class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-slate-50 font-mono dir-ltr"><!-- taste-skill-ignore -->
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">اللون الثانوي (Secondary Color)</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" name="secondary_color" value="#0f172a" class="w-10 h-10 rounded border border-[#cdced1] cursor-pointer p-0.5"><!-- taste-skill-ignore -->
+                                            <input type="text" value="#0f172a" readonly class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-slate-50 font-mono dir-ltr"><!-- taste-skill-ignore -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Logo & Favicon -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">الشعار (Logo) وأيقونة المتصفح (Favicon)</h3>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="border border-[#e8eaec] rounded-xl p-4 bg-white space-y-2">
+                                        <span class="text-xs font-semibold text-slate-800 block">شعار الموقع (Logo)</span>
+                                        <input type="file" name="logo_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-0 file:ml-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200">
+                                                                            </div>
+
+                                    <div class="border border-[#e8eaec] rounded-xl p-4 bg-white space-y-2">
+                                        <span class="text-xs font-semibold text-slate-800 block">أيقونة المتصفح (Favicon)</span>
+                                        <input type="file" name="favicon_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-0 file:ml-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200">
+                                                                            </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                    حفظ وتطبيق المظهر
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 4: SECTIONS (ترتيب الأقسام) -->
+                    <div id="tab-sections" class="tab-content hidden space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">محرك ترتيب وإظهار أقسام الموقع</h3>
+                                <p class="text-xs text-slate-500">تحكم بالترتيب التنازلي لظهور الأقسام في الصفحة الرئيسية، وقم بإخفاء أي قسم غير مرغوب فيه.</p>
+                            </div>
+                            <button type="button" onclick="resetDefaultSectionOrder()" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                                إعادة الترتيب الافتراضي
+                            </button>
+                        </div>
+
+                        <form action="http://localhost:8000/dashboard/site" method="POST">
+                            <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                            <input type="hidden" name="has_section_toggles" value="1">
+                            <input type="hidden" name="business_name" value="شركة الرواد للاستشارات الهندسية والمقاولات">
+                            <input type="hidden" name="subdomain" value="al-rowad">
+                            <input type="hidden" name="theme" value="corporate">
+                            <div id="sectionOrderList" class="space-y-2">
+                                
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="hero">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                1
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-rocket"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">الواجهة الرئيسية والبانر الترحيبي</h4>
+                                                <p class="text-[11px] text-slate-400">Hero Banner</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <span class="text-[10px] text-slate-400 font-semibold px-2 py-0.5 rounded bg-slate-100">أساسي</span>
+                                                                                        <input type="hidden" name="section_order[]" value="hero" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="features">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                2
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-star"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">مميزاتنا ولماذا تختارنا</h4>
+                                                <p class="text-[11px] text-slate-400">Features &amp; Badges</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_features" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="features" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="products">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                3
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-bag-shopping"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">المنتجات والكتالوج المصور (مع طلب واتساب مباشر)</h4>
+                                                <p class="text-[11px] text-slate-400">Products &amp; Catalog</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <span class="text-[10px] text-slate-400 font-semibold px-2 py-0.5 rounded bg-slate-100">أساسي</span>
+                                                                                        <input type="hidden" name="section_order[]" value="products" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="services">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                4
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-briefcase"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">الخدمات أو قائمة الأسعار</h4>
+                                                <p class="text-[11px] text-slate-400">Services &amp; Pricing</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_services" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="services" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="gallery">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                5
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-images"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">معرض الصور والأعمال</h4>
+                                                <p class="text-[11px] text-slate-400">Photo Gallery</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_gallery" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="gallery" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="testimonials">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                6
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-comments"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">آراء وتجارب العملاء</h4>
+                                                <p class="text-[11px] text-slate-400">Client Testimonials</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_testimonials" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="testimonials" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="contact">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                7
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-paper-plane"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">نموذج إرسال الرسائل والتواصل</h4>
+                                                <p class="text-[11px] text-slate-400">Lead Contact Form</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_contact_form" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="contact" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                                                                        <div class="section-order-item border border-[#e8eaec] rounded-xl p-3.5 bg-white flex items-center justify-between gap-3 hover:border-slate-300 transition" data-key="map">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex flex-col gap-1 text-slate-400">
+                                                <button type="button" onclick="moveSectionItem(this, -1)" class="hover:text-slate-900 p-0.5" title="تحريك لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                                                <button type="button" onclick="moveSectionItem(this, 1)" class="hover:text-slate-900 p-0.5" title="تحريك لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                            </div>
+
+                                            <span class="order-badge w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center font-mono">
+                                                8
+                                            </span>
+
+                                            <div class="w-8 h-8 rounded-lg bg-slate-50 border border-[#e8eaec] text-slate-700 flex items-center justify-center text-xs">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                            </div>
+
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-900">خريطة المقر الجغرافي</h4>
+                                                <p class="text-[11px] text-slate-400">Google Map Embed</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-3">
+                                                                                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600">
+                                                    <input type="checkbox" name="toggle_map" value="1" checked class="rounded border-[#cdced1]">
+                                                    <span>تفعيل القسم</span>
+                                                </label>
+                                                                                        <input type="hidden" name="section_order[]" value="map" class="section-order-input">
+                                        </div>
+                                    </div>
+                                                            </div>
+
+                            <div class="pt-5 flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                    حفظ الترتيب والتفعيل
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 5: LEADS (الطلبات والعملاء) -->
+                    <div id="tab-leads" class="tab-content hidden space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">سجل طلبات واستفسارات العملاء</h3>
+                                <p class="text-xs text-slate-500">كل عميل قام بإرسال استفسار عبر نموذج الموقع أو طلب خدمة مسجل هنا.</p>
+                            </div>
+                            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                                الإجمالي: 0
+                            </span>
+                        </div>
+
+                        <div class="border border-[#e8eaec] rounded-xl overflow-hidden bg-white">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-right text-xs">
+                                    <thead>
+                                        <tr class="border-b border-[#f0f1f2] text-slate-400 text-[11px]">
+                                            <th class="py-3.5 px-4 font-medium">اسم العميل</th>
+                                            <th class="py-3.5 px-4 font-medium">رقم الهاتف</th>
+                                            <th class="py-3.5 px-4 font-medium">الطلب / الاستفسار</th>
+                                            <th class="py-3.5 px-4 font-medium">تاريخ الطلب</th>
+                                            <th class="py-3.5 px-4 font-medium">الحالة</th>
+                                            <th class="py-3.5 px-4 font-medium text-left">محادثة فورية</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#f0f1f2]">
+                                                                                    <tr>
+                                                <td colspan="6" class="py-12 text-center text-slate-400 text-xs">
+                                                    لا توجد طلبات عملاء حتى الآن.
+                                                </td>
+                                            </tr>
+                                                                            </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: GALLERY (معرض الصور) -->
+                    <div id="tab-gallery" class="tab-content hidden space-y-6">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">معرض الصور والأعمال</h3>
+                            <p class="text-xs text-slate-500">ارفع صور أعمالك أو صور المنتجات لتعرض في قسم المعرض على موقعك.</p>
+                        </div>
+
+                        <!-- Drag and drop upload card -->
+                        <form action="http://localhost:8000/dashboard/site" method="POST" enctype="multipart/form-data" class="border-2 border-dashed border-[#cdced1] hover:border-slate-400 rounded-xl p-8 text-center bg-[#f9fbfc] space-y-3 transition">
+                            <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                            <input type="hidden" name="business_name" value="شركة الرواد للاستشارات الهندسية والمقاولات">
+                            <input type="hidden" name="subdomain" value="al-rowad">
+                            <input type="hidden" name="theme" value="corporate">
+                            <div class="w-10 h-10 rounded-xl bg-white border border-[#e8eaec] text-slate-600 flex items-center justify-center mx-auto text-lg">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold text-slate-800 block">اضغط لاختيار الصور أو اسحبها هنا</span>
+                                <span class="text-[11px] text-slate-400 block mt-0.5">يدعم JPG, PNG, WEBP (حتى 5 ميجابايت لكل صورة)</span>
+                            </div>
+                            <input type="file" name="gallery_files[]" multiple accept="image/*" required class="text-xs text-slate-500">
+                            <div class="pt-2">
+                                <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                    بدء رفع الصور
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Existing Gallery Grid -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-900">الصور الحالية بالمعرض</h4>
+                            
+                                                            <div class="text-center py-8 text-xs text-slate-400 border border-dashed border-[#e8eaec] rounded-xl">
+                                    لا توجد صور مضافة بالمعرض بعد.
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- TAB 7: PAGES (الصفحات والسياسات بالذكاء الاصطناعي) -->
+                    <div id="tab-pages" class="tab-content hidden space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">الصفحات التعريفية والسياسات القانونية</h3>
+                                <p class="text-xs text-slate-500">أنشئ صفحات مثل (سياسة الخصوصية، الشروط والأحكام، من نحن) مع ميزة الصياغة الذكية.</p>
+                            </div>
+                        </div>
+
+                        <!-- Create Page with AI Helpers -->
+                        <div class="border border-[#e8eaec] rounded-xl p-5 bg-[#f9fbfc] space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e8eaec]">
+                                <span class="text-xs font-bold text-slate-900">إنشاء صفحة جديدة</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] text-slate-400">توليد بالذكاء الاصطناعي:</span>
+                                    <button type="button" onclick="generateAIPage('privacy_policy', 'pageContentInput', this)" class="px-2.5 py-1 rounded bg-white border border-[#cdced1] hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition">
+                                        سياسة الخصوصية
+                                    </button>
+                                    <button type="button" onclick="generateAIPage('terms_conditions', 'pageContentInput', this)" class="px-2.5 py-1 rounded bg-white border border-[#cdced1] hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition">
+                                        الشروط والأحكام
+                                    </button>
+                                </div>
+                            </div>
+
+                            <form action="http://localhost:8000/dashboard/pages" method="POST" class="space-y-4">
+                                <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">عنوان الصفحة *</label>
+                                        <input type="text" name="title" id="pageTitleInput" required placeholder="مثال: سياسة الخصوصية" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">الرابط المباشر (Slug)</label>
+                                        <input type="text" name="slug" id="pageSlugInput" placeholder="privacy-policy" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">محتوى الصفحة *</label>
+                                    <textarea name="content" id="pageContentInput" rows="5" required placeholder="اكتب نصوص الصفحة أو انقر على أزرار التوليد بالذكاء الاصطناعي أعلاه..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-sans leading-relaxed"></textarea>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                                        <input type="checkbox" name="is_published" value="1" checked class="rounded border-[#cdced1]">
+                                        <span>نشر الصفحة فوراً</span>
+                                    </label>
+                                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                        حفظ ونشر الصفحة
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Existing Pages List -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-900">الصفحات المنشورة (0)</h4>
+                                                            <div class="text-center py-8 text-xs text-slate-400 border border-dashed border-[#e8eaec] rounded-xl">
+                                    لا توجد صفحات مخصصة بعد.
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <!-- TAB 8: SETTINGS & PIXELS (الإعدادات والدومين وأكواد التتبع) -->
+                    <div id="tab-settings" class="tab-content hidden space-y-6">
+                        <form action="http://localhost:8000/dashboard/site" method="POST" enctype="multipart/form-data" class="space-y-6">
+                            <input type="hidden" name="_token" value="4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U" autocomplete="off">                            <!-- Basic Store Identity -->
+                            <div class="space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">بيانات النشاط والتواصل</h3>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">اسم النشاط التجاري *</label>
+                                        <input type="text" name="business_name" value="شركة الرواد للاستشارات الهندسية والمقاولات" required class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">الشعار اللفظي (Tagline)</label>
+                                        <input type="text" name="tagline" value="نبني المستقبل بأعلى معايير الجودة والابتكار الهندسي" placeholder="خبرة تفوق التوقعات" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم الواتساب المباشر للطلبات *</label>
+                                        <input type="text" name="whatsapp" value="+966501234567" placeholder="+966500000000" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم هاتف الاتصال</label>
+                                        <input type="text" name="phone" value="+966501234567" placeholder="+966500000000" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">البريد الإلكتروني للنشاط</label>
+                                        <input type="email" name="email" value="info@alrowad-eng.com" placeholder="info@domain.com" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">المدينة / العنوان</label>
+                                        <input type="text" name="address" value="الرياض - طريق الملك فهد - برج المروج الدور 14" placeholder="الرياض، المملكة العربية السعودية" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Domains & Custom Domain Setup -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">النطاقات (Subdomain & Custom Domain)</h3>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">النطاق الفرعي المجاني (Subdomain)</label>
+                                        <div class="flex items-center gap-1.5 dir-ltr">
+                                            <input type="text" name="subdomain" value="al-rowad" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono">
+                                            <span class="text-xs text-slate-500 font-mono">.fekrty.com</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">الدومين الخاص (Custom Domain)</label>
+                                        <input type="text" name="custom_domain" value="" placeholder="mycompany.com" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                        <span class="text-[10px] text-slate-400 block mt-1">وجّه سجل A Record إلى IP السيرفر (127.0.0.1 أو خادم الإنتاج).</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- WhatsApp OpenGraph Social Preview Simulator -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">محاكي بطاقة مشاركة الواتساب والسوشيال ميديا</h3>
+                                    <p class="text-xs text-slate-500">هكذا سيظهر رابط متجرك عندما يرسله أي شخص في محادثة واتساب أو تويتر أو فيسبوك.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                                    <div class="space-y-3">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-1">
+                                                <label class="text-xs font-semibold text-slate-700">عنوان المشاركة (OG Title)</label>
+                                                <button type="button" onclick="generateAICopy('og_title', 'ogTitleInput', this)" class="text-[11px] font-medium text-slate-600 hover:text-slate-900">
+                                                    توليد بالذكاء الاصطناعي
+                                                </button>
+                                            </div>
+                                            <input type="text" name="og_title" id="ogTitleInput" oninput="updateSocialPreview()" value="شركة الرواد للاستشارات الهندسية والمقاولات" placeholder="شركة الرواد للاستشارات الهندسية والمقاولات" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex items-center justify-between mb-1">
+                                                <label class="text-xs font-semibold text-slate-700">وصف المشاركة (OG Description)</label>
+                                                <button type="button" onclick="generateAICopy('og_description', 'ogDescInput', this)" class="text-[11px] font-medium text-slate-600 hover:text-slate-900">
+                                                    توليد بالذكاء الاصطناعي
+                                                </button>
+                                            </div>
+                                            <textarea name="og_description" id="ogDescInput" oninput="updateSocialPreview()" rows="2" placeholder="اطلب الآن عبر واتساب مباشرة واستفد من عروضنا الحصرية..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">نبني المستقبل بأعلى معايير الجودة والابتكار الهندسي</textarea>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 mb-1">صورة المشاركة المخصصة (OG Image)</label>
+                                            <input type="file" name="og_image_file" accept="image/*" onchange="previewOgImage(event)" class="w-full text-xs text-slate-500">
+                                        </div>
+                                    </div>
+
+                                    <!-- WhatsApp Simulator Preview Box -->
+                                    <div class="border border-[#e8eaec] rounded-xl p-4 bg-[#f4f6f8] space-y-2">
+                                        <span class="text-[10px] text-slate-400 font-mono block">معاينة بطاقة الواتساب الحية:</span>
+                                        <div class="bg-white border border-[#e8eaec] rounded-xl overflow-hidden max-w-sm shadow-xs">
+                                            <div class="bg-slate-200 aspect-[16/9] w-full overflow-hidden relative">
+                                                <img id="livePreviewImg" src="" alt="Preview" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="p-3 space-y-1">
+                                                <h4 id="livePreviewTitle" class="text-xs font-bold text-slate-900 line-clamp-1">
+                                                    شركة الرواد للاستشارات الهندسية والمقاولات
+                                                </h4>
+                                                <p id="livePreviewDesc" class="text-[11px] text-slate-500 line-clamp-2">
+                                                    نبني المستقبل بأعلى معايير الجودة والابتكار الهندسي
+                                                </p>
+                                                <span class="text-[10px] font-mono text-slate-400 dir-ltr block pt-1">al-rowad-consult.fekrty.com</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tracking Pixels -->
+                            <div class="border-t border-[#f0f1f2] pt-6 space-y-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">أكواد التتبع وبيكسل الإعلانات (Pixels)</h3>
+                                    <p class="text-xs text-slate-500">أدخل معرّف البيكسل (ID) فقط، وسيقوم النظام بتضمين كود التتبع تلقائياً في صفحات موقعك.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                            <i class="fa-brands fa-snapchat text-amber-500"></i> Snapchat Pixel ID
+                                        </label>
+                                        <input type="text" name="snapchat_pixel_id" value="" placeholder="XXXXXXXX-XXXX-..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                            <i class="fa-brands fa-tiktok text-slate-900"></i> TikTok Pixel ID
+                                        </label>
+                                        <input type="text" name="tiktok_pixel_id" value="" placeholder="CXXXXXXXXXXXXXXX" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                            <i class="fa-brands fa-facebook text-blue-600"></i> Meta (Facebook) Pixel ID
+                                        </label>
+                                        <input type="text" name="meta_pixel_id" value="" placeholder="123456789012345" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                            <i class="fa-brands fa-google text-rose-500"></i> Google Analytics 4 (GA4)
+                                        </label>
+                                        <input type="text" name="google_analytics_id" value="" placeholder="G-XXXXXXXXXX" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                                    حفظ كافة الإعدادات
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                            </div>
+
+            <!-- Sheet Footer Info -->
+            <div class="pt-8 mt-10 border-t border-[#f0f1f2] flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2">
+                <div>
+                    منصة فكرتي WaaS &copy; 2026 &middot; جميع الحقوق محفوظة
+                </div>
+                <div class="flex items-center gap-4 text-[11px]">
+                    <a href="http://localhost:8000" class="hover:text-slate-600">الرئيسية</a>
+                    <span>&middot;</span>
+                    <a href="http://localhost:8000#themes" class="hover:text-slate-600">الثيمات</a>
+                    <span>&middot;</span>
+                    <a href="http://localhost:8000#pricing" class="hover:text-slate-600">الأسعار</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Client-side Interactive JavaScript -->
+    <script>
+        // Tab titles map
+        const tabTitles = {
+            'overview': 'نظرة عامة على المتجر',
+            'products': 'المنتجات والكتالوج المصغر',
+            'branding': 'الهوية والمظهر والخطوط',
+            'sections': 'محرك ترتيب الأقسام',
+            'leads': 'سجل الطلبات والعملاء',
+            'gallery': 'معرض الصور والأعمال',
+            'pages': 'الصفحات التعريفية والسياسات',
+            'settings': 'الإعدادات والبيكسل والدومين'
+        };
+
+        const breadcrumbs = {
+            'overview': 'نظرة عامة',
+            'products': 'المنتجات والكتالوج',
+            'branding': 'الهوية والمظهر',
+            'sections': 'ترتيب الأقسام',
+            'leads': 'الطلبات والعملاء',
+            'gallery': 'معرض الصور',
+            'pages': 'الصفحات التعريفية',
+            'settings': 'الإعدادات والبيكسل'
+        };
+
+        // Switch active tab
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab content
+            const activeContent = document.getElementById('tab-' + tabId);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+
+            // Set active class on matching nav buttons
+            document.querySelectorAll(`.nav-item[data-tab="${tabId}"]`).forEach(btn => {
+                btn.classList.add('active');
+            });
+
+            // Update Titles & Breadcrumbs
+            const titleEl = document.getElementById('canvasMainTitle');
+            const breadcrumbEl = document.getElementById('breadcrumbCurrent');
+            if (titleEl && tabTitles[tabId]) titleEl.textContent = tabTitles[tabId];
+            if (breadcrumbEl && breadcrumbs[tabId]) breadcrumbEl.textContent = breadcrumbs[tabId];
+
+            // Update URL hash without scroll
+            if (history.pushState) {
+                history.pushState(null, null, '#' + tabId);
+            } else {
+                location.hash = '#' + tabId;
+            }
+
+            // Close mobile sidebar if open
+            closeMobileSidebar();
+
+            // Save to localStorage
+            localStorage.setItem('fekrty_active_tab', tabId);
+        }
+
+        // Mobile Sidebar Drawer Toggle
+        function toggleMobileSidebar() {
+            const drawer = document.getElementById('sidebarDrawer');
+            const backdrop = document.getElementById('mobileSidebarBackdrop');
+            if (!drawer || !backdrop) return;
+
+            const isClosed = drawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function closeMobileSidebar() {
+            const drawer = document.getElementById('sidebarDrawer');
+            const backdrop = document.getElementById('mobileSidebarBackdrop');
+            if (drawer) drawer.classList.add('translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        // On Page Load: Restore active tab from hash or localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const hash = window.location.hash.replace('#', '');
+            const saved = localStorage.getItem('fekrty_active_tab');
+            const targetTab = hash || saved || 'overview';
+            if (document.getElementById('tab-' + targetTab)) {
+                switchTab(targetTab);
+            }
+        });
+
+        // Copy Store Public URL
+        function copyStoreUrl(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                alert('تم نسخ رابط المتجر بنجاح!');
+            }).catch(() => {
+                prompt('انسخ الرابط:', url);
+            });
+        }
+
+        // Live Arabic Font Preview
+        function previewSelectedFont(fontFamily) {
+            const previewSample = document.getElementById('fontPreviewSample');
+            const previewSub = document.getElementById('fontPreviewSub');
+            if (previewSample) previewSample.style.fontFamily = `'${fontFamily}', sans-serif`;
+            if (previewSub) previewSub.style.fontFamily = `'${fontFamily}', sans-serif`;
+        }
+
+        // Move Section Order Item Up / Down
+        function moveSectionItem(btn, direction) {
+            const item = btn.closest('.section-order-item');
+            if (!item) return;
+
+            if (direction === -1) {
+                const prev = item.previousElementSibling;
+                if (prev) item.parentNode.insertBefore(item, prev);
+            } else if (direction === 1) {
+                const next = item.nextElementSibling;
+                if (next) item.parentNode.insertBefore(next, item);
+            }
+
+            recalculateOrderBadges();
+        }
+
+        function recalculateOrderBadges() {
+            const items = document.querySelectorAll('#sectionOrderList .section-order-item');
+            items.forEach((el, idx) => {
+                const badge = el.querySelector('.order-badge');
+                if (badge) badge.textContent = idx + 1;
+            });
+        }
+
+        function resetDefaultSectionOrder() {
+            const defaultOrder = ['hero', 'features', 'products', 'services', 'gallery', 'testimonials', 'contact', 'map'];
+            const container = document.getElementById('sectionOrderList');
+            const itemsMap = {};
+            document.querySelectorAll('#sectionOrderList .section-order-item').forEach(item => {
+                itemsMap[item.getAttribute('data-key')] = item;
+            });
+            defaultOrder.forEach(key => {
+                if (itemsMap[key]) {
+                    container.appendChild(itemsMap[key]);
+                }
+            });
+            recalculateOrderBadges();
+        }
+
+        // Realtime update of WhatsApp Social Preview Card
+        function updateSocialPreview() {
+            const titleInput = document.getElementById('ogTitleInput');
+            const descInput = document.getElementById('ogDescInput');
+            const liveTitle = document.getElementById('livePreviewTitle');
+            const liveDesc = document.getElementById('livePreviewDesc');
+
+            if (titleInput && liveTitle) {
+                liveTitle.textContent = titleInput.value.trim() || titleInput.placeholder;
+            }
+            if (descInput && liveDesc) {
+                liveDesc.textContent = descInput.value.trim() || descInput.placeholder;
+            }
+        }
+
+        function previewOgImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const liveImg = document.getElementById('livePreviewImg');
+                    if (liveImg) liveImg.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // AI Copywriter Generation
+        async function generateAICopy(type, targetId, btn) {
+            const businessName = "شركة الرواد للاستشارات الهندسية والمقاولات";
+            const theme = "corporate";
+
+            if (!businessName) {
+                alert('يرجى كتابة اسم النشاط أولاً لتوليد المحتوى المناسب له.');
+                return;
+            }
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الصياغة...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch("http://localhost:8000/dashboard/ai/generate", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U'
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        business_name: businessName,
+                        theme: theme
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success && data.text) {
+                    const target = document.getElementById(targetId);
+                    if (target) {
+                        target.value = data.text;
+                        updateSocialPreview();
+                    }
+                }
+            } catch (err) {
+                alert('حدث خطأ أثناء التوليد، يرجى المحاولة لاحقاً.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // AI Page Generator
+        async function generateAIPage(type, targetId, btn) {
+            const businessName = "شركة الرواد للاستشارات الهندسية والمقاولات";
+            const theme = "corporate";
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الصياغة...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch("http://localhost:8000/dashboard/ai/generate", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '4GsJ2BcKMjWycvTQF7qfcs2SCgA3JuuxvOG5Vi8U'
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        business_name: businessName,
+                        theme: theme
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success && data.text) {
+                    document.getElementById(targetId).value = data.text;
+                    if (type === 'privacy_policy') {
+                        document.getElementById('pageTitleInput').value = 'سياسة الخصوصية وسرية المعلومات';
+                        document.getElementById('pageSlugInput').value = 'privacy-policy';
+                    } else if (type === 'terms_conditions') {
+                        document.getElementById('pageTitleInput').value = 'الشروط والأحكام العامة';
+                        document.getElementById('pageSlugInput').value = 'terms';
+                    }
+                }
+            } catch (err) {
+                alert('حدث خطأ أثناء الصياغة.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

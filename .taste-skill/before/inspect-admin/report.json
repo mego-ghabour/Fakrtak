@@ -1,0 +1,2283 @@
+{
+ "url": ".taste-skill/before/admin.html",
+ "at": "2026-12-03T11:39:03.566Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.79,
+    0.92,
+    0.74,
+    0.59
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 3469,
+     "screens": 3.9,
+     "words": 1659,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 2,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 1,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "lines": 1,
+     "size": 14,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.02,
+      "top": 232,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.02,
+      "top": 232,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.01,
+      "top": 232,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "11",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.02,
+      "top": 232,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 11,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 32,
+     "max": {
+      "size": 30,
+      "vw": 2.1,
+      "font": "Cairo",
+      "text": "17"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.02,
+     "smallText": 236
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f1f5f9",
+     "bodyBgHsl": {
+      "h": 210,
+      "s": 0.4,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#475569",
+       "share": 0.27
+      },
+      {
+       "color": "#334155",
+       "share": 0.19
+      },
+      {
+       "color": "#1e293b",
+       "share": 0.17
+      },
+      {
+       "color": "#64748b",
+       "share": 0.16
+      },
+      {
+       "color": "#0f172a",
+       "share": 0.12
+      }
+     ],
+     "button": {
+      "bg": "#0f172a",
+      "hsl": {
+       "h": 222,
+       "s": 0.47,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": [
+      {
+       "text": "ينتهي قريباً (6 يوم)",
+       "ratio": 1.7,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#fbbf24",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 28,
+     "inHero": 8,
+     "radius": 12,
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "بوابة التاجر (Merchant)",
+      "واجهة المنصة الرئيسية",
+      "موقع جديد",
+      "إطلاق موقع جديد",
+      "بحث وتصفية"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 1,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "span.inline-flex.rtl:flex-row-reverse → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 43,
+     "hairlineSamples": [
+      "aside#adminSidebar.fixed.inset-y-0 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "header.bg-white.border-b 1184px",
+      "div.grid.grid-cols-2 1070px"
+     ],
+     "outlinedBoxes": 25,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 25,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 12,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 496
+      },
+      {
+       "count": 11,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 2173
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": false,
+     "height": 3261,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 3469,
+    "margins": {
+     "left": 53,
+     "right": 63
+    },
+    "sections": [
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 112,
+      "height": 191,
+      "words": 36,
+      "media": 0,
+      "middle": 168,
+      "heading": {
+       "text": "17",
+       "size": 30,
+       "tag": "span"
+      },
+      "left": 73,
+      "right": 313,
+      "textLeft": 73,
+      "textRight": 313,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.grid.grid-cols-1",
+      "tag": "div",
+      "top": 496,
+      "height": 1502,
+      "words": 467,
+      "media": 0,
+      "middle": 30,
+      "heading": {
+       "text": "مجموعة ساجد للأعمال والحلول المتكاملة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 309,
+      "textLeft": 53,
+      "textRight": 309,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div#themes-catalog.pt-8.border-t",
+      "tag": "div",
+      "top": 2084,
+      "height": 1304,
+      "words": 470,
+      "media": 0,
+      "middle": 57,
+      "heading": {
+       "text": "كتالوج الثيمات الجاهزة (10 ثيمات)",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 44,
+      "right": 288,
+      "textLeft": 44,
+      "textRight": 288,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "المواقع المنشأة",
+      "size": 14,
+      "top": 22,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 823,
+      "n": 1
+     },
+     {
+      "x": 906,
+      "n": 1
+     },
+     {
+      "x": 972,
+      "n": 1
+     },
+     {
+      "x": 1050,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 11,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.1,
+    "voidBox": {
+     "x": 1140,
+     "y": 480,
+     "w": 300,
+     "h": 420
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#f1f5f9",
+    "sidebar": null,
+    "topbar": {
+     "h": 64
+    },
+    "canvas": {
+     "left": 52,
+     "right": 63
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 1,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 16,
+     "firstScreen": 6,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 63,
+     "radii": [
+      [
+       0,
+       38
+      ],
+      [
+       16,
+       25
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 24,
+     "hues": 5,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 40,
+       "radius": "12px"
+      },
+      {
+       "hue": 168,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 347,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 26,
+       "size": 44,
+       "radius": "12px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 17,
+     "tabularShare": 0.88,
+     "kpiMax": 30
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.92,
+     "tiny": 93,
+     "tinySamples": [
+      "Super Admin 10px",
+      "بوابات المنصة 10px",
+      "admin@fekrty.com 10px",
+      "نشط ويعمل 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ]
+    },
+    "title": {
+     "text": "المواقع المنشأة",
+     "size": 14,
+     "top": 22
+    },
+    "colourShare": 0.005
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 6,
+   "filled": [
+    0.83,
+    0.86,
+    0.89,
+    0.84,
+    0.88,
+    0.74
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 5977,
+     "screens": 5.8,
+     "words": 1659,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 2,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 1.8,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "lines": 1,
+     "size": 14,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.04,
+      "top": 268,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.04,
+      "top": 268,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.02,
+      "top": 336,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "11",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.04,
+      "top": 336,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 11,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 35,
+     "max": {
+      "size": 30,
+      "vw": 3.9,
+      "font": "Cairo",
+      "text": "17"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.02,
+     "smallText": 236
+    },
+    "eyebrows": [
+     {
+      "text": "إجمالي المواقع المنشأة",
+      "above": "0",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 262
+     },
+     {
+      "text": "المواقع النشطة حالياً",
+      "above": "11",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 262
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f1f5f9",
+     "bodyBgHsl": {
+      "h": 210,
+      "s": 0.4,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#475569",
+       "share": 0.27
+      },
+      {
+       "color": "#334155",
+       "share": 0.19
+      },
+      {
+       "color": "#1e293b",
+       "share": 0.17
+      },
+      {
+       "color": "#64748b",
+       "share": 0.16
+      },
+      {
+       "color": "#0f172a",
+       "share": 0.12
+      }
+     ],
+     "button": {
+      "bg": "#0f172a",
+      "hsl": {
+       "h": 222,
+       "s": 0.47,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": [
+      {
+       "text": "ينتهي قريباً (6 يوم)",
+       "ratio": 1.7,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#fbbf24",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 28,
+     "inHero": 7,
+     "radius": 12,
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "بوابة التاجر (Merchant)",
+      "واجهة المنصة الرئيسية",
+      "موقع جديد",
+      "إطلاق موقع جديد",
+      "بحث وتصفية"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 1,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "span.inline-flex.rtl:flex-row-reverse → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 7,
+     "hairlineSamples": [
+      "aside#adminSidebar.fixed.inset-y-0 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "header.bg-white.border-b 512px",
+      "div.grid.grid-cols-2 414px"
+     ],
+     "outlinedBoxes": 25,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 25,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 12,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 600
+      },
+      {
+       "count": 11,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 3515
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": false,
+     "height": 5769,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 5977,
+    "margins": {
+     "left": 45,
+     "right": 63
+    },
+    "sections": [
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 104,
+      "height": 303,
+      "words": 36,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "17",
+       "size": 30,
+       "tag": "span"
+      },
+      "left": 89,
+      "right": 305,
+      "textLeft": 89,
+      "textRight": 305,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.grid.grid-cols-1",
+      "tag": "div",
+      "top": 600,
+      "height": 2724,
+      "words": 467,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "مجموعة ساجد للأعمال والحلول المتكاملة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 301,
+      "textLeft": 45,
+      "textRight": 301,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div#themes-catalog.pt-8.border-t",
+      "tag": "div",
+      "top": 3410,
+      "height": 2494,
+      "words": 470,
+      "media": 0,
+      "middle": 2,
+      "heading": {
+       "text": "كتالوج الثيمات الجاهزة (10 ثيمات)",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 47,
+      "right": 280,
+      "textLeft": 47,
+      "textRight": 280,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "المواقع المنشأة",
+      "size": 14,
+      "top": 22,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 225,
+      "n": 1
+     },
+     {
+      "x": 242,
+      "n": 1
+     },
+     {
+      "x": 308,
+      "n": 1
+     },
+     {
+      "x": 386,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 11,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#f1f5f9",
+    "sidebar": null,
+    "topbar": {
+     "h": 64
+    },
+    "canvas": {
+     "left": 43,
+     "right": 55
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 1.8,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 16,
+     "firstScreen": 5,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 64,
+     "radii": [
+      [
+       0,
+       39
+      ],
+      [
+       16,
+       25
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 24,
+     "hues": 5,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 40,
+       "radius": "12px"
+      },
+      {
+       "hue": 168,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 347,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 26,
+       "size": 44,
+       "radius": "12px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 17,
+     "tabularShare": 0.88,
+     "kpiMax": 30
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.92,
+     "tiny": 93,
+     "tinySamples": [
+      "Super Admin 10px",
+      "بوابات المنصة 10px",
+      "admin@fekrty.com 10px",
+      "نشط ويعمل 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ]
+    },
+    "title": {
+     "text": "المواقع المنشأة",
+     "size": 14,
+     "top": 22
+    },
+    "colourShare": 0.007
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 11,
+   "filled": [
+    0.85,
+    0.86,
+    0.82,
+    0.85,
+    0.91,
+    0.79,
+    0.73,
+    0.92,
+    0.72,
+    0.84,
+    0.88
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 9276,
+     "screens": 11,
+     "words": 1651,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 2,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 3.6,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "lines": 1,
+     "size": 14,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.09,
+      "top": 284,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "17",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.09,
+      "top": 284,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "11",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.09,
+      "top": 352,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "0",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Cairo",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.04,
+      "top": 368,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 11,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 59,
+     "max": {
+      "size": 30,
+      "vw": 7.7,
+      "font": "Cairo",
+      "text": "17"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.02,
+     "smallText": 235
+    },
+    "eyebrows": [
+     {
+      "text": "إطلاق موقع جديد",
+      "above": "17",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 12,
+      "top": 211
+     },
+     {
+      "text": "المواقع النشطة حالياً",
+      "above": "11",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 12,
+      "top": 278
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f1f5f9",
+     "bodyBgHsl": {
+      "h": 210,
+      "s": 0.4,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#475569",
+       "share": 0.27
+      },
+      {
+       "color": "#334155",
+       "share": 0.19
+      },
+      {
+       "color": "#1e293b",
+       "share": 0.17
+      },
+      {
+       "color": "#64748b",
+       "share": 0.16
+      },
+      {
+       "color": "#0f172a",
+       "share": 0.12
+      }
+     ],
+     "button": {
+      "bg": "#0f172a",
+      "hsl": {
+       "h": 222,
+       "s": 0.47,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": [
+      {
+       "text": "ينتهي قريباً (6 يوم)",
+       "ratio": 1.7,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#fbbf24",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      },
+      {
+       "text": "نشط ويعمل",
+       "ratio": 1.9,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#34d399",
+       "bg": "#ffffff"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 29,
+     "inHero": 5,
+     "radius": 12,
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "بوابة التاجر (Merchant)",
+      "واجهة المنصة الرئيسية",
+      "موقع جديد",
+      "إطلاق موقع جديد",
+      "بحث وتصفية"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 65,
+     "hairlineSamples": [
+      "aside#adminSidebar.fixed.inset-y-0 256px",
+      "div.p-5.border-b 255px",
+      "div.p-3.border-t 255px",
+      "header.bg-white.border-b 390px",
+      "div.grid.grid-cols-2 308px"
+     ],
+     "outlinedBoxes": 25,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 25,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 844,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 9276,
+    "margins": {
+     "left": 34,
+     "right": 33
+    },
+    "sections": [
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 96,
+      "height": 343,
+      "words": 36,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "17",
+       "size": 30,
+       "tag": "span"
+      },
+      "left": 45,
+      "right": 41,
+      "textLeft": 45,
+      "textRight": 41,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.border",
+      "tag": "div",
+      "top": 463,
+      "height": 297,
+      "words": 2,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 33,
+      "right": 33,
+      "textLeft": 274,
+      "textRight": 49,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 864,
+      "height": 357,
+      "words": 37,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "مجموعة ساجد للأعمال والحلول المتكاملة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 1241,
+      "height": 357,
+      "words": 37,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "شركة المدار المتطورة للحلول اللوجستية",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 1617,
+      "height": 373,
+      "words": 39,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "ابداع",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 2010,
+      "height": 357,
+      "words": 37,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "مطعم ومشويات الباشا الشامي",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 2386,
+      "height": 357,
+      "words": 39,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "شركة رواسي للتطوير والتسويق العقاري",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 2763,
+      "height": 357,
+      "words": 38,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "شركة العدالة للمحاماة والاستشارات القانونية",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 3139,
+      "height": 357,
+      "words": 39,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "مركز لمسة حرير للتجميل والعناية والسبا",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 3516,
+      "height": 357,
+      "words": 41,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "عيادات الدكتورة نورة لطب وتجميل الأسنان",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 3892,
+      "height": 357,
+      "words": 41,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "نادي أبطال اللياقة وبناء الأجسام (FitPro)",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 4269,
+      "height": 357,
+      "words": 38,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "شركة الرواد للاستشارات الهندسية والمقاولات",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 4645,
+      "height": 357,
+      "words": 40,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "منصة سحاب للأنظمة السحابية والبرمجيات SaaS",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.bg-white.rounded-2xl",
+      "tag": "div",
+      "top": 5022,
+      "height": 357,
+      "words": 41,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "استوديو عدسة المحترف للتصوير والإنتاج البصري",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 0,
+      "right": 37,
+      "textLeft": 37,
+      "textRight": 37,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div#themes-catalog.pt-8.border-t",
+      "tag": "div",
+      "top": 5464,
+      "height": 3731,
+      "words": 470,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "كتالوج الثيمات الجاهزة (10 ثيمات)",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 34,
+      "right": 16,
+      "textLeft": 34,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "المواقع المنشأة",
+      "size": 14,
+      "top": 22,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 45,
+      "n": 1
+     },
+     {
+      "x": 128,
+      "n": 1
+     },
+     {
+      "x": 227,
+      "n": 1
+     },
+     {
+      "x": 272,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 11,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#f1f5f9",
+    "sidebar": null,
+    "topbar": {
+     "h": 64
+    },
+    "canvas": {
+     "left": 33,
+     "right": -193
+    },
+    "hero": {
+     "text": "المواقع المنشأة",
+     "words": 2,
+     "chars": 15,
+     "lines": 1,
+     "size": 14,
+     "vw": 3.6,
+     "font": "Cairo",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.43,
+     "top": 22,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 16,
+     "firstScreen": 3,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 64,
+     "radii": [
+      [
+       0,
+       39
+      ],
+      [
+       16,
+       25
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 24,
+     "hues": 5,
+     "samples": [
+      {
+       "hue": 222,
+       "size": 40,
+       "radius": "12px"
+      },
+      {
+       "hue": 168,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 347,
+       "size": 44,
+       "radius": "12px"
+      },
+      {
+       "hue": 26,
+       "size": 44,
+       "radius": "12px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 15,
+     "tabularShare": 1,
+     "kpiMax": 30
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.92,
+     "tiny": 93,
+     "tinySamples": [
+      "Super Admin 10px",
+      "بوابات المنصة 10px",
+      "admin@fekrty.com 10px",
+      "نشط ويعمل 10px"
+     ],
+     "sizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      30
+     ]
+    },
+    "title": {
+     "text": "المواقع المنشأة",
+     "size": 14,
+     "top": 22
+    },
+    "colourShare": 0.002
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "contrast",
+   "width": 1440,
+   "message": "Unreadable text: \"ينتهي قريباً (6 يوم)\" 1.7:1 (#fbbf24 on #ffffff); \"نشط ويعمل\" 1.9:1 (#34d399 on #ffffff); \"نشط ويعمل\" 1.9:1 (#34d399 on #ffffff); \"نشط ويعمل\" 1.9:1 (#34d399 on #ffffff)",
+   "fix": "Raise contrast to at least 4.5:1 for text, 3:1 for large display.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "font-not-dealt",
+   "width": 1440,
+   "message": "The sheet dealt IBM Plex Sans, but the page renders Cairo.",
+   "fix": "Load the dealt face (the link on the sheet) and put it first in font-family. A build that falls back to a default face lands on the default look."
+  },
+  {
+   "level": "FAIL",
+   "id": "icon-chips",
+   "width": 1440,
+   "message": "24 icons sit in tinted squares or circles in 5 different colours.",
+   "fix": "This is the commonest tell of a generated dashboard. Drop the tinted square: a KPI is a label and a number; an icon, if it helps, is plain and in the text colour.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "tiny-text",
+   "width": 1440,
+   "message": "93 text blocks under 11px: Super Admin 10px, بوابات المنصة 10px, admin@fekrty.com 10px, نشط ويعمل 10px.",
+   "fix": "Nothing below 11px; secondary text 12px, data 13–14px.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "below-fold",
+   "width": 1440,
+   "message": "Only 6 of 16 blocks start on the first 1440px screen.",
+   "fix": "Every block the brief names shows its header and first rows on the first desktop screen: size the headline block to its question, cap long lists with \"View all\", and put time-sensitive blocks before long tables."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\mobile-page-01.jpg",
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\before\\inspect-admin\\mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}
