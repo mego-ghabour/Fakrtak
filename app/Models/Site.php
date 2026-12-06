@@ -618,6 +618,10 @@ class Site extends Model
             return $scheme . $this->custom_domain;
         }
 
+        if (config('app.tenant_url_mode', 'path') !== 'subdomain') {
+            return url('/site/' . $this->slug);
+        }
+
         $sub = $this->subdomain ?? $this->slug;
         $host = request()->getHost();
 
@@ -651,6 +655,25 @@ class Site extends Model
     public function getPathUrlAttribute(): string
     {
         return url('/site/' . $this->slug);
+    }
+
+    /**
+     * Short display URL/host without scheme for dashboards and previews
+     */
+    public function getDisplayUrlAttribute(): string
+    {
+        if (!empty($this->custom_domain)) {
+            return $this->custom_domain;
+        }
+
+        $mainDomain = config('app.main_domain', 'fakrtak.com');
+
+        if (config('app.tenant_url_mode', 'path') === 'subdomain') {
+            $sub = $this->subdomain ?? $this->slug;
+            return "{$sub}.{$mainDomain}";
+        }
+
+        return "{$mainDomain}/site/{$this->slug}";
     }
 
     /**

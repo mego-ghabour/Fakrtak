@@ -160,7 +160,7 @@
                             </span>
                         </div>
                         <div class="flex items-center justify-between text-xs text-[#475b66]">
-                            <span class="truncate max-w-[130px] dir-ltr">{{ $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
+                            <span class="truncate max-w-[130px] dir-ltr">{{ $site->display_url }}</span>
                             <a href="{{ $site->public_url }}" target="_blank" class="text-[#1f6fa8] hover:text-[#103040] font-semibold inline-flex items-center gap-1 transition shrink-0">
                                 <span>معاينة</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -1559,7 +1559,7 @@
                                                 <p id="livePreviewDesc" class="text-xs text-[#475b66] line-clamp-2">
                                                     {{ $site->og_description ?? $site->tagline ?? 'تواصل معنا مباشرة عبر واتساب واستفد من خدماتنا.' }}
                                                 </p>
-                                                <span class="text-[11px] font-mono text-[#475b66] dir-ltr block pt-1">{{ $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
+                                                <span class="text-[11px] font-mono text-[#475b66] dir-ltr block pt-1">{{ $site->display_url }}</span>
                                             </div>
                                         </div>
                                     </div>

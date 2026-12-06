@@ -26,6 +26,10 @@ class Page extends Model
      */
     public function getUrlAttribute(): string
     {
+        if (!empty($this->site->custom_domain) || config('app.tenant_url_mode', 'path') === 'subdomain') {
+            return rtrim($this->site->public_url, '/') . '/p/' . $this->slug;
+        }
+
         return url("/site/{$this->site->slug}/p/{$this->slug}");
     }
 }

@@ -55,6 +55,7 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     'main_domain' => env('APP_MAIN_DOMAIN', 'fakrtak.com'),
+    'tenant_url_mode' => env('TENANT_URL_MODE', 'path'),
 
     /*
     |--------------------------------------------------------------------------

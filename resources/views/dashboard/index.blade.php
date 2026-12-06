@@ -145,7 +145,7 @@
                                     'primary_color' => $site->primary_color ?? '#103040'
                                 ];
                                 $sub = $site->subscription_info;
-                                $domainText = ($site->subdomain ?? $site->slug) . '.' . config('app.main_domain', 'fakrtak.com');
+                                $domainText = $site->display_url;
                             @endphp
                             <tr class="hover:bg-[#f5f7fa] transition">
                                 <td class="py-3 px-4 min-w-[220px]">
@@ -255,7 +255,7 @@
                                 {{ $site->business_name }}
                             </h3>
                             <div class="flex items-center gap-1.5 mt-1">
-                                <span class="text-xs text-[#475b66] dir-ltr truncate">{{ $site->subdomain ?? $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}</span>
+                                <span class="text-xs text-[#475b66] dir-ltr truncate">{{ $site->display_url }}</span>
                             </div>
                             @if($site->custom_domain)
                                 <div class="text-xs text-[#047857] dir-ltr font-semibold mt-0.5">
