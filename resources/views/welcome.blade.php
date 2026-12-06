@@ -32,22 +32,29 @@
             --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
         }
 
-        html { scroll-behavior: smooth; }
+        html {
+            scroll-behavior: smooth;
+            overflow-x: clip;
+        }
         body {
             font-family: 'Cairo', sans-serif;
             background-color: var(--ground);
             color: var(--ink);
             font-size: 16px;
             line-height: 1.6;
+            overflow-x: clip;
         }
         ::selection { background-color: var(--navy); color: #ffffff; }
 
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
         /* 5-step cohesive typographic scale */
-        .t-display { font-size: clamp(32px, 4.4vw, 46px); line-height: 1.15; letter-spacing: -0.02em; }
-        .t-heading { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.2; letter-spacing: -0.015em; }
-        .t-subhead { font-size: 20px; line-height: 1.35; }
-        .t-body    { font-size: 16px; line-height: 1.6; }
-        .t-small   { font-size: 14px; line-height: 1.45; }
+        .t-display { font-size: clamp(27px, 4.4vw, 46px); line-height: 1.24; letter-spacing: -0.02em; }
+        .t-heading { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -0.015em; }
+        .t-subhead { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.38; }
+        .t-body    { font-size: 16px; line-height: 1.65; }
+        .t-small   { font-size: 14px; line-height: 1.5; }
 
         .btn-orange {
             background-color: var(--brand-orange);
@@ -84,6 +91,7 @@
         .hero-line-clip {
             display: block;
             overflow: hidden;
+            padding-bottom: 0.12em;
         }
         .hero-line-inner {
             display: inline-block;
@@ -151,13 +159,13 @@
 <body class="antialiased">
 
     <!-- 1. Clean Top Navigation Bar -->
-    <header class="bg-white">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label="منصة فكرتي الرئيسية">
-                <i class="fa-solid fa-layer-group text-2xl text-[#1f6fa8]"></i>
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-[#edf2f7]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="منصة فكرتي الرئيسية">
+                <i class="fa-solid fa-layer-group text-xl sm:text-2xl text-[#1f6fa8]"></i>
                 <span class="flex flex-col">
-                    <span class="t-subhead font-black text-[#103040] leading-none">فكرتي</span>
-                    <span class="t-small font-bold text-[#b85000] leading-none mt-1">إطلاق المواقع السريعة</span>
+                    <span class="text-[17px] sm:text-[20px] font-black text-[#103040] leading-none">فكرتي</span>
+                    <span class="hidden sm:block text-[13px] font-bold text-[#b85000] leading-none mt-1">إطلاق المواقع السريعة</span>
                 </span>
             </a>
 
@@ -169,96 +177,130 @@
                 <a href="#faq" class="hover:text-[#1f6fa8] transition">الأسئلة الشائعة</a>
             </nav>
 
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @auth
-                    <a href="{{ auth()->user()->isSuperAdmin() ? route('sites.index') : route('tenant.dashboard') }}" class="btn-blue inline-flex items-center gap-2 font-bold t-small px-5 py-2.5 rounded-lg">
+                    <a href="{{ auth()->user()->isSuperAdmin() ? route('sites.index') : route('tenant.dashboard') }}" class="btn-blue inline-flex items-center gap-1.5 sm:gap-2 font-bold text-xs sm:text-[14px] px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg">
                         <i class="fa-solid fa-gauge-high"></i>
                         <span>لوحة التحكم</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center t-small font-bold text-[#103040] hover:text-[#1f6fa8] px-3 py-2 transition">
+                    <a href="{{ route('login') }}" class="inline-flex items-center text-xs sm:text-[14px] font-bold text-[#103040] hover:text-[#1f6fa8] border border-[#dce4ec] sm:border-0 px-3 py-1.5 sm:px-3 sm:py-2 rounded-lg transition">
                         دخول التاجر
                     </a>
-                    <a href="{{ route('register') }}" class="btn-orange inline-flex items-center gap-2 font-extrabold t-small px-5 py-2.5 rounded-lg">
+                    <a href="{{ route('register') }}" class="hidden sm:inline-flex btn-orange items-center gap-2 font-extrabold t-small px-5 py-2.5 rounded-lg whitespace-nowrap">
                         <span>أطلق موقعك الآن</span>
-                        <i class="fa-solid fa-arrow-left"></i>
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
                     </a>
                 @endauth
+                <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="فتح القائمة" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#f5f7fa] text-[#103040] hover:bg-[#e6ecf2] border border-[#e2e8f0] transition">
+                    <i class="fa-solid fa-bars text-sm" id="mobileMenuIcon"></i>
+                </button>
             </div>
+        </div>
+
+        <!-- Mobile Collapsible Navigation Drawer -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-[#edf2f7] bg-white px-4 py-4 space-y-3 shadow-lg">
+            <nav class="grid grid-cols-2 gap-2 text-[13px] font-bold text-[#103040]">
+                <a href="#capabilities" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
+                    <span>المميزات</span>
+                    <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
+                </a>
+                <a href="#workflow" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
+                    <span>كيف يعمل؟</span>
+                    <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
+                </a>
+                <a href="#themes" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
+                    <span>القوالب الـ 10</span>
+                    <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
+                </a>
+                <a href="#pricing" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
+                    <span>الاشتراك الدائم</span>
+                    <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
+                </a>
+                <a href="#faq" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] col-span-2 flex items-center justify-between">
+                    <span>الأسئلة الشائعة</span>
+                    <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
+                </a>
+            </nav>
+            @guest
+                <div class="pt-1">
+                    <a href="{{ route('register') }}" class="btn-orange block w-full text-center font-extrabold text-sm py-3 rounded-xl">أطلق موقعك الآن في 5 دقائق</a>
+                </div>
+            @endguest
         </div>
     </header>
 
     <!-- 2. Hero Section (Two-column RTL Split matching fkretk.com) -->
-    <section class="bg-white py-12 lg:py-16">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <!-- Right Column: 2-Line Headline + Full-Ink Copy + Dual CTAs -->
-                <div class="lg:col-span-6 space-y-6 text-right">
+    <section class="bg-white pt-6 pb-10 sm:py-12 lg:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+                <!-- Right Column: 2-Line Headline + Full-Ink Copy + Refined Dual CTAs -->
+                <div class="lg:col-span-6 space-y-4 sm:space-y-6 text-right">
                     <h1 class="t-display font-black text-[#103040]">
                         <span class="hero-line-clip"><span class="hero-line-inner">أطلق موقع نشاطك</span></span>
                         <span class="hero-line-clip"><span class="hero-line-inner delay-2">بطلبات واتساب مباشرة</span></span>
                     </h1>
 
-                    <p class="hero-fade-in t-body text-[#1c313d] max-w-xl">
+                    <p class="hero-fade-in text-[14.5px] sm:text-[16px] leading-[1.7] text-[#1c313d] max-w-xl">
                         منصة فكرتي تمنح منشأتك موقعاً متكاملاً خلال 5 دقائق عبر 10 قوالب متخصصة وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط بدون باقات أو رسوم شهرية.
                     </p>
 
-                    <div class="hero-fade-in flex flex-wrap items-center gap-3 pt-1">
-                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center gap-2.5 font-extrabold t-body px-7 py-3.5 rounded-lg">
-                            <i class="fa-solid fa-rocket"></i>
+                    <div class="hero-fade-in grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center justify-center gap-2 font-extrabold text-[13.5px] sm:text-[16px] px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-xl whitespace-nowrap">
+                            <i class="fa-solid fa-rocket text-xs sm:text-sm"></i>
                             <span>أطلق موقعك الآن</span>
                         </a>
-                        <a href="#themes" class="btn-blue inline-flex items-center gap-2.5 font-bold t-body px-7 py-3.5 rounded-lg">
-                            <i class="fa-solid fa-layer-group"></i>
-                            <span>استكشف القوالب الحية الـ 10</span>
+                        <a href="#themes" class="btn-surface border border-[#dce4ec] inline-flex items-center justify-center gap-2 font-bold text-[13.5px] sm:text-[16px] px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-xl whitespace-nowrap">
+                            <i class="fa-solid fa-layer-group text-xs sm:text-sm text-[#1f6fa8]"></i>
+                            <span>القوالب الحية الـ 10</span>
                         </a>
                     </div>
 
-                    <div class="hero-fade-in grid grid-cols-3 gap-2.5 sm:gap-4 pt-3">
-                        <div class="bg-[#f5f7fa] rounded-xl p-3 sm:p-4">
-                            <span class="block t-body sm:text-[20px] font-black text-[#103040] tabular-nums">10</span>
-                            <span class="block t-small font-semibold text-[#1c313d] mt-1">قطاعات حية</span>
+                    <div class="hero-fade-in grid grid-cols-3 gap-2 sm:gap-4 pt-1 sm:pt-2">
+                        <div class="bg-[#f5f7fa] border border-[#e8edf2] rounded-xl p-2.5 sm:p-4 text-center sm:text-right flex flex-col justify-center">
+                            <span class="block text-[15px] sm:text-[20px] font-black text-[#103040] tabular-nums whitespace-nowrap">10</span>
+                            <span class="block text-[11.5px] sm:text-[14px] font-semibold text-[#1c313d] mt-0.5">قطاعات حية</span>
                         </div>
-                        <div class="bg-[#f5f7fa] rounded-xl p-3 sm:p-4">
-                            <span class="block t-body sm:text-[20px] font-black text-[#1f6fa8] tabular-nums">5 دقائق</span>
-                            <span class="block t-small font-semibold text-[#1c313d] mt-1">زمن الإطلاق</span>
+                        <div class="bg-[#f5f7fa] border border-[#e8edf2] rounded-xl p-2.5 sm:p-4 text-center sm:text-right flex flex-col justify-center">
+                            <span class="block text-[15px] sm:text-[20px] font-black text-[#1f6fa8] tabular-nums whitespace-nowrap">5 دقائق</span>
+                            <span class="block text-[11.5px] sm:text-[14px] font-semibold text-[#1c313d] mt-0.5">زمن الإطلاق</span>
                         </div>
-                        <div class="bg-[#f5f7fa] rounded-xl p-3 sm:p-4">
-                            <span class="block t-body sm:text-[20px] font-black text-[#b85000]">مرة واحدة</span>
-                            <span class="block t-small font-semibold text-[#1c313d] mt-1">اشتراك دائم</span>
+                        <div class="bg-[#f5f7fa] border border-[#e8edf2] rounded-xl p-2.5 sm:p-4 text-center sm:text-right flex flex-col justify-center">
+                            <span class="block text-[15px] sm:text-[20px] font-black text-[#b85000] whitespace-nowrap">مرة واحدة</span>
+                            <span class="block text-[11.5px] sm:text-[14px] font-semibold text-[#1c313d] mt-0.5">اشتراك دائم</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Left Column: Framed Business Photo + Live Product Interface Fragment -->
-                <div class="lg:col-span-6 space-y-4">
-                    <div class="relative rounded-xl overflow-hidden bg-[#103040] aspect-[16/10] photo-zoom">
+                <div class="lg:col-span-6 space-y-3 sm:space-y-4">
+                    <div class="relative rounded-2xl overflow-hidden bg-[#103040] aspect-[16/10] photo-zoom">
                         <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=85"
                              alt="فريق عمل يطلق موقعاً تجارياً عبر منصة فكرتي"
                              class="w-full h-full object-cover drift-photo">
                     </div>
 
                     <!-- Real Product UI Fragment (data-ui preserves interface styling) -->
-                    <div data-ui class="bg-[#f5f7fa] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border border-[#e2e8f0]">
-                        <div class="bg-white rounded-lg p-3.5 flex items-center justify-between gap-3 border border-[#e8edf2]">
+                    <div data-ui class="bg-[#f5f7fa] rounded-2xl p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 border border-[#e2e8f0]">
+                        <div class="bg-white rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 border border-[#e8edf2]">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <i class="fa-brands fa-whatsapp text-xl text-[#103040] shrink-0"></i>
                                 <div class="min-w-0">
-                                    <span class="block t-small font-bold text-[#103040]">طلب واتساب مباشر</span>
-                                    <span class="block t-small text-[#425661] truncate">صينية مشويات · 179 ر.س</span>
+                                    <span class="block text-[13px] sm:text-[14px] font-bold text-[#103040]">طلب واتساب مباشر</span>
+                                    <span class="block text-xs sm:text-[13.5px] text-[#425661] truncate">صينية مشويات · 179 ر.س</span>
                                 </div>
                             </div>
-                            <span class="t-small font-bold text-[#1f6fa8] shrink-0">جاهز</span>
+                            <span class="text-xs sm:text-[13px] font-bold text-[#1f6fa8] bg-[#eef6fc] px-2.5 py-1 rounded-md shrink-0">جاهز</span>
                         </div>
-                        <div class="bg-white rounded-lg p-3.5 flex items-center justify-between gap-3 border border-[#e8edf2]">
+                        <div class="bg-white rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 border border-[#e8edf2]">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <i class="fa-solid fa-globe text-xl text-[#b85000] shrink-0"></i>
                                 <div class="min-w-0">
-                                    <span class="block t-small font-bold text-[#103040]">ربط فوري للنطاق</span>
-                                    <span class="block t-small text-[#425661] truncate">store.{{ config('app.main_domain', 'fakrtak.com') }}</span>
+                                    <span class="block text-[13px] sm:text-[14px] font-bold text-[#103040]">رابط متجرك المباشر</span>
+                                    <span class="block text-xs sm:text-[13.5px] text-[#425661] truncate dir-ltr">{{ config('app.tenant_url_mode', 'path') === 'subdomain' ? 'store.' . config('app.main_domain', 'fakrtak.com') : config('app.main_domain', 'fakrtak.com') . '/site/store' }}</span>
                                 </div>
                             </div>
-                            <span class="t-small font-bold text-[#103040] shrink-0">نشط</span>
+                            <span class="text-xs sm:text-[13px] font-bold text-[#103040] bg-[#f5f7fa] px-2.5 py-1 rounded-md shrink-0">نشط</span>
                         </div>
                     </div>
                 </div>
@@ -267,12 +309,12 @@
     </section>
 
     <!-- 3. Business Sectors Quick Launch Strip -->
-    <section class="bg-[#f5f7fa] py-16">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section class="bg-[#f5f7fa] py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
                 <div class="space-y-2">
                     <h2 class="t-heading font-black text-[#103040]">قطاعات تجارية جاهزة للعمل</h2>
-                    <p class="t-body text-[#1c313d]">اختر قطاع نشاطك التجاري ليبدأ موقعك بمنتجات وأقسام وتصميم جاهز فوراً.</p>
+                    <p class="text-[15px] sm:text-[16px] text-[#1c313d]">اختر قطاع نشاطك التجاري ليبدأ موقعك بمنتجات وأقسام وتصميم جاهز فوراً.</p>
                 </div>
                 <a href="{{ route('register') }}" class="t-small font-bold text-[#1f6fa8] hover:text-[#103040] inline-flex items-center gap-1.5 shrink-0">
                     <span>عرض جميع الأنشطة في التسجيل</span>
@@ -282,26 +324,26 @@
 
             @php
                 $heroActivities = [
-                    ['key' => 'restaurant', 'name' => 'مطاعم وكافيهات', 'icon' => 'fa-utensils', 'color' => '#b85000'],
-                    ['key' => 'realestate', 'name' => 'عقارات ومشاريع', 'icon' => 'fa-city', 'color' => '#1f6fa8'],
-                    ['key' => 'law', 'name' => 'محاماة واستشارات', 'icon' => 'fa-scale-balanced', 'color' => '#103040'],
-                    ['key' => 'beauty', 'name' => 'صالونات وتجميل', 'icon' => 'fa-wand-magic-sparkles', 'color' => '#9f2847'],
-                    ['key' => 'medical', 'name' => 'عيادات طبية', 'icon' => 'fa-stethoscope', 'color' => '#0f766e'],
-                    ['key' => 'fitness', 'name' => 'أندية رياضية', 'icon' => 'fa-dumbbell', 'color' => '#15803d'],
-                    ['key' => 'corporate', 'name' => 'شركات ومقاولات', 'icon' => 'fa-briefcase', 'color' => '#1f6fa8'],
-                    ['key' => 'tech', 'name' => 'تقنية وبرمجيات', 'icon' => 'fa-code', 'color' => '#103040'],
-                    ['key' => 'portfolio', 'name' => 'مصورين ومستقلين', 'icon' => 'fa-palette', 'color' => '#b85000'],
-                    ['key' => 'services', 'name' => 'خدمات وصيانة', 'icon' => 'fa-screwdriver-wrench', 'color' => '#0e7490'],
+                    ['key' => 'restaurant', 'name' => 'مطاعم وكافيهات', 'tag' => 'منيو · سلة واتساب', 'icon' => 'fa-utensils', 'color' => '#b85000'],
+                    ['key' => 'realestate', 'name' => 'عقارات ومشاريع', 'tag' => 'وحدات · معاينة', 'icon' => 'fa-city', 'color' => '#1f6fa8'],
+                    ['key' => 'law', 'name' => 'محاماة واستشارات', 'tag' => 'استشارة · حجز', 'icon' => 'fa-scale-balanced', 'color' => '#103040'],
+                    ['key' => 'beauty', 'name' => 'صالونات وتجميل', 'tag' => 'جلسات · مواعيد', 'icon' => 'fa-wand-magic-sparkles', 'color' => '#9f2847'],
+                    ['key' => 'medical', 'name' => 'عيادات طبية', 'tag' => 'تخصصات · كشف', 'icon' => 'fa-stethoscope', 'color' => '#0f766e'],
+                    ['key' => 'fitness', 'name' => 'أندية رياضية', 'tag' => 'عضويات · تدريب', 'icon' => 'fa-dumbbell', 'color' => '#15803d'],
+                    ['key' => 'corporate', 'name' => 'شركات ومقاولات', 'tag' => 'مشاريع · عروض', 'icon' => 'fa-briefcase', 'color' => '#1f6fa8'],
+                    ['key' => 'tech', 'name' => 'تقنية وبرمجيات', 'tag' => 'أنظمة · باقات', 'icon' => 'fa-code', 'color' => '#103040'],
+                    ['key' => 'portfolio', 'name' => 'مصورين ومستقلين', 'tag' => 'أعمال · تعاقد', 'icon' => 'fa-palette', 'color' => '#b85000'],
+                    ['key' => 'services', 'name' => 'خدمات وصيانة', 'tag' => 'طوارئ · تسعير', 'icon' => 'fa-screwdriver-wrench', 'color' => '#0e7490'],
                 ];
             @endphp
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
                 @foreach($heroActivities as $act)
-                    <a href="{{ route('register', ['theme' => $act['key']]) }}" class="reveal-item card-lift bg-white rounded-xl p-4 flex items-center gap-3 group">
+                    <a href="{{ route('register', ['theme' => $act['key']]) }}" class="reveal-item card-lift bg-white border border-[#e6ecf2] rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-3 group">
                         <i class="fa-solid {{ $act['icon'] }} text-lg shrink-0" style="color: {{ $act['color'] }}"></i>
                         <span class="min-w-0">
-                            <span class="block t-small font-bold text-[#103040] group-hover:text-[#1f6fa8] transition truncate">{{ $act['name'] }}</span>
-                            <span class="block t-small text-[#425661]">تشغيل فوري</span>
+                            <span class="block text-[12.5px] sm:text-[14px] leading-snug font-bold text-[#103040] group-hover:text-[#1f6fa8] transition">{{ $act['name'] }}</span>
+                            <span class="block text-[11px] sm:text-[12.5px] text-[#425661] mt-0.5">{{ $act['tag'] }}</span>
                         </span>
                     </a>
                 @endforeach
@@ -310,16 +352,16 @@
     </section>
 
     <!-- 4. Dark Navy Capabilities Matrix (#103040 — Composed Split + Structured Rows) -->
-    <section id="capabilities" class="bg-[#103040] text-white py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <section id="capabilities" class="bg-[#103040] text-white py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <!-- Right Intro Column -->
-                <div class="lg:col-span-4 space-y-6 text-right">
+                <div class="lg:col-span-4 space-y-5 sm:space-y-6 text-right">
                     <h2 class="t-heading font-black text-white">أدوات تشغيل موقعك ومبيعاتك</h2>
-                    <p class="t-body text-[#e2e8f0]">
+                    <p class="text-[15px] sm:text-[16px] text-[#e2e8f0]">
                         منصة موحّدة تجمع السرعة، التصميم الاحترافي، واستقبال الطلبات في مكان واحد بدون تشتيت أو أدوات متفرقة.
                     </p>
-                    <div class="bg-[#163d50] rounded-xl p-6 space-y-4">
+                    <div class="bg-[#163d50] rounded-xl p-5 sm:p-6 space-y-4">
                         <span class="block t-subhead font-black text-[#ff9d3b]">جاهز خلال دقائق</span>
                         <p class="t-small text-[#e2e8f0]">سجّل منشأتك وفعّل جميع هذه الأدوات مباشرة من لوحة تحكم عربية واحدة.</p>
                         <a href="{{ route('register') }}" class="btn-orange w-full inline-flex items-center justify-center gap-2 font-extrabold t-small px-6 py-3 rounded-lg">
@@ -336,19 +378,19 @@
                         ['area' => 'التصميم', 'title' => 'محرر مرئي مباشر', 'desc' => 'عدّل النصوص والألوان والأقسام وشاهد التغيير على موقعك مباشرة بدون مبرمج.'],
                         ['area' => 'القطاعات', 'title' => '10 قوالب متخصصة', 'desc' => 'بدّل بين قوالب المطاعم، العيادات، العقارات، والشركات بضغطة زر واحدة.'],
                         ['area' => 'النطاقات', 'title' => 'نطاق مخصص وشهادة SSL', 'desc' => 'رابط فوري على المنصة أو ربط دومينك الخاص بأمان كامل وتفعيل تلقائي.'],
-                        ['area' => 'الإعلانات', 'title' => 'ربط بيكسلات التتبع', 'desc' => 'ربط مباشر مع Meta وTikTok وSnapchat وGoogle Analytics لقياس الحملات.'],
+                        ['area' => 'الإعلانات', 'title' => 'ربط بيكسلات التتبع', 'desc' => 'ربط مباشر مع Meta و TikTok و Snapchat و Google Analytics لقياس الحملات.'],
                         ['area' => 'العملاء', 'title' => 'سجل طلبات وحجوزات', 'desc' => 'استقبل استفسارات النماذج وحجوزات المواعيد مع إمكانية التصدير إلى Excel.'],
                         ['area' => 'الترويج', 'title' => 'رمز QR وشريط عروض', 'desc' => 'باركود جاهز للطباعة على الطاولات والفواتير مع شريط إعلانات علوي متحكم به.'],
                         ['area' => 'المحتوى', 'title' => 'صفحات تعريفية غير محدودة', 'desc' => 'أنشئ صفحات مخصصة مثل سياسة الخصوصية أو من نحن أو تفاصيل البرامج بسهولة.'],
                     ];
                 @endphp
 
-                <div class="lg:col-span-8 bg-white text-[#0f2430] rounded-xl overflow-hidden">
+                <div class="lg:col-span-8 bg-white text-[#0f2430] rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y divide-[#edf2f7]">
                     @foreach($capabilities as $idx => $cap)
-                        <div class="reveal-item px-6 py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline text-right {{ $idx % 2 === 1 ? 'bg-[#f5f7fa]' : 'bg-white' }}">
-                            <span class="md:col-span-2 t-small font-extrabold text-[#b85000]">{{ $cap['area'] }}</span>
-                            <h3 class="md:col-span-4 t-subhead font-extrabold text-[#103040]">{{ $cap['title'] }}</h3>
-                            <p class="md:col-span-6 t-body text-[#1c313d]">{{ $cap['desc'] }}</p>
+                        <div class="reveal-item px-4 py-3.5 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1 sm:gap-2 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[11.5px] sm:text-[13px] font-extrabold text-[#b85000]">{{ $cap['area'] }}</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[18px] font-extrabold text-[#103040]">{{ $cap['title'] }}</h3>
+                            <p class="md:col-span-6 text-[13.5px] sm:text-[15.5px] leading-relaxed text-[#425661]">{{ $cap['desc'] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -357,96 +399,96 @@
     </section>
 
     <!-- 5. Alternating Zig-Zag Workflow & Value Rows (matching fkretk.com) -->
-    <section id="workflow" class="bg-white py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-20">
+    <section id="workflow" class="bg-white py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-12 sm:space-y-16 lg:space-y-20">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="space-y-2 text-right">
                     <h2 class="t-heading font-black text-[#103040]">من القطاع إلى استقبال الطلبات</h2>
-                    <p class="t-body text-[#1c313d]">تجربة عمل واضحة تنقل نشاطك من الفكرة إلى موقع منشور في خطوات مترابطة.</p>
+                    <p class="text-[15px] sm:text-[16px] text-[#1c313d]">تجربة عمل واضحة تنقل نشاطك من الفكرة إلى موقع منشور في خطوات مترابطة.</p>
                 </div>
             </div>
 
             <!-- Zig-Zag Row 1 -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div class="lg:col-span-6 space-y-5 text-right">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-6 space-y-4 sm:space-y-5 text-right">
                     <h3 class="t-heading font-black text-[#103040]">كتالوج منتجات بطلب واتساب فوري</h3>
-                    <p class="t-body text-[#1c313d]">
+                    <p class="text-[15px] sm:text-[16px] text-[#1c313d]">
                         اعرض أصنافك وخدماتك بالصور والأسعار والعروض المخفضة مع تصنيفات سريعة، ليرسل الزائر طلبه مباشرة إلى رقم الواتساب الخاص بمنشأتك.
                     </p>
-                    <ul class="space-y-3 t-body font-semibold text-[#0f2430]">
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>سلة طلبات مجمعة للمطاعم والمتاجر في رسالة واحدة</span></li>
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>إخفاء أو إظهار أي منتج أو قسم بضغطة زر واحدة</span></li>
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>تتبع تلقائي لعدد الزيارات ونقرات الطلب عبر لوحة التحكم</span></li>
+                    <ul class="space-y-2.5 sm:space-y-3 text-[15px] sm:text-[16px] font-semibold text-[#0f2430]">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>سلة طلبات مجمعة للمطاعم والمتاجر في رسالة واحدة</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>إخفاء أو إظهار أي منتج أو قسم بضغطة زر واحدة</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>تتبع تلقائي لعدد الزيارات ونقرات الطلب عبر لوحة التحكم</span></li>
                     </ul>
-                    <div class="pt-2">
-                        <a href="{{ route('register') }}" class="btn-blue inline-flex items-center gap-2 font-bold t-small px-6 py-3 rounded-lg">
+                    <div class="pt-1 sm:pt-2">
+                        <a href="{{ route('register') }}" class="btn-blue w-full sm:w-auto inline-flex items-center justify-center gap-2 font-bold t-small px-6 py-3 rounded-lg">
                             <span>أنشئ كتالوجك الآن</span>
                             <i class="fa-solid fa-arrow-left"></i>
                         </a>
                     </div>
                 </div>
 
-                <div class="lg:col-span-6 grid grid-cols-2 gap-3">
-                    <div class="rounded-xl overflow-hidden aspect-[4/3] photo-zoom">
+                <div class="lg:col-span-6 grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <div class="rounded-xl overflow-hidden aspect-[4/3] h-full photo-zoom">
                         <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=85" alt="عرض قائمة المنتجات والمطاعم" class="w-full h-full object-cover">
                     </div>
-                    <div class="bg-[#c25700] text-white rounded-xl p-6 flex flex-col justify-between">
-                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <div class="bg-[#c25700] text-white rounded-xl p-4 sm:p-6 min-h-[126px] flex flex-col justify-between">
+                        <i class="fa-brands fa-whatsapp text-xl sm:text-2xl"></i>
                         <div>
-                            <span class="block t-subhead font-black">تحويل فوري</span>
-                            <span class="block t-small mt-1">رسالة طلب منسقة بالصنف والسعر</span>
+                            <span class="block text-base sm:text-[20px] font-black">تحويل فوري</span>
+                            <span class="block text-xs sm:text-[14px] mt-1 leading-snug">رسالة طلب منسقة بالصنف والسعر</span>
                         </div>
                     </div>
-                    <div class="bg-[#1f6fa8] text-white rounded-xl p-6 flex flex-col justify-between">
-                        <i class="fa-solid fa-boxes-stacked text-2xl"></i>
+                    <div class="bg-[#1f6fa8] text-white rounded-xl p-4 sm:p-6 min-h-[126px] flex flex-col justify-between">
+                        <i class="fa-solid fa-boxes-stacked text-xl sm:text-2xl"></i>
                         <div>
-                            <span class="block t-subhead font-black">أصناف غير محدودة</span>
-                            <span class="block t-small mt-1">تصنيفات مرنة وشارات عروض مميزة</span>
+                            <span class="block text-base sm:text-[20px] font-black">أصناف غير محدودة</span>
+                            <span class="block text-xs sm:text-[14px] mt-1 leading-snug">تصنيفات مرنة وشارات عروض مميزة</span>
                         </div>
                     </div>
-                    <div class="rounded-xl overflow-hidden aspect-[4/3] photo-zoom">
+                    <div class="rounded-xl overflow-hidden aspect-[4/3] h-full photo-zoom">
                         <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=85" alt="استقبال الطلبات من الجوال" class="w-full h-full object-cover">
                     </div>
                 </div>
             </div>
 
             <!-- Zig-Zag Row 2 (Reversed) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div class="lg:col-span-6 order-2 lg:order-1 grid grid-cols-2 gap-3">
-                    <div class="bg-[#103040] text-white rounded-xl p-6 flex flex-col justify-between">
-                        <i class="fa-solid fa-sliders text-2xl text-[#ff9d3b]"></i>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-6 order-2 lg:order-1 grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <div class="bg-[#103040] text-white rounded-xl p-4 sm:p-6 min-h-[126px] flex flex-col justify-between">
+                        <i class="fa-solid fa-sliders text-xl sm:text-2xl text-[#ff9d3b]"></i>
                         <div>
-                            <span class="block t-subhead font-black">تحكم كامل بالأقسام</span>
-                            <span class="block t-small text-[#e2e8f0] mt-1">إعادة ترتيب وإظهار أو إخفاء أي قسم</span>
+                            <span class="block text-base sm:text-[20px] font-black">تحكم كامل بالأقسام</span>
+                            <span class="block text-xs sm:text-[14px] text-[#e2e8f0] mt-1 leading-snug">إعادة ترتيب وإظهار أو إخفاء أي قسم</span>
                         </div>
                     </div>
-                    <div class="rounded-xl overflow-hidden aspect-[4/3] photo-zoom">
+                    <div class="rounded-xl overflow-hidden aspect-[4/3] h-full photo-zoom">
                         <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=85" alt="لوحة تحكم وإدارة المتجر" class="w-full h-full object-cover">
                     </div>
-                    <div class="rounded-xl overflow-hidden aspect-[4/3] photo-zoom">
+                    <div class="rounded-xl overflow-hidden aspect-[4/3] h-full photo-zoom">
                         <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=85" alt="تخصيص الهوية البصرية للمشروع" class="w-full h-full object-cover">
                     </div>
-                    <div class="bg-[#f5f7fa] text-[#103040] rounded-xl p-6 flex flex-col justify-between">
-                        <i class="fa-solid fa-palette text-2xl text-[#1f6fa8]"></i>
+                    <div class="bg-[#f5f7fa] text-[#103040] rounded-xl p-4 sm:p-6 min-h-[126px] flex flex-col justify-between">
+                        <i class="fa-solid fa-palette text-xl sm:text-2xl text-[#1f6fa8]"></i>
                         <div>
-                            <span class="block t-subhead font-black">هوية علامتك</span>
-                            <span class="block t-small text-[#1c313d] mt-1">الشعار والألوان والخطوط بمرونة تامة</span>
+                            <span class="block text-base sm:text-[20px] font-black">هوية علامتك</span>
+                            <span class="block text-xs sm:text-[14px] text-[#1c313d] mt-1 leading-snug">الشعار والألوان والخطوط بمرونة تامة</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="lg:col-span-6 order-1 lg:order-2 space-y-5 text-right">
+                <div class="lg:col-span-6 order-1 lg:order-2 space-y-4 sm:space-y-5 text-right">
                     <h3 class="t-heading font-black text-[#103040]">لوحة تحكم ومحرر مرئي بدون كود</h3>
-                    <p class="t-body text-[#1c313d]">
+                    <p class="text-[15px] sm:text-[16px] text-[#1c313d]">
                         أدر كل تفاصيل موقعك من جوالك أو حاسوبك؛ غيّر النصوص الترحيبية، حدّث أوقات الدوام، وارفع شعارك وصور معرض الأعمال في لحظات.
                     </p>
-                    <ul class="space-y-3 t-body font-semibold text-[#0f2430]">
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>تخصيص الهيدر والفوتر وروابط التواصل الاجتماعي</span></li>
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>معاينة حية للتغييرات قبل الحفظ النهائي</span></li>
-                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>خريطة الموقع ونماذج حجز المواعيد والطلبات</span></li>
+                    <ul class="space-y-2.5 sm:space-y-3 text-[15px] sm:text-[16px] font-semibold text-[#0f2430]">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>تخصيص الهيدر والفوتر وروابط التواصل الاجتماعي</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>معاينة حية للتغييرات قبل الحفظ النهائي</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>خريطة الموقع ونماذج حجز المواعيد والطلبات</span></li>
                     </ul>
-                    <div class="pt-2">
-                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center gap-2 font-bold t-small px-6 py-3 rounded-lg">
+                    <div class="pt-1 sm:pt-2">
+                        <a href="{{ route('register') }}" class="btn-orange w-full sm:w-auto inline-flex items-center justify-center gap-2 font-bold t-small px-6 py-3 rounded-lg">
                             <span>جرّب المحرر بنفسك</span>
                             <i class="fa-solid fa-arrow-left"></i>
                         </a>
@@ -457,12 +499,12 @@
     </section>
 
     <!-- 6. Dark Navy Interactive Themes Showcase (#103040 - The Live Thing!) -->
-    <section id="themes" class="bg-[#103040] text-white py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-10">
+    <section id="themes" class="bg-[#103040] text-white py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-10">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="space-y-2 text-right">
                     <h2 class="t-heading font-black text-white">القوالب الحية الـ 10 للمنصة</h2>
-                    <p class="t-body text-[#e2e8f0]">اختر أي قطاع لمعاينة مواصفاته وفتح النموذج الحي أو إطلاق موقعك به مباشرة.</p>
+                    <p class="text-[15px] sm:text-[16px] text-[#e2e8f0]">اختر أي قطاع لمعاينة مواصفاته وفتح النموذج الحي أو إطلاق موقعك به مباشرة.</p>
                 </div>
             </div>
 
@@ -481,13 +523,13 @@
                 ];
             @endphp
 
-            <!-- Interactive Theme Selector Tabs -->
-            <div class="flex flex-wrap items-center justify-start gap-2" id="themePillsContainer">
+            <!-- Interactive Theme Selector Tabs (Single swipeable row on mobile) -->
+            <div class="flex overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap items-center justify-start gap-2 snap-x" id="themePillsContainer">
                 @foreach($themeList as $idx => $t)
                     <button type="button"
                             onclick="selectThemeTab('{{ $t['key'] }}')"
                             id="pill-{{ $t['key'] }}"
-                            class="theme-pill px-4 py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer {{ $idx === 0 ? 'bg-[#c25700] text-white' : 'bg-[#1a3f52] text-[#e2e8f0] hover:bg-[#235068]' }}">
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer {{ $idx === 0 ? 'bg-[#c25700] text-white' : 'bg-[#1a3f52] text-[#e2e8f0] hover:bg-[#235068]' }}">
                         <i class="fa-solid {{ $t['icon'] }}"></i>
                         <span>{{ $t['name'] }}</span>
                     </button>
@@ -495,101 +537,135 @@
             </div>
 
             <!-- Interactive Preview Panel (no eyebrow above heading) -->
-            <div class="bg-white text-[#0f2430] rounded-xl p-6 sm:p-10">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-6 space-y-5 text-right">
+            <div class="bg-white text-[#0f2430] rounded-xl p-4 sm:p-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
+                    <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 sm:space-y-5 text-right">
                         <h3 id="themeTitle" class="t-heading font-black text-[#103040]">
                             ثيم المطاعم والكافيهات الذكي
                         </h3>
 
-                        <p id="themeDesc" class="t-body text-[#1c313d]">
+                        <p id="themeDesc" class="text-[15px] sm:text-[16px] text-[#1c313d]">
                             قائمة طعام رقمية تفاعلية تعرض الوجبات والمشروبات مع صورها وأسعارها، مع زر طلب فوري يحول العميل لمحادثة واتساب مجهزة بتفاصيل الصنف.
                         </p>
 
-                        <div class="p-4 rounded-xl bg-[#f5f7fa] t-small text-[#0f2430]">
+                        <div class="p-3.5 sm:p-4 rounded-xl bg-[#f5f7fa] t-small text-[#0f2430]">
                             <span class="text-[#1c313d] font-bold">القطاع والأنشطة:</span>
                             <span id="themeSuitable" class="font-bold mr-1">المطاعم والمشويات، الكافيهات، الحلويات والتموين</span>
                         </div>
 
-                        <div class="space-y-2.5 t-small font-semibold text-[#0f2430]" id="themeFeatures">
-                            <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>كتالوج وجبات وأطباق مصورة مع أسعار واضحة</span></div>
-                            <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>طلب مباشر بالواتساب وتحديد عنوان التوصيل</span></div>
-                            <div class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000]"></i><span>نموذج حجز طاولات واستقبال المناسبات</span></div>
+                        <div class="space-y-2 sm:space-y-2.5 t-small font-semibold text-[#0f2430]" id="themeFeatures">
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>كتالوج وجبات وأطباق مصورة مع أسعار واضحة</span></div>
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>طلب مباشر بالواتساب وتحديد عنوان التوصيل</span></div>
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>نموذج حجز طاولات واستقبال المناسبات</span></div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a id="themeLaunchBtn" href="{{ route('register', ['theme' => 'restaurant']) }}" class="btn-orange inline-flex items-center gap-2 font-extrabold t-small px-6 py-3 rounded-lg">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+                            <a id="themeLaunchBtn" href="{{ route('register', ['theme' => 'restaurant']) }}" class="btn-orange inline-flex items-center justify-center gap-1.5 sm:gap-2 font-extrabold text-xs sm:text-[14px] px-3 sm:px-6 py-3 rounded-xl whitespace-nowrap">
                                 <i class="fa-solid fa-bolt"></i>
-                                <span>أطلق موقعك بهذا القالب</span>
+                                <span>أطلق بهذا القالب</span>
                             </a>
-                            <a id="themeDemoLink" href="/site/restaurant-demo" target="_blank" class="btn-navy inline-flex items-center gap-2 font-bold t-small px-5 py-3 rounded-lg">
-                                <span>معاينة القالب الحي</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <a id="themeDemoLink" href="/site/restaurant-demo" target="_blank" class="btn-navy inline-flex items-center justify-center gap-1.5 sm:gap-2 font-bold text-xs sm:text-[14px] px-3 sm:px-5 py-3 rounded-xl whitespace-nowrap">
+                                <span>معاينة حية</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                             </a>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-6">
-                        <div class="rounded-xl overflow-hidden bg-[#f5f7fa] aspect-[4/3] photo-zoom">
+                    <div class="lg:col-span-6 order-1 lg:order-2">
+                        <div class="rounded-xl overflow-hidden bg-[#f5f7fa] aspect-[16/10] sm:aspect-[4/3] photo-zoom">
                             <img id="themeImage" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85" alt="معاينة القالب المختار" class="w-full h-full object-cover">
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 3 Featured Live Demos Strip (matching fkretk.com 3-card dark section) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <a href="/site/restaurant-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-xl overflow-hidden block">
-                    <div class="aspect-[16/10] overflow-hidden">
+            <!-- 3 Featured Live Demos Strip (Compact media rows on mobile, 3-col grid on tablet+) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
+                <a href="/site/restaurant-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-2xl overflow-hidden flex items-center gap-3 p-2.5 md:block md:p-0">
+                    <div class="w-24 sm:w-28 md:w-full aspect-[4/3] md:aspect-[16/10] rounded-xl md:rounded-none overflow-hidden shrink-0">
                         <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80" alt="نموذج حي لقطاع المطاعم" class="w-full h-full object-cover">
                     </div>
-                    <div class="p-5 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="block t-body font-extrabold text-[#103040]">نموذج المطاعم والكافيهات</span>
-                            <span class="block t-small text-[#425661] mt-0.5">منيو مصور وسلة واتساب</span>
+                    <div class="flex-1 min-w-0 md:p-5 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <span class="block text-[14px] sm:text-[16px] font-extrabold text-[#103040] truncate">نموذج المطاعم والكافيهات</span>
+                            <span class="block text-xs sm:text-[14px] text-[#425661] mt-0.5 truncate">منيو مصور وسلة واتساب</span>
                         </div>
-                        <span class="t-small font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                        <span class="text-xs sm:text-[14px] font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
                     </div>
                 </a>
 
-                <a href="/site/medical-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-xl overflow-hidden block">
-                    <div class="aspect-[16/10] overflow-hidden">
+                <a href="/site/medical-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-2xl overflow-hidden flex items-center gap-3 p-2.5 md:block md:p-0">
+                    <div class="w-24 sm:w-28 md:w-full aspect-[4/3] md:aspect-[16/10] rounded-xl md:rounded-none overflow-hidden shrink-0">
                         <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80" alt="نموذج حي للعيادات الطبية" class="w-full h-full object-cover">
                     </div>
-                    <div class="p-5 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="block t-body font-extrabold text-[#103040]">نموذج العيادات الطبية</span>
-                            <span class="block t-small text-[#425661] mt-0.5">تخصصات وحجز مواعيد كشف</span>
+                    <div class="flex-1 min-w-0 md:p-5 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <span class="block text-[14px] sm:text-[16px] font-extrabold text-[#103040] truncate">نموذج العيادات الطبية</span>
+                            <span class="block text-xs sm:text-[14px] text-[#425661] mt-0.5 truncate">تخصصات وحجز مواعيد كشف</span>
                         </div>
-                        <span class="t-small font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                        <span class="text-xs sm:text-[14px] font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
                     </div>
                 </a>
 
-                <a href="/site/realestate-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-xl overflow-hidden block">
-                    <div class="aspect-[16/10] overflow-hidden">
+                <a href="/site/realestate-demo" target="_blank" class="card-lift bg-white text-[#0f2430] rounded-2xl overflow-hidden flex items-center gap-3 p-2.5 md:block md:p-0">
+                    <div class="w-24 sm:w-28 md:w-full aspect-[4/3] md:aspect-[16/10] rounded-xl md:rounded-none overflow-hidden shrink-0">
                         <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="نموذج حي للعقارات" class="w-full h-full object-cover">
                     </div>
-                    <div class="p-5 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="block t-body font-extrabold text-[#103040]">نموذج العقارات والمشاريع</span>
-                            <span class="block t-small text-[#425661] mt-0.5">وحدات مصورة وطلب معاينة</span>
+                    <div class="flex-1 min-w-0 md:p-5 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <span class="block text-[14px] sm:text-[16px] font-extrabold text-[#103040] truncate">نموذج العقارات والمشاريع</span>
+                            <span class="block text-xs sm:text-[14px] text-[#425661] mt-0.5 truncate">وحدات مصورة وطلب معاينة</span>
                         </div>
-                        <span class="t-small font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                        <span class="text-xs sm:text-[14px] font-bold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
                     </div>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- 7. Comparison Table (Clean Real Table, aligned to main outer frame) -->
-    <section id="comparison" class="bg-white py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-10">
+    <!-- 7. Comparison Table (Mobile Cards + Desktop Table) -->
+    <section id="comparison" class="bg-white py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-10">
             <div class="space-y-2 text-right">
                 <h2 class="t-heading font-black text-[#103040]">فكرتي مقارنة بالتطوير التقليدي</h2>
-                <p class="t-body text-[#1c313d]">اختصر أسابيع الانتظار والتكاليف التأسيسية المرتفعة واحصل على موقع يعمل فوراً.</p>
+                <p class="text-[15px] sm:text-[16px] text-[#1c313d]">اختصر أسابيع الانتظار والتكاليف التأسيسية المرتفعة واحصل على موقع يعمل فوراً.</p>
             </div>
 
-            <div class="overflow-x-auto rounded-xl bg-[#f5f7fa]">
+            @php
+                $comparisonRows = [
+                    ['label' => 'وقت الإطلاق الفعلي', 'fekrty' => '5 دقائق فقط', 'traditional' => 'من 4 إلى 8 أسابيع', 'highlight' => false],
+                    ['label' => 'نظام الاشتراك والتكلفة', 'fekrty' => 'اشتراك دائم لمرة واحدة فقط (بدون رسوم شهرية)', 'traditional' => 'من 5,000 إلى 25,000 ر.س مع صيانة دورية', 'highlight' => true],
+                    ['label' => 'تعديل المنتجات والمحتوى', 'fekrty' => 'لوحة تحكم فورية وسهلة من جوالك', 'traditional' => 'فتح تذاكر دعم وانتظار المبرمج', 'highlight' => false],
+                    ['label' => 'نظام الطلب المباشر عبر واتساب', 'fekrty' => 'مدمج ومجهز تلقائياً لكل صنف', 'traditional' => 'يتطلب ربطاً إضافياً وتكلفة مستقلة', 'highlight' => false],
+                    ['label' => 'الاستضافة السحابية وشهادة SSL', 'fekrty' => 'مشمولة ومفعلة تلقائياً', 'traditional' => 'رسوم خوادم واستضافة سنوية منفصلة', 'highlight' => false],
+                ];
+            @endphp
+
+            <!-- Mobile Unified Comparison Sheet -->
+            <div class="md:hidden rounded-2xl overflow-hidden border border-[#e2e8f0] bg-white divide-y divide-[#edf2f7]">
+                <div class="bg-[#103040] text-white px-4 py-3 flex items-center justify-between text-xs font-extrabold">
+                    <span>منصة فكرتي</span>
+                    <span class="text-[#cbd5e1] font-semibold">مقابل الوكالات</span>
+                </div>
+                @foreach($comparisonRows as $row)
+                    <div class="p-3.5 space-y-2">
+                        <span class="block text-xs font-extrabold text-[#425661]">{{ $row['label'] }}</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2.5 rounded-xl bg-[#f0f7fc] border border-[#d6e9f8]">
+                                <span class="block text-[11px] font-bold text-[#1f6fa8] mb-0.5">فكرتي</span>
+                                <span class="block text-[12.5px] font-extrabold leading-snug {{ $row['highlight'] ? 'text-[#b85000]' : 'text-[#103040]' }}">{{ $row['fekrty'] }}</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-[#edf2f7]">
+                                <span class="block text-[11px] font-semibold text-[#64748b] mb-0.5">التقليدي</span>
+                                <span class="block text-[12.5px] leading-snug text-[#425661]">{{ $row['traditional'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Desktop Comparison Table -->
+            <div class="hidden md:block overflow-x-auto rounded-xl bg-[#f5f7fa]">
                 <table class="w-full text-right t-body border-collapse">
                     <thead>
                         <tr class="bg-[#103040] text-white">
@@ -599,31 +675,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="bg-white">
-                            <td class="p-5 font-bold text-[#103040]">وقت الإطلاق الفعلي</td>
-                            <td class="p-5 font-extrabold text-[#1f6fa8]">5 دقائق فقط</td>
-                            <td class="p-5 text-[#1c313d]">من 4 إلى 8 أسابيع</td>
-                        </tr>
-                        <tr class="bg-[#f5f7fa]">
-                            <td class="p-5 font-bold text-[#103040]">نظام الاشتراك والتكلفة</td>
-                            <td class="p-5 font-extrabold text-[#b85000]">اشتراك دائم لمرة واحدة فقط (بدون رسوم شهرية)</td>
-                            <td class="p-5 text-[#1c313d]">من 5,000 إلى 25,000 ر.س مع صيانة دورية</td>
-                        </tr>
-                        <tr class="bg-white">
-                            <td class="p-5 font-bold text-[#103040]">تعديل المنتجات والمحتوى</td>
-                            <td class="p-5 font-bold text-[#103040]">لوحة تحكم فورية وسهلة من جوالك</td>
-                            <td class="p-5 text-[#1c313d]">فتح تذاكر دعم وانتظار المبرمج</td>
-                        </tr>
-                        <tr class="bg-[#f5f7fa]">
-                            <td class="p-5 font-bold text-[#103040]">نظام الطلب المباشر عبر واتساب</td>
-                            <td class="p-5 font-bold text-[#103040]">مدمج ومجهز تلقائياً لكل صنف</td>
-                            <td class="p-5 text-[#1c313d]">يتطلب ربطاً إضافياً وتكلفة مستقلة</td>
-                        </tr>
-                        <tr class="bg-white">
-                            <td class="p-5 font-bold text-[#103040]">الاستضافة السحابية وشهادة SSL</td>
-                            <td class="p-5 font-bold text-[#103040]">مشمولة ومفعلة تلقائياً</td>
-                            <td class="p-5 text-[#1c313d]">رسوم خوادم واستضافة سنوية منفصلة</td>
-                        </tr>
+                        @foreach($comparisonRows as $idx => $row)
+                            <tr class="{{ $idx % 2 === 1 ? 'bg-[#f5f7fa]' : 'bg-white' }}">
+                                <td class="p-5 font-bold text-[#103040]">{{ $row['label'] }}</td>
+                                <td class="p-5 font-extrabold {{ $row['highlight'] ? 'text-[#b85000]' : ($idx === 0 ? 'text-[#1f6fa8]' : 'text-[#103040]') }}">{{ $row['fekrty'] }}</td>
+                                <td class="p-5 text-[#1c313d]">{{ $row['traditional'] }}</td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>
@@ -631,113 +689,125 @@
     </section>
 
     <!-- 8. Unified One-Time Subscription Section (NO monthly plans, NO tiers, NO eyebrow) -->
-    <section id="pricing" class="bg-[#f5f7fa] py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-10">
+    <section id="pricing" class="bg-[#f5f7fa] py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-10">
             <div class="space-y-2 text-right">
                 <h2 class="t-heading font-black text-[#103040]">اشتراك دائم لمرة واحدة</h2>
-                <p class="t-body text-[#1c313d]">اشتراك لمرة واحدة فقط — بدون باقات أو رسوم شهرية متكررة.</p>
+                <p class="text-[15px] sm:text-[16px] text-[#1c313d]">اشتراك لمرة واحدة فقط — بدون باقات أو رسوم شهرية متكررة.</p>
             </div>
 
-            <div class="bg-[#103040] text-white rounded-xl p-8 sm:p-12 space-y-8">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="bg-[#103040] text-white rounded-xl p-5 sm:p-12 space-y-6 sm:space-y-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
                     <div class="space-y-2">
                         <h3 class="t-heading font-black text-white">دفع لمرة واحدة / تواصل للتفعيل</h3>
-                        <p class="t-body text-[#e2e8f0] max-w-xl">
+                        <p class="text-[15px] sm:text-[16px] text-[#e2e8f0] max-w-xl">
                             النظام الشامل الموحّد يمنحك تفعيلاً دائماً مدى الحياة مع كافة القوالب والخصائص بدون قيود على المنتجات أو الزيارات.
                         </p>
                     </div>
-                    <div class="shrink-0">
-                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center gap-2 font-extrabold t-body px-7 py-4 rounded-lg">
+                    <div class="w-full md:w-auto shrink-0">
+                        <a href="{{ route('register') }}" class="btn-orange w-full md:w-auto inline-flex items-center justify-center gap-2 font-extrabold text-[15px] sm:text-[16px] px-6 sm:px-7 py-3.5 sm:py-4 rounded-lg text-center">
                             <span>أطلق موقعك الآن وتواصل للتفعيل</span>
-                            <i class="fa-solid fa-arrow-left"></i>
+                            <i class="fa-solid fa-arrow-left shrink-0"></i>
                         </a>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-[#163d50] rounded-xl p-4 flex items-center gap-3">
-                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0"></i>
-                        <span class="t-small font-semibold">جميع القوالب الـ 10 متاحة</span>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                    <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
+                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">جميع القوالب الـ 10 متاحة</span>
                     </div>
-                    <div class="bg-[#163d50] rounded-xl p-4 flex items-center gap-3">
-                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0"></i>
-                        <span class="t-small font-semibold">منتجات وخدمات غير محدودة</span>
+                    <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
+                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">منتجات وخدمات غير محدودة</span>
                     </div>
-                    <div class="bg-[#163d50] rounded-xl p-4 flex items-center gap-3">
-                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0"></i>
-                        <span class="t-small font-semibold">ربط نطاق مخصص مع SSL</span>
+                    <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
+                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">ربط نطاق مخصص مع SSL</span>
                     </div>
-                    <div class="bg-[#163d50] rounded-xl p-4 flex items-center gap-3">
-                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0"></i>
-                        <span class="t-small font-semibold">بيكسلات الإعلانات ورمز QR</span>
+                    <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+                        <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
+                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">بيكسلات الإعلانات ورمز QR</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 9. Open FAQ Section (Clean 2-Column Layout) -->
-    <section id="faq" class="bg-white py-20 lg:py-24">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-12">
+    <!-- 9. Open FAQ Section (Interactive Accordion on Mobile + 2-Column Grid on Desktop) -->
+    <section id="faq" class="bg-white py-12 sm:py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-12">
             <div class="space-y-2 text-right">
                 <h2 class="t-heading font-black text-[#103040]">الأسئلة الشائعة حول المنصة</h2>
-                <p class="t-body text-[#1c313d]">إجابات واضحة ومباشرة عن طريقة الإطلاق، ربط النطاق، ونظام الاشتراك.</p>
+                <p class="text-[15px] sm:text-[16px] text-[#1c313d]">إجابات واضحة ومباشرة عن طريقة الإطلاق، ربط النطاق، ونظام الاشتراك.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="reveal-item bg-[#f5f7fa] rounded-xl p-6 space-y-2.5">
-                    <h3 class="t-subhead font-extrabold text-[#103040]">هل أحتاج إلى مبرمج لإدارة الموقع؟</h3>
-                    <p class="t-body text-[#1c313d]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
+                <details open class="reveal-item group bg-[#f5f7fa] border border-[#e6ecf2] rounded-2xl p-4 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[19px] font-extrabold text-[#103040]">
+                        <span>هل أحتاج إلى مبرمج لإدارة الموقع؟</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#425661] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[16px] leading-relaxed text-[#1c313d] pt-2.5">
                         إطلاقاً. المنصة صُممت لأصحاب الأنشطة التجارية؛ يمكنك تعديل النصوص، تغيير الأسعار، إضافة المنتجات، وضبط الألوان من لوحة تحكم عربية سهلة عبر جوالك.
                     </p>
-                </div>
+                </details>
 
-                <div class="reveal-item bg-[#f5f7fa] rounded-xl p-6 space-y-2.5">
-                    <h3 class="t-subhead font-extrabold text-[#103040]">كيف تصلني طلبات الزوار؟</h3>
-                    <p class="t-body text-[#1c313d]">
+                <details class="reveal-item group bg-[#f5f7fa] border border-[#e6ecf2] rounded-2xl p-4 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[19px] font-extrabold text-[#103040]">
+                        <span>كيف تصلني طلبات الزوار؟</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#425661] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[16px] leading-relaxed text-[#1c313d] pt-2.5">
                         عند نقر العميل على أي صنف أو خدمة تُفتح له محادثة واتساب معك تلقائياً تحتوي على اسم الطلب وسعره، كما تُحفظ رسائل النماذج والمواعيد في لوحة التحكم.
                     </p>
-                </div>
+                </details>
 
-                <div class="reveal-item bg-[#f5f7fa] rounded-xl p-6 space-y-2.5">
-                    <h3 class="t-subhead font-extrabold text-[#103040]">هل يمكنني ربط دوميني الخاص؟</h3>
-                    <p class="t-body text-[#1c313d]">
-                        نعم، يمكنك استخدام الرابط الفرعي الفوري على المنصة أو ربط أي نطاق مخصص تمتلكه من تبويب الإعدادات مع تفعيل شهادة الأمان SSL تلقائياً.
+                <details class="reveal-item group bg-[#f5f7fa] border border-[#e6ecf2] rounded-2xl p-4 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[19px] font-extrabold text-[#103040]">
+                        <span>هل يمكنني ربط دوميني الخاص؟</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#425661] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[16px] leading-relaxed text-[#1c313d] pt-2.5">
+                        نعم، يمكنك استخدام الرابط المباشر على المنصة أو ربط أي نطاق مخصص تمتلكه من تبويب الإعدادات مع تفعيل شهادة الأمان SSL تلقائياً.
                     </p>
-                </div>
+                </details>
 
-                <div class="reveal-item bg-[#f5f7fa] rounded-xl p-6 space-y-2.5">
-                    <h3 class="t-subhead font-extrabold text-[#103040]">هل يوجد اشتراك شهري أو باقات؟</h3>
-                    <p class="t-body text-[#1c313d]">
+                <details class="reveal-item group bg-[#f5f7fa] border border-[#e6ecf2] rounded-2xl p-4 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[19px] font-extrabold text-[#103040]">
+                        <span>هل يوجد اشتراك شهري أو باقات؟</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#425661] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[16px] leading-relaxed text-[#1c313d] pt-2.5">
                         لا، يتم الاشتراك حالياً لمرة واحدة فقط وبنظام موحّد يشمل جميع المميزات بدون أي باقات مقيدة أو رسوم شهرية متكررة، ويمكنك التواصل لإتمام التفعيل الدائم.
                     </p>
-                </div>
+                </details>
             </div>
         </div>
     </section>
 
     <!-- 10. Split Launch & Team Band (matching fkretk.com pre-footer section) -->
-    <section class="bg-[#f5f7fa] py-20">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8">
-            <div class="bg-white rounded-xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-7 space-y-5 text-right">
+    <section class="bg-[#f5f7fa] py-12 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="bg-white rounded-2xl p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4 sm:space-y-5 text-right">
                     <h2 class="t-heading font-black text-[#103040]">جاهز لإطلاق موقع نشاطك اليوم؟</h2>
-                    <p class="t-body text-[#1c313d] max-w-xl">
+                    <p class="text-[14.5px] sm:text-[16px] leading-relaxed text-[#1c313d] max-w-xl">
                         سجّل بيانات منشأتك في خطوة واحدة، اختر القالب المناسب لقطاعك، واحصل على رابطك المباشر لاستقبال طلبات العملاء خلال دقائق.
                     </p>
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center gap-2 font-extrabold t-body px-7 py-3.5 rounded-lg">
-                            <i class="fa-solid fa-rocket"></i>
-                            <span>أطلق موقعك الآن في 5 دقائق</span>
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                        <a href="{{ route('register') }}" class="btn-orange inline-flex items-center justify-center gap-2 font-extrabold text-[13.5px] sm:text-[16px] px-3 sm:px-7 py-3 sm:py-3.5 rounded-xl whitespace-nowrap">
+                            <i class="fa-solid fa-rocket text-xs sm:text-sm"></i>
+                            <span>أطلق موقعك الآن</span>
                         </a>
-                        <a href="{{ route('login') }}" class="btn-surface inline-flex items-center gap-2 font-bold t-body px-6 py-3.5 rounded-lg">
+                        <a href="{{ route('login') }}" class="btn-surface border border-[#dce4ec] inline-flex items-center justify-center gap-2 font-bold text-[13.5px] sm:text-[16px] px-3 sm:px-6 py-3 sm:py-3.5 rounded-xl whitespace-nowrap">
                             <span>دخول التاجر</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:col-span-5">
-                    <div class="rounded-xl overflow-hidden aspect-[4/3] photo-zoom">
+                    <div class="rounded-xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] photo-zoom">
                         <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=900&q=85" alt="فريق دعم وإطلاق مواقع العملاء" class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -746,8 +816,8 @@
     </section>
 
     <!-- 11. Dark Navy Footer (#103040 matching fkretk.com) -->
-    <footer class="bg-[#103040] text-white py-14">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-10">
+    <footer class="bg-[#103040] text-white py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-8 sm:space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
                 <div class="md:col-span-5 space-y-3 text-right">
                     <div class="flex items-center gap-2.5">
@@ -759,28 +829,30 @@
                     </p>
                 </div>
 
-                <div class="md:col-span-3 space-y-3 text-right">
-                    <h4 class="t-small font-extrabold text-[#ff9d3b]">روابط سريعة</h4>
-                    <ul class="space-y-2 t-small text-[#e2e8f0]">
-                        <li><a href="#capabilities" class="hover:text-white transition">مميزات المنصة</a></li>
-                        <li><a href="#themes" class="hover:text-white transition">القوالب الحية الـ 10</a></li>
-                        <li><a href="#pricing" class="hover:text-white transition">نظام الاشتراك الدائم</a></li>
-                        <li><a href="#faq" class="hover:text-white transition">الأسئلة الشائعة</a></li>
-                    </ul>
-                </div>
+                <div class="md:col-span-7 grid grid-cols-2 gap-6 sm:gap-8">
+                    <div class="space-y-3 text-right">
+                        <h4 class="t-small font-extrabold text-[#ff9d3b]">روابط سريعة</h4>
+                        <ul class="space-y-2 t-small text-[#e2e8f0]">
+                            <li><a href="#capabilities" class="hover:text-white transition">مميزات المنصة</a></li>
+                            <li><a href="#themes" class="hover:text-white transition">القوالب الحية الـ 10</a></li>
+                            <li><a href="#pricing" class="hover:text-white transition">نظام الاشتراك الدائم</a></li>
+                            <li><a href="#faq" class="hover:text-white transition">الأسئلة الشائعة</a></li>
+                        </ul>
+                    </div>
 
-                <div class="md:col-span-4 space-y-3 text-right">
-                    <h4 class="t-small font-extrabold text-[#ff9d3b]">ابدأ الآن</h4>
-                    <ul class="space-y-2 t-small text-[#e2e8f0]">
-                        <li><a href="{{ route('register') }}" class="hover:text-white transition">إنشاء موقع جديد</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-white transition">تسجيل دخول التاجر</a></li>
-                        <li><a href="/site/restaurant-demo" target="_blank" class="hover:text-white transition">معاينة قالب المطاعم</a></li>
-                        <li><a href="/site/corporate-demo" target="_blank" class="hover:text-white transition">معاينة قالب الشركات</a></li>
-                    </ul>
+                    <div class="space-y-3 text-right">
+                        <h4 class="t-small font-extrabold text-[#ff9d3b]">ابدأ الآن</h4>
+                        <ul class="space-y-2 t-small text-[#e2e8f0]">
+                            <li><a href="{{ route('register') }}" class="hover:text-white transition">إنشاء موقع جديد</a></li>
+                            <li><a href="{{ route('login') }}" class="hover:text-white transition">تسجيل دخول التاجر</a></li>
+                            <li><a href="/site/restaurant-demo" target="_blank" class="hover:text-white transition">معاينة قالب المطاعم</a></li>
+                            <li><a href="/site/corporate-demo" target="_blank" class="hover:text-white transition">معاينة قالب الشركات</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
-            <div class="pt-4 bg-[#0b222e] rounded-xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 t-small text-[#e2e8f0]">
+            <div class="pt-4 bg-[#0b222e] rounded-xl px-4 sm:px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-right t-small text-[#e2e8f0]">
                 <span>جميع الحقوق محفوظة &copy; {{ date('Y') }} منصة فكرتي</span>
                 <span>نظام إطلاق المواقع السريعة والطلب عبر واتساب</span>
             </div>
@@ -911,16 +983,32 @@
             }
         };
 
+        function toggleMobileMenu(forceState) {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('mobileMenuIcon');
+            const btn = document.getElementById('mobileMenuBtn');
+            if (!menu) return;
+
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldOpen);
+            if (icon) {
+                icon.className = shouldOpen ? 'fa-solid fa-xmark text-base' : 'fa-solid fa-bars text-base';
+            }
+            if (btn) {
+                btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            }
+        }
+
         function selectThemeTab(themeKey) {
             const data = themesData[themeKey];
             if (!data) return;
 
             document.querySelectorAll('.theme-pill').forEach(btn => {
-                btn.className = 'theme-pill px-4 py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer bg-[#1a3f52] text-[#e2e8f0] hover:bg-[#235068]';
+                btn.className = 'theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer bg-[#1a3f52] text-[#e2e8f0] hover:bg-[#235068]';
             });
             const activeBtn = document.getElementById('pill-' + themeKey);
             if (activeBtn) {
-                activeBtn.className = 'theme-pill px-4 py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer bg-[#c25700] text-white';
+                activeBtn.className = 'theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg t-small font-bold transition flex items-center gap-2 cursor-pointer bg-[#c25700] text-white';
             }
 
             document.getElementById('themeTitle').textContent = data.title;
@@ -934,8 +1022,8 @@
             featuresContainer.innerHTML = '';
             data.features.forEach(f => {
                 const item = document.createElement('div');
-                item.className = 'flex items-center gap-2.5';
-                item.innerHTML = '<i class="fa-solid fa-circle-check text-[#b85000]"></i><span>' + f + '</span>';
+                item.className = 'flex items-start gap-2.5';
+                item.innerHTML = '<i class="fa-solid fa-circle-check text-[#b85000] mt-1 shrink-0"></i><span>' + f + '</span>';
                 featuresContainer.appendChild(item);
             });
         }

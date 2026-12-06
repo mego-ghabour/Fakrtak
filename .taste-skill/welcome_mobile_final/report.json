@@ -1,0 +1,2673 @@
+{
+ "url": ".taste-skill/welcome_final.html",
+ "at": "2026-12-06T08:57:25.977Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 9,
+   "filled": [
+    0.58,
+    0.73,
+    0.54,
+    0.72,
+    0.83,
+    0.53,
+    0.66,
+    0.64,
+    0.72
+   ],
+   "motion": {
+    "elements": 28,
+    "css": 6,
+    "transitions": 22,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 7384,
+     "screens": 8.2,
+     "words": 896,
+     "img": 10,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 9,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 10,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "photo-1556761175-5973dc0f32e7?auto=format&fit=cr",
+      "photo-1555396273-367ea4eb4db5?auto=format&fit=cr",
+      "photo-1556742049-0cfed4f6a45d?auto=format&fit=cr",
+      "photo-1460925895917-afdab827c52f?auto=format&fit",
+      "photo-1542744173-8e7e53415bb0?auto=format&fit=cr",
+      "photo-1517248135467-4c7edcad34c4?auto=format&fit",
+      "photo-1552566626-52f8b828add9?auto=format&fit=cr",
+      "photo-1629909613654-28e377c37b09?auto=format&fit"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 46,
+     "vw": 3.2,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 184,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "lines": 2,
+     "size": 46,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "words": 6,
+      "chars": 36,
+      "lines": 2,
+      "size": 46,
+      "vw": 3.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.02,
+      "leading": 1.24,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.41,
+      "top": 184,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "قطاعات تجارية جاهزة للعمل",
+      "words": 4,
+      "chars": 25,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.34,
+      "top": 755,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "أدوات تشغيل موقعك ومبيعاتك",
+      "words": 4,
+      "chars": 26,
+      "lines": 2,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.26,
+      "top": 1179,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "من القطاع إلى استقبال الطلبات",
+      "words": 5,
+      "chars": 29,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.36,
+      "top": 2117,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "كتالوج منتجات بطلب واتساب فوري",
+      "words": 5,
+      "chars": 30,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.41,
+      "top": 2340,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "لوحة تحكم ومحرر مرئي بدون كود",
+      "words": 6,
+      "chars": 29,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "left",
+      "widthRatio": 0.41,
+      "top": 2861,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "القوالب الحية الـ 10 للمنصة",
+      "words": 5,
+      "chars": 27,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.36,
+      "top": 3422,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "ثيم المطاعم والكافيهات الذكي",
+      "words": 4,
+      "chars": 28,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.38,
+      "top": 3735,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "فكرتي مقارنة بالتطوير التقليدي",
+      "words": 4,
+      "chars": 30,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.84,
+      "top": 4717,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "اشتراك دائم لمرة واحدة",
+      "words": 4,
+      "chars": 22,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.84,
+      "top": 5419,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "دفع لمرة واحدة / تواصل للتفعيل",
+      "words": 6,
+      "chars": 30,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.4,
+      "top": 5578,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "الأسئلة الشائعة حول المنصة",
+      "words": 4,
+      "chars": 26,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.84,
+      "top": 5998,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "جاهز لإطلاق موقع نشاطك اليوم؟",
+      "words": 5,
+      "chars": 29,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.45,
+      "top": 6652,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      32,
+      46
+     ],
+     "sizeCount": 8,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 16,
+      "leading": 1.7,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.5
+     },
+     "measureChars": 68,
+     "max": {
+      "size": 46,
+      "vw": 3.2,
+      "font": "Cairo",
+      "text": "أطلق موقع نشاطك"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0.03,
+     "smallText": 10
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 81,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#f5f7fa",
+       "top": 691,
+       "hsl": {
+        "h": 216,
+        "s": 0.33,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#103040",
+       "top": 1083,
+       "hsl": {
+        "h": 200,
+        "s": 0.6,
+        "l": 0.16
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1c313d",
+       "share": 0.31
+      },
+      {
+       "color": "#103040",
+       "share": 0.18
+      },
+      {
+       "color": "#e2e8f0",
+       "share": 0.15
+      },
+      {
+       "color": "#425661",
+       "share": 0.14
+      },
+      {
+       "color": "#0f2430",
+       "share": 0.09
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#0f2430"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 31,
+     "inHero": 8,
+     "radius": 12,
+     "height": 41,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "أطلق موقعك الآن",
+      "أطلق موقعك الآن",
+      "القوالب الحية الـ 10",
+      "مطاعم وكافيهات منيو · سلة واتساب",
+      "عقارات ومشاريع وحدات · معاينة"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header.bg-white/95.backdrop-blur-md 1440px",
+      "div.reveal-item.px-4 795px",
+      "div.reveal-item.px-4 795px",
+      "div.reveal-item.px-4 795px",
+      "div.reveal-item.px-4 795px"
+     ],
+     "outlinedBoxes": 5,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 21,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 10,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 8,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 1179
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 4198
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.18
+     }
+    ],
+    "nav": {
+     "links": 8,
+     "fixed": true,
+     "height": 81,
+     "floatingPill": false,
+     "blur": true
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 7384,
+    "margins": {
+     "left": 132,
+     "right": 112
+    },
+    "sections": [
+     {
+      "sel": "section.bg-white.pt-6",
+      "tag": "section",
+      "top": 81,
+      "height": 610,
+      "words": 63,
+      "media": 1,
+      "middle": 68,
+      "heading": {
+       "text": "أطلق موقع نشاطك",
+       "size": 46,
+       "tag": "h1"
+      },
+      "left": 100,
+      "right": 112,
+      "textLeft": 154,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 691,
+      "height": 392,
+      "words": 71,
+      "media": 0,
+      "middle": 123,
+      "heading": {
+       "text": "قطاعات تجارية جاهزة للعمل",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 130,
+      "right": 112,
+      "textLeft": 130,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#capabilities.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 1083,
+      "height": 938,
+      "words": 177,
+      "media": 0,
+      "middle": 80,
+      "heading": {
+       "text": "أدوات تشغيل موقعك ومبيعاتك",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 140,
+      "right": 112,
+      "textLeft": 140,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#workflow.bg-white.py-12",
+      "tag": "section",
+      "top": 2021,
+      "height": 1306,
+      "words": 155,
+      "media": 4,
+      "middle": 48,
+      "heading": {
+       "text": "من القطاع إلى استقبال الطلبات",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 112,
+      "textLeft": 138,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#themes.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 3326,
+      "height": 1295,
+      "words": 120,
+      "media": 4,
+      "middle": 0,
+      "heading": {
+       "text": "القوالب الحية الـ 10 للمنصة",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 112,
+      "right": 112,
+      "textLeft": 132,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#comparison.bg-white.py-12",
+      "tag": "section",
+      "top": 4621,
+      "height": 702,
+      "words": 93,
+      "media": 0,
+      "middle": 135,
+      "heading": {
+       "text": "فكرتي مقارنة بالتطوير التقليدي",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 208,
+      "right": 112,
+      "textLeft": 208,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#pricing.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 5323,
+      "height": 579,
+      "words": 64,
+      "media": 0,
+      "middle": 56,
+      "heading": {
+       "text": "اشتراك دائم لمرة واحدة",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 210,
+      "right": 112,
+      "textLeft": 210,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.bg-white.py-12",
+      "tag": "section",
+      "top": 5902,
+      "height": 555,
+      "words": 135,
+      "media": 0,
+      "middle": 86,
+      "heading": {
+       "text": "الأسئلة الشائعة حول المنصة",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 157,
+      "right": 112,
+      "textLeft": 157,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 6457,
+      "height": 581,
+      "words": 31,
+      "media": 1,
+      "middle": 128,
+      "heading": {
+       "text": "جاهز لإطلاق موقع نشاطك اليوم؟",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 152,
+      "right": 152,
+      "textLeft": 735,
+      "textRight": 152,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-[#103040].text-white",
+      "tag": "footer",
+      "top": 7038,
+      "height": 346,
+      "words": 61,
+      "media": 0,
+      "middle": 251,
+      "heading": {
+       "text": "روابط سريعة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 132,
+      "right": 112,
+      "textLeft": 132,
+      "textRight": 112,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "size": 46,
+      "top": 184,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 157,
+      "n": 2
+     },
+     {
+      "x": 800,
+      "n": 2
+     },
+     {
+      "x": 713,
+      "n": 1
+     },
+     {
+      "x": 769,
+      "n": 1
+     },
+     {
+      "x": 844,
+      "n": 1
+     },
+     {
+      "x": 919,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 16,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.13,
+    "voidBox": {
+     "x": 0,
+     "y": 600,
+     "w": 1440,
+     "h": 120
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": {
+     "h": 81
+    },
+    "canvas": {
+     "left": 130,
+     "right": 112
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 46,
+     "vw": 3.2,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 184,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 31,
+     "firstScreen": 4,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 38,
+     "radii": [
+      [
+       12,
+       21
+      ],
+      [
+       16,
+       10
+      ],
+      [
+       0,
+       7
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 20
+    },
+    "rows": {
+     "count": 5,
+     "median": 66
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.03,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      32,
+      46
+     ]
+    },
+    "title": {
+     "text": "أطلق موقع نشاطك\nبطلبات واتساب مباشرة",
+     "size": 46,
+     "top": 184
+    },
+    "colourShare": 0.05
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    0.67,
+    0.71,
+    0.47,
+    0.62,
+    0.89,
+    0.79,
+    0.57,
+    0.86,
+    0.8,
+    0.88
+   ],
+   "motion": {
+    "elements": 28,
+    "css": 6,
+    "transitions": 22,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 9486,
+     "screens": 9.3,
+     "words": 885,
+     "img": 10,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 9,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 10,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "photo-1556761175-5973dc0f32e7?auto=format&fit=cr",
+      "photo-1555396273-367ea4eb4db5?auto=format&fit=cr",
+      "photo-1556742049-0cfed4f6a45d?auto=format&fit=cr",
+      "photo-1460925895917-afdab827c52f?auto=format&fit",
+      "photo-1542744173-8e7e53415bb0?auto=format&fit=cr",
+      "photo-1517248135467-4c7edcad34c4?auto=format&fit",
+      "photo-1552566626-52f8b828add9?auto=format&fit=cr",
+      "photo-1629909613654-28e377c37b09?auto=format&fit"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 34,
+     "vw": 4.4,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 129,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "lines": 2,
+     "size": 33.8,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "words": 6,
+      "chars": 36,
+      "lines": 2,
+      "size": 33.8,
+      "vw": 4.4,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.02,
+      "leading": 1.24,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 129,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      22,
+      34
+     ],
+     "sizeCount": 8,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 16,
+      "leading": 1.7,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.5
+     },
+     "measureChars": 36,
+     "max": {
+      "size": 33.8,
+      "vw": 4.4,
+      "font": "Cairo",
+      "text": "أطلق موقع نشاطك"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0.03,
+     "smallText": 10
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 81,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#103040",
+       "top": 528,
+       "hsl": {
+        "h": 200,
+        "s": 0.6,
+        "l": 0.16
+       }
+      },
+      {
+       "color": "#f5f7fa",
+       "top": 1133,
+       "hsl": {
+        "h": 216,
+        "s": 0.33,
+        "l": 0.97
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1c313d",
+       "share": 0.32
+      },
+      {
+       "color": "#103040",
+       "share": 0.18
+      },
+      {
+       "color": "#e2e8f0",
+       "share": 0.15
+      },
+      {
+       "color": "#425661",
+       "share": 0.14
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.09
+      }
+     ],
+     "button": {
+      "bg": "#1a3f52",
+      "hsl": {
+       "h": 200,
+       "s": 0.52,
+       "l": 0.21
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 21,
+     "inHero": 3,
+     "radius": 8,
+     "height": 41,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "أطلق موقعك الآن",
+      "أطلق موقعك الآن",
+      "القوالب الحية الـ 10"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header.bg-white/95.backdrop-blur-md 768px",
+      "div.reveal-item.px-4 352px",
+      "div.reveal-item.px-4 352px",
+      "div.reveal-item.px-4 352px",
+      "div.reveal-item.px-4 352px"
+     ],
+     "outlinedBoxes": 7,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 23,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 7,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 8,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 2003
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 5985
+      },
+      {
+       "count": 4,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 7807
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.43
+     }
+    ],
+    "nav": {
+     "links": 3,
+     "fixed": true,
+     "height": 81,
+     "floatingPill": false,
+     "blur": true
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 9486,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.bg-white.pt-6",
+      "tag": "section",
+      "top": 81,
+      "height": 1052,
+      "words": 63,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "أطلق موقع نشاطك",
+       "size": 34,
+       "tag": "h1"
+      },
+      "left": 17,
+      "right": 17,
+      "textLeft": 74,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 1133,
+      "height": 480,
+      "words": 71,
+      "media": 0,
+      "middle": 27,
+      "heading": {
+       "text": "قطاعات تجارية جاهزة للعمل",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 50,
+      "right": 32,
+      "textLeft": 50,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#capabilities.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 1613,
+      "height": 1060,
+      "words": 177,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "أدوات تشغيل موقعك ومبيعاتك",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 57,
+      "right": 32,
+      "textLeft": 57,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#workflow.bg-white.py-12",
+      "tag": "section",
+      "top": 2673,
+      "height": 2011,
+      "words": 155,
+      "media": 4,
+      "middle": 0,
+      "heading": {
+       "text": "من القطاع إلى استقبال الطلبات",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 37,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#themes.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 4683,
+      "height": 1586,
+      "words": 120,
+      "media": 4,
+      "middle": 0,
+      "heading": {
+       "text": "القوالب الحية الـ 10 للمنصة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 52,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#comparison.bg-white.py-12",
+      "tag": "section",
+      "top": 6269,
+      "height": 731,
+      "words": 93,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "فكرتي مقارنة بالتطوير التقليدي",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 61,
+      "right": 32,
+      "textLeft": 61,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#pricing.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 7001,
+      "height": 635,
+      "words": 64,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "اشتراك دائم لمرة واحدة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 130,
+      "right": 32,
+      "textLeft": 130,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.bg-white.py-12",
+      "tag": "section",
+      "top": 7635,
+      "height": 588,
+      "words": 87,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "الأسئلة الشائعة حول المنصة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 63,
+      "right": 32,
+      "textLeft": 63,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 8223,
+      "height": 918,
+      "words": 31,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "جاهز لإطلاق موقع نشاطك اليوم؟",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 72,
+      "right": 72,
+      "textLeft": 143,
+      "textRight": 72,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-[#103040].text-white",
+      "tag": "footer",
+      "top": 9140,
+      "height": 346,
+      "words": 61,
+      "media": 0,
+      "middle": 28,
+      "heading": {
+       "text": "روابط سريعة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 52,
+      "right": 32,
+      "textLeft": 52,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "size": 34,
+      "top": 129,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 442,
+      "n": 3
+     },
+     {
+      "x": 61,
+      "n": 2
+     },
+     {
+      "x": 423,
+      "n": 2
+     },
+     {
+      "x": 287,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 16,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": {
+     "h": 81
+    },
+    "canvas": {
+     "left": 32,
+     "right": 32
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 34,
+     "vw": 4.4,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 129,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 21,
+     "firstScreen": 3,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 30,
+     "radii": [
+      [
+       12,
+       11
+      ],
+      [
+       16,
+       10
+      ],
+      [
+       0,
+       9
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 216,
+       "size": 36,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 20
+    },
+    "rows": {
+     "count": 5,
+     "median": 93
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.03,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      22,
+      34
+     ]
+    },
+    "title": {
+     "text": "أطلق موقع نشاطك\nبطلبات واتساب مباشرة",
+     "size": 34,
+     "top": 129
+    },
+    "colourShare": 0.12
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 11,
+   "filled": [
+    0.62,
+    0.77,
+    0.56,
+    0.69,
+    0.78,
+    0.79,
+    0.67,
+    0.81,
+    0.81,
+    0.9,
+    0.94
+   ],
+   "motion": {
+    "elements": 28,
+    "css": 6,
+    "transitions": 22,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 8545,
+     "screens": 10.1,
+     "words": 886,
+     "img": 10,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 9,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 7,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "photo-1556761175-5973dc0f32e7?auto=format&fit=cr",
+      "photo-1555396273-367ea4eb4db5?auto=format&fit=cr",
+      "photo-1556742049-0cfed4f6a45d?auto=format&fit=cr",
+      "photo-1460925895917-afdab827c52f?auto=format&fit",
+      "photo-1542744173-8e7e53415bb0?auto=format&fit=cr",
+      "photo-1517248135467-4c7edcad34c4?auto=format&fit",
+      "photo-1573164713988-8665fc963095?auto=format&fit"
+     ],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 27,
+     "vw": 6.9,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 81,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "lines": 2,
+     "size": 27,
+     "font": "Cairo"
+    },
+    "headings": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "words": 6,
+      "chars": 36,
+      "lines": 2,
+      "size": 27,
+      "vw": 6.9,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.02,
+      "leading": 1.24,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 81,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "قطاعات تجارية جاهزة للعمل",
+      "words": 4,
+      "chars": 25,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 899,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "أدوات تشغيل موقعك ومبيعاتك",
+      "words": 4,
+      "chars": 26,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 1481,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "من القطاع إلى استقبال الطلبات",
+      "words": 5,
+      "chars": 29,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 2881,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "كتالوج منتجات بطلب واتساب فوري",
+      "words": 5,
+      "chars": 30,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3010,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "لوحة تحكم ومحرر مرئي بدون كود",
+      "words": 6,
+      "chars": 29,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3663,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "القوالب الحية الـ 10 للمنصة",
+      "words": 5,
+      "chars": 27,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4356,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "ثيم المطاعم والكافيهات الذكي",
+      "words": 4,
+      "chars": 28,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.84,
+      "top": 4765,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "فكرتي مقارنة بالتطوير التقليدي",
+      "words": 4,
+      "chars": 30,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 5553,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "اشتراك دائم لمرة واحدة",
+      "words": 4,
+      "chars": 22,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 6435,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "دفع لمرة واحدة / تواصل للتفعيل",
+      "words": 6,
+      "chars": 30,
+      "lines": 2,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 6559,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "الأسئلة الشائعة حول المنصة",
+      "words": 4,
+      "chars": 26,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 7024,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "جاهز لإطلاق موقع نشاطك اليوم؟",
+      "words": 5,
+      "chars": 29,
+      "lines": 2,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Cairo",
+      "weight": 900,
+      "tracking": -0.015,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 7594,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Cairo",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      27
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Cairo",
+      "size": 14.5,
+      "leading": 1.7,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.5
+     },
+     "measureChars": 45,
+     "max": {
+      "size": 27,
+      "vw": 6.9,
+      "font": "Cairo",
+      "text": "أطلق موقع نشاطك"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0.05,
+     "smallText": 46
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 57,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      },
+      {
+       "color": "#f5f7fa",
+       "top": 851,
+       "hsl": {
+        "h": 216,
+        "s": 0.33,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#103040",
+       "top": 1433,
+       "hsl": {
+        "h": 200,
+        "s": 0.6,
+        "l": 0.16
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1c313d",
+       "share": 0.29
+      },
+      {
+       "color": "#425661",
+       "share": 0.19
+      },
+      {
+       "color": "#103040",
+       "share": 0.16
+      },
+      {
+       "color": "#e2e8f0",
+       "share": 0.15
+      },
+      {
+       "color": "#0f2430",
+       "share": 0.08
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#0f2430"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 31,
+     "inHero": 3,
+     "radius": 12,
+     "height": 62,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "دخول التاجر",
+      "أطلق موقعك الآن",
+      "القوالب الحية الـ 10"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 13,
+     "hairlineSamples": [
+      "header.bg-white/95.backdrop-blur-md 390px",
+      "div.reveal-item.px-4 358px",
+      "div.reveal-item.px-4 358px",
+      "div.reveal-item.px-4 358px",
+      "div.reveal-item.px-4 358px"
+     ],
+     "outlinedBoxes": 4,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 20,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 3,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.26
+     }
+    ],
+    "nav": {
+     "links": 2,
+     "fixed": true,
+     "height": 57,
+     "floatingPill": false,
+     "blur": true
+    },
+    "fontsLoaded": [
+     "cairo",
+     "font awesome 6 brands",
+     "font awesome 6 free"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 8545,
+    "margins": {
+     "left": 18,
+     "right": 16
+    },
+    "sections": [
+     {
+      "sel": "section.bg-white.pt-6",
+      "tag": "section",
+      "top": 57,
+      "height": 794,
+      "words": 63,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "أطلق موقع نشاطك",
+       "size": 27,
+       "tag": "h1"
+      },
+      "left": 8,
+      "right": 8,
+      "textLeft": 22,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 851,
+      "height": 582,
+      "words": 71,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "قطاعات تجارية جاهزة للعمل",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 38,
+      "right": 16,
+      "textLeft": 38,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#capabilities.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 1433,
+      "height": 1400,
+      "words": 177,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "أدوات تشغيل موقعك ومبيعاتك",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 16,
+      "textLeft": 32,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#workflow.bg-white.py-12",
+      "tag": "section",
+      "top": 2833,
+      "height": 1475,
+      "words": 155,
+      "media": 4,
+      "middle": 0,
+      "heading": {
+       "text": "من القطاع إلى استقبال الطلبات",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 16,
+      "textLeft": 18,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#themes.bg-[#103040].text-white",
+      "tag": "section",
+      "top": 4308,
+      "height": 1197,
+      "words": 106,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "القوالب الحية الـ 10 للمنصة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 16,
+      "textLeft": 16,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#comparison.bg-white.py-12",
+      "tag": "section",
+      "top": 5505,
+      "height": 882,
+      "words": 100,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "فكرتي مقارنة بالتطوير التقليدي",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 23,
+      "right": 16,
+      "textLeft": 23,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#pricing.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 6387,
+      "height": 590,
+      "words": 64,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "اشتراك دائم لمرة واحدة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 39,
+      "right": 16,
+      "textLeft": 39,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#faq.bg-white.py-12",
+      "tag": "section",
+      "top": 6976,
+      "height": 549,
+      "words": 109,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "الأسئلة الشائعة حول المنصة",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 45,
+      "right": 16,
+      "textLeft": 45,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section.bg-[#f5f7fa].py-12",
+      "tag": "section",
+      "top": 7526,
+      "height": 567,
+      "words": 31,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "جاهز لإطلاق موقع نشاطك اليوم؟",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 36,
+      "right": 36,
+      "textLeft": 37,
+      "textRight": 36,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.bg-[#103040].text-white",
+      "tag": "footer",
+      "top": 8092,
+      "height": 453,
+      "words": 61,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "روابط سريعة",
+       "size": 14,
+       "tag": "h4"
+      },
+      "left": 24,
+      "right": 16,
+      "textLeft": 24,
+      "textRight": 16,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+      "size": 27,
+      "top": 81,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 38,
+      "n": 5
+     },
+     {
+      "x": 49,
+      "n": 1
+     },
+     {
+      "x": 90,
+      "n": 1
+     },
+     {
+      "x": 110,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": {
+     "h": 57
+    },
+    "canvas": {
+     "left": 18,
+     "right": 16
+    },
+    "hero": {
+     "text": "أطلق موقع نشاطك بطلبات واتساب مباشرة",
+     "words": 6,
+     "chars": 36,
+     "lines": 2,
+     "size": 27,
+     "vw": 6.9,
+     "font": "Cairo",
+     "weight": 900,
+     "tracking": -0.02,
+     "leading": 1.24,
+     "top": 81,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 16,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 36,
+     "radii": [
+      [
+       12,
+       16
+      ],
+      [
+       0,
+       12
+      ],
+      [
+       16,
+       8
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 216,
+       "size": 36,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 15
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.13,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      27
+     ]
+    },
+    "title": {
+     "text": "أطلق موقع نشاطك\nبطلبات واتساب مباشرة",
+     "size": 27,
+     "top": 81
+    },
+    "colourShare": 0.082
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "font-not-dealt",
+   "width": 1440,
+   "message": "The sheet dealt IBM Plex Sans, but the page renders Cairo.",
+   "fix": "Load the dealt face (the link on the sheet) and put it first in font-family. A build that falls back to a default face lands on the default look."
+  },
+  {
+   "level": "WARN",
+   "id": "below-fold",
+   "width": 1440,
+   "message": "Only 4 of 31 blocks start on the first 1440px screen.",
+   "fix": "Every block the brief names shows its header and first rows on the first desktop screen: size the headline block to its question, cap long lists with \"View all\", and put time-sensitive blocks before long tables."
+  },
+  {
+   "level": "WARN",
+   "id": "app-title-size",
+   "width": 1440,
+   "message": "The h1 is 46px (\"أطلق موقع نشاطك\nبطلبات واتساب مباشرة\").",
+   "fix": "An app screen is not a landing page: the title is 18-32px (20-24px on a phone)."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\desktop-page-01.jpg",
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\desktop-page-02.jpg",
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\desktop-page-03.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\tablet-page-01.jpg",
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\tablet-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\mobile-page-01.jpg",
+    "C:\\Users\\fkrtk\\Desktop\\Fekrty\\.taste-skill\\welcome_mobile_final\\mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}
