@@ -59,6 +59,9 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
 
     // Account Profile & Password
     Route::post('/profile', [PortalController::class, 'updateProfile'])->name('tenant.profile.update');
+
+    // Domain DNS Verification Check
+    Route::post('/verify-domain', [PortalController::class, 'verifyDomain'])->name('tenant.domain.verify');
 });
 
 // Super Admin Management (Protected / Admin Area)
@@ -87,3 +90,6 @@ Route::post('/site/{slug}/contact', [SiteController::class, 'submitLead'])
     ->middleware('throttle:10,1')
     ->name('sites.contact');
 Route::get('/site/{slug}/whatsapp', [SiteController::class, 'trackWhatsapp'])->name('sites.whatsapp');
+Route::post('/site/{slug}/whatsapp-hit', [SiteController::class, 'trackWhatsappHit'])
+    ->middleware('throttle:30,1')
+    ->name('sites.whatsapp.hit');

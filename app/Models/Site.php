@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Site extends Model
 {
@@ -29,6 +30,50 @@ class Site extends Model
         'whatsapp_clicks' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Site $site) {
+            foreach (['logo', 'favicon', 'hero_image', 'about_image', 'og_image'] as $field) {
+                self::deleteLocalAsset($site->{$field});
+            }
+
+            $footerLogo = $site->custom_fields['footer']['logo'] ?? null;
+            self::deleteLocalAsset(is_string($footerLogo) ? $footerLogo : null);
+
+            $partners = $site->custom_fields['partners']['items'] ?? [];
+            if (is_array($partners)) {
+                foreach ($partners as $partner) {
+                    if (is_array($partner) && !empty($partner['logo'])) {
+                        self::deleteLocalAsset((string) $partner['logo']);
+                    }
+                }
+            }
+
+            if (is_array($site->gallery)) {
+                foreach ($site->gallery as $entry) {
+                    $path = is_array($entry) ? ($entry['path'] ?? '') : (string) $entry;
+                    self::deleteLocalAsset($path);
+                }
+            }
+
+            foreach ($site->products()->get(['id', 'image']) as $product) {
+                self::deleteLocalAsset($product->image);
+            }
+        });
+    }
+
+    /**
+     * Delete a locally stored public asset if it is a relative storage path
+     */
+    public static function deleteLocalAsset(?string $path): void
+    {
+        $path = trim((string) $path);
+        if ($path === '' || str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+            return;
+        }
+        Storage::disk('public')->delete($path);
+    }
+
     /**
      * Tenant Owner Relationship
      */
@@ -43,6 +88,22 @@ class Site extends Model
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class)->latest();
+    }
+
+    /**
+     * Daily aggregated analytics stats
+     */
+    public function dailyStats(): HasMany
+    {
+        return $this->hasMany(SiteDailyStat::class)->orderBy('date', 'asc');
+    }
+
+    /**
+     * Record a daily analytics event ('views', 'whatsapp_clicks', 'leads_count')
+     */
+    public function recordDailyStat(string $metric): void
+    {
+        SiteDailyStat::record($this->id, $metric);
     }
 
     /**
@@ -377,7 +438,7 @@ class Site extends Model
 
     public function getAnnouncementLink(): ?string
     {
-        return $this->custom_fields['announcement']['link'] ?? null;
+        return self::sanitizeNavUrl($this->custom_fields['announcement']['link'] ?? null);
     }
 
     /**
@@ -603,6 +664,9 @@ class Site extends Model
     {
         if (!$this->whatsapp) return null;
         $num = preg_replace('/[^0-9]/', '', $this->whatsapp);
+        if ($num === '') {
+            return null;
+        }
         $message = urlencode("مرحباً، أود الاستفسار بخصوص خدماتكم المعروضة على موقع {$this->business_name}");
         return "https://wa.me/{$num}?text={$message}";
     }

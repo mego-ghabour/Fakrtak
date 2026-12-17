@@ -119,12 +119,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -322,14 +330,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-[#09090b] border border-zinc-800 p-6 sm:p-8 space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-emerald-900/50 border border-emerald-500/40 text-emerald-200 p-4 text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-emerald-900/50 border border-emerald-500/40 text-emerald-200'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-zinc-300 mb-1.5">الاسم الكريم *</label>
@@ -344,10 +349,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-zinc-300 mb-1.5">الهدف الرياضي</label>
                                         <select name="service" class="w-full text-sm bg-[#16161c] border border-zinc-800 px-3.5 py-2.5 text-white focus:outline-none focus:border-primary">
-                                            <option value="بناء العضلات وزيادة القوة">بناء العضلات وزيادة القوة</option>
-                                            <option value="خسارة الوزن وحرق الدهون">خسارة الوزن وحرق الدهون</option>
-                                            <option value="تدريب شخصي PT">تدريب شخصي PT</option>
-                                            <option value="لياقة عامة ومسبح">لياقة عامة ومسبح</option>
+                                            @include('themes.partials.service_options', ['defaults' => ['بناء العضلات وزيادة القوة', 'خسارة الوزن وحرق الدهون', 'تدريب شخصي PT', 'لياقة عامة ومسبح']])
                                         </select>
                                     </div>
                                     <div>

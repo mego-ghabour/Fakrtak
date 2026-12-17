@@ -106,12 +106,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -339,14 +347,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-[#060b14] border border-[#1e2d4a] rounded-2xl p-6 sm:p-8 space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-emerald-900/50 border border-emerald-500/40 text-emerald-200 p-4 rounded-xl text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-emerald-900/50 border border-emerald-500/40 text-emerald-200'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم / الشركة *</label>
@@ -360,10 +365,7 @@
                                 <div>
                                     <label class="block text-xs font-bold text-slate-300 mb-1.5">النظام أو الحل المطلوب</label>
                                     <select name="service" class="w-full text-sm bg-[#0d1526] border border-[#1e2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-cyan-400">
-                                        <option value="نظام نقاط البيع والفواتير">نظام نقاط البيع والفواتير</option>
-                                        <option value="نظام إدارة المخزون ERP">نظام إدارة المخزون ERP</option>
-                                        <option value="باقة التكامل البرمجي API">باقة التكامل البرمجي API</option>
-                                        <option value="تطوير تطبيق أو منصة مخصصة">تطوير تطبيق أو منصة مخصصة</option>
+                                        @include('themes.partials.service_options', ['defaults' => ['نظام نقاط البيع والفواتير', 'نظام إدارة المخزون ERP', 'باقة التكامل البرمجي API', 'تطوير تطبيق أو منصة مخصصة']])
                                     </select>
                                 </div>
                                 <div>

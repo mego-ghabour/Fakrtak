@@ -126,13 +126,13 @@
                     <span class="px-3 text-xs font-bold text-[#475b66] block mb-1.5">المواقع والمنصة</span>
                     <ul class="space-y-0.5 text-[13px]">
                         <li>
-                            <a href="{{ route('sites.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition {{ request()->routeIs('sites.index') ? 'bg-[#e6ecf2] text-[#103040] font-bold' : 'text-[#334155] hover:bg-[#e6ecf2]/60 hover:text-[#103040]' }}">
+                            <a href="{{ route('sites.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition {{ request()->routeIs('sites.index') ? 'bg-[#e6ecf2] text-[#103040] font-bold border-r-[3px] border-[#1f6fa8]' : 'text-[#334155] hover:bg-[#e6ecf2]/60 hover:text-[#103040]' }}">
                                 <i class="fa-solid fa-cubes w-4 text-center {{ request()->routeIs('sites.index') ? 'text-[#1f6fa8]' : 'text-[#475b66]' }}"></i>
                                 <span>المواقع المنشأة</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('sites.create') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition {{ request()->routeIs('sites.create') ? 'bg-[#e6ecf2] text-[#103040] font-bold' : 'text-[#334155] hover:bg-[#e6ecf2]/60 hover:text-[#103040]' }}">
+                            <a href="{{ route('sites.create') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition {{ request()->routeIs('sites.create') ? 'bg-[#e6ecf2] text-[#103040] font-bold border-r-[3px] border-[#1f6fa8]' : 'text-[#334155] hover:bg-[#e6ecf2]/60 hover:text-[#103040]' }}">
                                 <i class="fa-solid fa-plus w-4 text-center {{ request()->routeIs('sites.create') ? 'text-[#1f6fa8]' : 'text-[#475b66]' }}"></i>
                                 <span>إطلاق موقع جديد</span>
                             </a>
@@ -310,7 +310,12 @@
                 ? 'fa-circle-exclamation text-[#b91c1c]'
                 : 'fa-circle-check text-[#34d399]';
             toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs font-semibold ${styles}`;
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            const iconEl = document.createElement('i');
+            iconEl.className = `fa-solid ${icon}`;
+            const textEl = document.createElement('span');
+            textEl.textContent = message;
+            toast.appendChild(iconEl);
+            toast.appendChild(textEl);
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';

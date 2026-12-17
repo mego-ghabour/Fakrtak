@@ -15,23 +15,95 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PortalController extends Controller
 {
     /**
      * Tenant Client Dashboard
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $site = $user->site;
         $themes = ThemeManager::all();
         $activities = BusinessActivityManager::all();
-        $leads = $site ? $site->leads()->paginate(10) : collect();
+        $leadStatusFilter = $request->query('lead_status', 'all');
+        $leadSearch = trim((string) $request->query('lead_search', ''));
+
+        if ($site) {
+            $leadsQuery = $site->leads();
+            if (in_array($leadStatusFilter, ['new', 'contacted', 'completed', 'cancelled'], true)) {
+                $leadsQuery->where('status', $leadStatusFilter);
+            }
+            if ($leadSearch !== '') {
+                $leadsQuery->where(function ($q) use ($leadSearch) {
+                    $q->where('name', 'like', "%{$leadSearch}%")
+                        ->orWhere('phone', 'like', "%{$leadSearch}%")
+                        ->orWhere('email', 'like', "%{$leadSearch}%")
+                        ->orWhere('service', 'like', "%{$leadSearch}%")
+                        ->orWhere('message', 'like', "%{$leadSearch}%");
+                });
+            }
+            $leads = $leadsQuery->paginate(10)->withQueryString();
+            $recentLeads = $site->leads()->limit(5)->get();
+        } else {
+            $leads = collect();
+            $recentLeads = collect();
+        }
+
         $pages = $site ? $site->pages()->latest()->get() : collect();
         $products = $site ? $site->products : collect();
+        $totalLeadsCount = $site ? $site->leads()->count() : 0;
+        $newLeadsCount = $site ? $site->leads()->where('status', 'new')->count() : 0;
+        $leadStatusCounts = [
+            'all' => $totalLeadsCount,
+            'new' => $newLeadsCount,
+            'contacted' => $site ? $site->leads()->where('status', 'contacted')->count() : 0,
+            'completed' => $site ? $site->leads()->where('status', 'completed')->count() : 0,
+            'cancelled' => $site ? $site->leads()->where('status', 'cancelled')->count() : 0,
+        ];
 
-        return view('tenant.dashboard', compact('user', 'site', 'themes', 'activities', 'leads', 'pages', 'products'));
+        // 14-Day Daily Analytics Series & Top Requested Services
+        $dailySeries = [];
+        $topServices = collect();
+        if ($site) {
+            $startDate = now()->subDays(13)->toDateString();
+            $statsByDate = $site->dailyStats()
+                ->where('date', '>=', $startDate)
+                ->get()
+                ->keyBy(fn ($row) => substr((string) $row->date, 0, 10));
+
+            for ($i = 13; $i >= 0; $i--) {
+                $d = now()->subDays($i);
+                $key = $d->toDateString();
+                $row = $statsByDate->get($key);
+                $dailySeries[] = [
+                    'date' => $key,
+                    'label' => $d->format('m/d'),
+                    'views' => (int) ($row->views ?? 0),
+                    'whatsapp_clicks' => (int) ($row->whatsapp_clicks ?? 0),
+                    'leads_count' => (int) ($row->leads_count ?? 0),
+                ];
+            }
+
+            $topServices = $site->leads()
+                ->whereNotNull('service')
+                ->where('service', '!=', '')
+                ->selectRaw('service, COUNT(*) as total')
+                ->groupBy('service')
+                ->orderByDesc('total')
+                ->limit(5)
+                ->get();
+        }
+
+        return view('tenant.dashboard', compact(
+            'user', 'site', 'themes', 'activities',
+            'leads', 'recentLeads', 'pages', 'products',
+            'totalLeadsCount', 'newLeadsCount', 'leadStatusCounts',
+            'leadStatusFilter', 'leadSearch',
+            'dailySeries', 'topServices'
+        ));
     }
 
     /**
@@ -68,6 +140,9 @@ class PortalController extends Controller
             }
             if (!$request->filled('subdomain')) {
                 $request->merge(['subdomain' => $site->subdomain ?? $site->slug]);
+            } else {
+                $normalizedSub = Str::slug((string) $request->input('subdomain'));
+                $request->merge(['subdomain' => $normalizedSub]);
             }
             if (!$request->filled('theme')) {
                 $request->merge(['theme' => $site->theme]);
@@ -75,17 +150,21 @@ class PortalController extends Controller
         }
 
         if (!$site) {
+            if ($request->filled('subdomain')) {
+                $request->merge(['subdomain' => Str::slug((string) $request->input('subdomain'))]);
+            }
+
             $validated = $request->validate([
                 'business_name' => 'required|string|max:255',
-                'business_type' => 'nullable|string|max:50',
-                'subdomain' => 'nullable|string|max:100|unique:sites,subdomain',
-                'theme' => 'required|string',
+                'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
+                'subdomain' => 'nullable|string|max:100|unique:sites,subdomain|unique:sites,slug',
+                'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
                 'phone' => 'nullable|string|max:50',
                 'whatsapp' => 'nullable|string|max:50',
             ]);
 
-            $subdomain = Str::slug($validated['subdomain'] ?? $validated['business_name']);
-            if (empty($subdomain)) {
+            $subdomain = $validated['subdomain'] ?: Str::slug($validated['business_name']);
+            if (empty($subdomain) || Site::where('slug', $subdomain)->orWhere('subdomain', $subdomain)->exists()) {
                 $subdomain = 'site-' . rand(100, 9999);
             }
 
@@ -108,10 +187,16 @@ class PortalController extends Controller
 
         $validated = $request->validate([
             'business_name' => 'required|string|max:255',
-            'business_type' => 'nullable|string|max:50',
-            'subdomain' => 'required|string|max:100|unique:sites,subdomain,' . $site->id,
+            'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
+            'subdomain' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('sites', 'subdomain')->ignore($site->id),
+                Rule::unique('sites', 'slug')->ignore($site->id),
+            ],
             'custom_domain' => 'nullable|string|max:255|unique:sites,custom_domain,' . $site->id,
-            'theme' => 'required|string',
+            'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
             'tagline' => 'nullable|string|max:500',
             'hero_badge' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string',
@@ -153,8 +238,20 @@ class PortalController extends Controller
             'partners_logo_files.*' => 'nullable|image|max:3072',
         ]);
 
-        $validated['subdomain'] = Str::slug($validated['subdomain']);
         $validated['slug'] = $validated['subdomain'];
+
+        // Sanitize URL-like fields against javascript:/data: schemes
+        if (array_key_exists('cta_url', $validated)) {
+            $validated['cta_url'] = Site::sanitizeNavUrl($validated['cta_url']);
+        }
+        foreach (['logo', 'footer_logo', 'hero_image', 'about_image'] as $imgField) {
+            if (!empty($validated[$imgField])) {
+                $rawImg = trim((string) $validated[$imgField]);
+                if (preg_match('/^(javascript|data|vbscript):/i', $rawImg)) {
+                    $validated[$imgField] = null;
+                }
+            }
+        }
 
         if (!empty($validated['custom_domain'])) {
             $validated['custom_domain'] = strtolower(trim(preg_replace('#^https?://#', '', $validated['custom_domain'])));
@@ -168,31 +265,37 @@ class PortalController extends Controller
             }
         }
 
-        // File uploads
+        // File uploads (delete old local files when replaced or explicitly removed)
         if ($request->boolean('remove_logo')) {
+            Site::deleteLocalAsset($site->logo);
             $validated['logo'] = null;
         }
         if ($request->hasFile('logo_file')) {
+            Site::deleteLocalAsset($site->logo);
             $path = $request->file('logo_file')->store('uploads/logos', 'public');
             $validated['logo'] = $path;
         }
 
         if ($request->hasFile('favicon_file')) {
+            Site::deleteLocalAsset($site->favicon);
             $path = $request->file('favicon_file')->store('uploads/favicons', 'public');
             $validated['favicon'] = $path;
         }
 
         if ($request->hasFile('hero_image_file')) {
+            Site::deleteLocalAsset($site->hero_image);
             $path = $request->file('hero_image_file')->store('uploads/heroes', 'public');
             $validated['hero_image'] = $path;
         }
 
         if ($request->hasFile('about_image_file')) {
+            Site::deleteLocalAsset($site->about_image);
             $path = $request->file('about_image_file')->store('uploads/about', 'public');
             $validated['about_image'] = $path;
         }
 
         if ($request->hasFile('og_image_file')) {
+            Site::deleteLocalAsset($site->og_image);
             $path = $request->file('og_image_file')->store('uploads/og', 'public');
             $validated['og_image'] = $path;
         }
@@ -239,7 +342,7 @@ class PortalController extends Controller
             $currentCustom['announcement'] = [
                 'enabled' => $request->boolean('announcement_enabled'),
                 'text' => trim((string) $request->input('announcement_text', '')),
-                'link' => trim((string) $request->input('announcement_link', '')),
+                'link' => Site::sanitizeNavUrl($request->input('announcement_link', '')) ?? '',
             ];
             $customModified = true;
         }
@@ -286,9 +389,11 @@ class PortalController extends Controller
                 $footerLogo = '';
             }
             if ($request->boolean('remove_footer_logo')) {
+                Site::deleteLocalAsset($existingFooter['logo'] ?? null);
                 $footerLogo = '';
             }
             if ($request->hasFile('footer_logo_file')) {
+                Site::deleteLocalAsset($existingFooter['logo'] ?? null);
                 $footerLogo = $request->file('footer_logo_file')->store('uploads/logos', 'public');
             }
 
@@ -630,7 +735,7 @@ class PortalController extends Controller
             'is_published' => $request->has('is_published') ? $request->boolean('is_published') : true,
         ]);
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تمت إضافة الصفحة التعريفية بنجاح!');
+        return redirect()->route('tenant.dashboard')->with('success', 'تمت إضافة الصفحة التعريفية بنجاح!')->with('active_tab', 'pages');
     }
 
     /**
@@ -670,7 +775,7 @@ class PortalController extends Controller
             'is_published' => $request->boolean('is_published'),
         ]);
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث الصفحة التعريفية بنجاح!');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث الصفحة التعريفية بنجاح!')->with('active_tab', 'pages');
     }
 
     /**
@@ -728,7 +833,7 @@ class PortalController extends Controller
             abort(403, 'غير مصرح لك بحذف هذه الصفحة.');
         }
         $page->delete();
-        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف الصفحة.');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف الصفحة.')->with('active_tab', 'pages');
     }
 
     /**
@@ -740,8 +845,34 @@ class PortalController extends Controller
         if (!$site || $lead->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا الطلب.');
         }
-        $lead->update(['status' => $request->input('status', 'contacted')]);
-        return back()->with('success', 'تم تحديث حالة الطلب.');
+
+        $validated = $request->validate([
+            'status' => 'required|string|in:new,contacted,completed,cancelled',
+        ]);
+
+        $lead->update(['status' => $validated['status']]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            $allLeadsCount = $site->leads()->count();
+            $newCount = $site->leads()->where('status', 'new')->count();
+            return response()->json([
+                'success' => true,
+                'status' => $lead->status,
+                'status_label' => $lead->status_label,
+                'status_badge_class' => $lead->status_badge_class,
+                'new_leads_count' => $newCount,
+                'status_counts' => [
+                    'all' => $allLeadsCount,
+                    'new' => $newCount,
+                    'contacted' => $site->leads()->where('status', 'contacted')->count(),
+                    'completed' => $site->leads()->where('status', 'completed')->count(),
+                    'cancelled' => $site->leads()->where('status', 'cancelled')->count(),
+                ],
+                'message' => 'تم تحديث حالة الطلب بنجاح.',
+            ]);
+        }
+
+        return back()->with('success', 'تم تحديث حالة الطلب.')->with('active_tab', 'leads');
     }
 
     /**
@@ -754,7 +885,7 @@ class PortalController extends Controller
             abort(403, 'غير مصرح لك بحذف هذا الطلب.');
         }
         $lead->delete();
-        return back()->with('success', 'تم حذف الطلب.');
+        return back()->with('success', 'تم حذف الطلب.')->with('active_tab', 'leads');
     }
 
     /**
@@ -776,7 +907,7 @@ class PortalController extends Controller
             $site->update(['gallery' => array_values($gallery)]);
         }
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف الصورة من المعرض بنجاح.');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف الصورة من المعرض بنجاح.')->with('active_tab', 'gallery');
     }
 
     /**
@@ -820,7 +951,7 @@ class PortalController extends Controller
             'sort_order' => $site->products()->count() + 1,
         ]);
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تمت إضافة المنتج بنجاح إلى الكتالوج!');
+        return redirect()->route('tenant.dashboard')->with('success', 'تمت إضافة المنتج بنجاح إلى الكتالوج!')->with('active_tab', 'products');
     }
 
     /**
@@ -865,20 +996,29 @@ class PortalController extends Controller
             'sort_order' => $validated['sort_order'] ?? $product->sort_order,
         ]);
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث بيانات المنتج بنجاح!');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث بيانات المنتج بنجاح!')->with('active_tab', 'products');
     }
 
     /**
      * Toggle Product Availability
      */
-    public function toggleProduct(Product $product)
+    public function toggleProduct(Request $request, Product $product)
     {
         $site = Auth::user()->site;
         if (!$site || $product->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا المنتج.');
         }
         $product->update(['is_available' => !$product->is_available]);
-        return back()->with('success', 'تم تحديث حالة توفر المنتج.');
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_available' => (bool) $product->is_available,
+                'message' => $product->is_available ? 'تم تفعيل عرض المنتج في المتجر.' : 'تم إخفاء المنتج من المتجر.',
+            ]);
+        }
+
+        return back()->with('success', 'تم تحديث حالة توفر المنتج.')->with('active_tab', 'products');
     }
 
     /**
@@ -894,7 +1034,67 @@ class PortalController extends Controller
             \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image);
         }
         $product->delete();
-        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف المنتج من الكتالوج بنجاح.');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم حذف المنتج من الكتالوج بنجاح.')->with('active_tab', 'products');
+    }
+
+    /**
+     * Verify Custom Domain DNS configuration
+     */
+    public function verifyDomain(Request $request)
+    {
+        $site = Auth::user()->site;
+        if (!$site) {
+            abort(404);
+        }
+
+        $domain = strtolower(trim((string) $request->input('domain', $site->custom_domain ?? '')));
+        $domain = preg_replace('#^https?://#', '', $domain);
+        $domain = explode('/', $domain)[0];
+
+        if ($domain === '' || !filter_var('http://' . $domain, FILTER_VALIDATE_URL)) {
+            return response()->json([
+                'connected' => false,
+                'message' => 'يرجى إدخال اسم نطاق صحيح أولاً (مثال: mycompany.com).',
+            ], 422);
+        }
+
+        $expectedTarget = ($site->subdomain ?? $site->slug) . '.' . config('app.main_domain', 'fakrtak.com');
+        $cnameRecords = @dns_get_record($domain, DNS_CNAME) ?: [];
+        $wwwRecords = @dns_get_record('www.' . preg_replace('/^www\./', '', $domain), DNS_CNAME) ?: [];
+        $aRecords = @dns_get_record($domain, DNS_A) ?: [];
+
+        $matchedCname = false;
+        foreach (array_merge($cnameRecords, $wwwRecords) as $rec) {
+            $target = rtrim(strtolower((string) ($rec['target'] ?? '')), '.');
+            if ($target !== '' && ($target === strtolower($expectedTarget) || str_ends_with($target, '.' . strtolower((string) config('app.main_domain', 'fakrtak.com'))))) {
+                $matchedCname = true;
+                break;
+            }
+        }
+
+        $detectedIps = array_values(array_filter(array_map(fn ($r) => $r['ip'] ?? null, $aRecords)));
+
+        if ($matchedCname) {
+            return response()->json([
+                'connected' => true,
+                'message' => "النطاق {$domain} مربوط بنجاح عبر CNAME وجاهز للعمل.",
+                'ips' => $detectedIps,
+            ]);
+        }
+
+        if (!empty($detectedIps)) {
+            return response()->json([
+                'connected' => false,
+                'has_a_record' => true,
+                'ips' => $detectedIps,
+                'message' => "النطاق يشير حالياً إلى IP (" . implode(', ', $detectedIps) . "). تأكد من مطابقته لعنوان السيرفر أو إضافة CNAME لـ {$expectedTarget}.",
+            ]);
+        }
+
+        return response()->json([
+            'connected' => false,
+            'message' => "لم يتم العثور على سجلات DNS صالحة للنطاق {$domain} حتى الآن. قد يستغرق انتشار DNS من 10 دقائق حتى 24 ساعة.",
+        ]);
     }
 
     /**
@@ -924,6 +1124,6 @@ class PortalController extends Controller
         $user->phone = $validated['phone'] ?? $user->phone;
         $user->save();
 
-        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث بيانات حسابك بنجاح.');
+        return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث بيانات حسابك بنجاح.')->with('active_tab', 'account');
     }
 }

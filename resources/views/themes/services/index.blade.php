@@ -134,13 +134,11 @@
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-3">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <input type="text" name="name" required placeholder="اسمك الكريم" class="w-full text-sm bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
                                 <input type="text" name="phone" required placeholder="رقم الجوال (مثال: 0500000000)" class="w-full text-sm bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 dir-ltr text-left tabular-nums focus:outline-none focus:border-primary">
                                 <select name="service" class="w-full text-sm bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
-                                    <option value="صيانة وتنظيف تكييف">صيانة وتنظيف تكييف</option>
-                                    <option value="كشف تسربات وسباكة">كشف تسربات وسباكة</option>
-                                    <option value="أعمال كهرباء طارئة">أعمال كهرباء طارئة</option>
-                                    <option value="صيانة وقائية شاملة">صيانة وقائية شاملة</option>
+                                    @include('themes.partials.service_options', ['defaults' => ['صيانة وتنظيف تكييف', 'كشف تسربات وسباكة', 'أعمال كهرباء طارئة', 'صيانة وقائية شاملة']])
                                 </select>
                                 <button type="submit" class="w-full btn-primary font-black text-sm py-3 rounded-xl">
                                     إرسال الطلب الآن
@@ -153,12 +151,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -367,14 +373,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-white text-zinc-950 rounded-2xl p-6 sm:p-8 space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 p-4 rounded-xl text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-emerald-50 border border-emerald-200 text-emerald-900'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-zinc-800 mb-1.5">الاسم الكريم *</label>
@@ -389,10 +392,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-zinc-800 mb-1.5">نوع الصيانة</label>
                                         <select name="service" class="w-full text-sm bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-primary">
-                                            <option value="صيانة وتنظيف مكيفات">صيانة وتنظيف مكيفات</option>
-                                            <option value="كشف تسربات وسباكة">كشف تسربات وسباكة</option>
-                                            <option value="صيانة كهرباء">صيانة كهرباء</option>
-                                            <option value="عقد صيانة سنوي">عقد صيانة سنوي</option>
+                                            @include('themes.partials.service_options', ['defaults' => ['صيانة وتنظيف مكيفات', 'كشف تسربات وسباكة', 'صيانة كهرباء', 'عقد صيانة سنوي']])
                                         </select>
                                     </div>
                                     <div>

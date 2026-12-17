@@ -68,6 +68,7 @@
             background-color: var(--active);
             color: var(--accent-dark);
             font-weight: 700;
+            border-right: 3px solid var(--accent);
         }
         .nav-item.active i {
             color: var(--accent);
@@ -152,18 +153,27 @@
 
                 @if($site)
                     @php $subInfo = $site->subscription_info; @endphp
-                    <div class="bg-white border border-[#e2e8f0] rounded-xl p-3 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-xs font-bold text-[#103040] truncate" title="{{ $site->business_name }}">{{ $site->business_name }}</h2>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md border shrink-0 {{ $subInfo['bg'] ?? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' }}">
-                                {{ $subInfo['label'] ?? 'نشط' }}
-                            </span>
+                    <div class="bg-white border border-[#e2e8f0] rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            @if($site->logo_url)
+                                <img src="{{ $site->logo_url }}" alt="{{ $site->business_name }}" class="w-9 h-9 rounded-lg object-cover border border-[#e2e8f0] shrink-0 bg-white">
+                            @else
+                                <div class="w-9 h-9 rounded-lg text-white font-extrabold text-sm flex items-center justify-center shrink-0" style="background-color: {{ $site->primary_color ?? '#103040' }}">
+                                    {{ mb_substr($site->business_name, 0, 1) }}
+                                </div>
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <h2 class="text-xs font-bold text-[#103040] truncate" title="{{ $site->business_name }}">{{ $site->business_name }}</h2>
+                                <span class="inline-block mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded border {{ $subInfo['bg'] ?? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' }}">
+                                    {{ $subInfo['label'] ?? 'نشط' }}
+                                </span>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between text-xs text-[#475b66]">
+                        <div class="flex items-center justify-between text-xs text-[#475b66] pt-1.5 border-t border-[#edf2f7]">
                             <span class="truncate max-w-[130px] dir-ltr">{{ $site->display_url }}</span>
                             <a href="{{ $site->public_url }}" target="_blank" class="text-[#1f6fa8] hover:text-[#103040] font-semibold inline-flex items-center gap-1 transition shrink-0">
                                 <span>معاينة</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                             </a>
                         </div>
                     </div>
@@ -179,8 +189,8 @@
             <!-- Navigation Sections -->
             <nav class="p-3 space-y-5" id="sidebarNavGroups">
                 <div>
-                    <span class="px-3 text-xs font-bold text-[#475b66] block mb-1.5">الرئيسية</span>
-                    <ul class="space-y-0.5 text-[13px]">
+                    <span class="px-3 text-[11px] font-bold text-[#475b66] block mb-1.5">العمليات اليومية</span>
+                    <ul class="space-y-1 text-[13px]">
                         <li>
                             <button type="button" onclick="switchTab('overview')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#334155] hover:text-[#103040] hover:bg-[#e6ecf2]/60 transition active" data-tab="overview" data-keywords="نظرة عامة احصائيات زيارات تحويل">
                                 <span class="flex items-center gap-2.5">
@@ -189,12 +199,24 @@
                                 </span>
                             </button>
                         </li>
-                    </ul>
-                </div>
-
-                <div>
-                    <span class="px-3 text-xs font-bold text-[#475b66] block mb-1.5">المتجر والعملاء</span>
-                    <ul class="space-y-0.5 text-[13px]">
+                        <li>
+                            <button type="button" onclick="switchTab('leads')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#334155] hover:text-[#103040] hover:bg-[#e6ecf2]/60 transition" data-tab="leads" data-keywords="الطلبات العملاء رسائل مواعيد اكسل">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-user-group w-4 text-center text-[#475b66]"></i>
+                                    <span>الطلبات والعملاء</span>
+                                </span>
+                                @if($site)
+                                    @php
+                                        $sbNewLeads = (int) ($newLeadsCount ?? $site->leads()->where('status', 'new')->count());
+                                        $sbTotalLeads = (int) ($totalLeadsCount ?? $site->leads()->count());
+                                    @endphp
+                                    <span id="sidebarLeadsBadge"
+                                          class="text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums {{ $sbNewLeads > 0 ? 'bg-[#1f6fa8] text-white' : ($sbTotalLeads > 0 ? 'bg-[#e2e8f0] text-[#103040]' : 'hidden') }}">
+                                        {{ $sbNewLeads > 0 ? $sbNewLeads . ' جديد' : $sbTotalLeads }}
+                                    </span>
+                                @endif
+                            </button>
+                        </li>
                         <li>
                             <button type="button" onclick="switchTab('products')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#334155] hover:text-[#103040] hover:bg-[#e6ecf2]/60 transition" data-tab="products" data-keywords="المنتجات الكتالوج اصناف اسعار خصم">
                                 <span class="flex items-center gap-2.5">
@@ -202,18 +224,7 @@
                                     <span>المنتجات والكتالوج</span>
                                 </span>
                                 @if($products->count() > 0)
-                                    <span class="text-xs px-2 py-0.5 rounded-full bg-[#e2e8f0] text-[#103040] font-semibold tabular-nums">{{ $products->count() }}</span>
-                                @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="switchTab('leads')" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#334155] hover:text-[#103040] hover:bg-[#e6ecf2]/60 transition" data-tab="leads" data-keywords="الطلبات العملاء رسائل مواعيد اكسل">
-                                <span class="flex items-center gap-2.5">
-                                    <i class="fa-solid fa-user-group w-4 text-center text-[#475b66]"></i>
-                                    <span>الطلبات والعملاء</span>
-                                </span>
-                                @if($site && $site->leads()->count() > 0)
-                                    <span class="text-xs px-2 py-0.5 rounded-full bg-[#e2e8f0] text-[#103040] font-semibold tabular-nums">{{ $site->leads()->count() }}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#e2e8f0] text-[#103040] font-semibold tabular-nums">{{ $products->count() }}</span>
                                 @endif
                             </button>
                         </li>
@@ -221,8 +232,8 @@
                 </div>
 
                 <div>
-                    <span class="px-3 text-xs font-bold text-[#475b66] block mb-1.5">التصميم والمحتوى</span>
-                    <ul class="space-y-0.5 text-[13px]">
+                    <span class="px-3 text-[11px] font-bold text-[#475b66] block mb-1.5">الاستوديو والمحتوى</span>
+                    <ul class="space-y-1 text-[13px]">
                         <li>
                             <a href="{{ route('tenant.editor') }}" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#103040] bg-white border border-[#e2e8f0] hover:border-[#1f6fa8] font-semibold transition mb-1.5" data-keywords="تصميم المتجر محرر مرئي الوان">
                                 <span class="flex items-center gap-2.5">
@@ -419,12 +430,15 @@
                     @php
                         $viewsCount = (int) ($site->views_count ?? 0);
                         $waClicks = (int) ($site->whatsapp_clicks ?? 0);
-                        $leadsCount = (int) $site->leads()->count();
+                        $leadsCount = (int) ($totalLeadsCount ?? $site->leads()->count());
+                        $newLeadsBadgeCount = (int) ($newLeadsCount ?? $site->leads()->where('status', 'new')->count());
                         $productsCount = (int) $products->count();
                         $maxBar = max(1, $viewsCount, $waClicks, $leadsCount);
                         $viewsPct = round(($viewsCount / $maxBar) * 100);
                         $waPct = round(($waClicks / $maxBar) * 100);
                         $leadsPct = round(($leadsCount / $maxBar) * 100);
+                        $waViewShare = $viewsCount > 0 ? round(($waClicks / $viewsCount) * 100, 1) : 0;
+                        $leadViewShare = $viewsCount > 0 ? round(($leadsCount / $viewsCount) * 100, 1) : 0;
                         $readinessChecks = [
                             ['done' => !empty($site->whatsapp), 'label' => 'ربط رقم الواتساب لاستقبال الطلبات', 'tab' => 'settings'],
                             ['done' => $productsCount > 0, 'label' => "إضافة المنتجات للكتالوج ({$productsCount})", 'tab' => 'products'],
@@ -434,55 +448,107 @@
                         $completedChecks = collect($readinessChecks)->where('done', true)->count();
                     @endphp
                     <div id="tab-overview" class="tab-content space-y-6">
-                        <!-- Store Identity Scope Row (Clean wrapping on mobile & desktop) -->
-                        <div class="bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div class="space-y-2">
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-                                    <span class="font-semibold px-2.5 py-0.5 rounded-md border {{ $subInfo['bg'] ?? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' }}">
-                                        {{ $subInfo['label'] ?? 'نشط' }}
-                                    </span>
-                                    <span class="text-[#475b66]">النشاط: <strong class="text-[#103040]">{{ $site->business_type_name }}</strong></span>
-                                    <span class="text-[#475b66]">القالب: <strong class="text-[#103040]">{{ $site->theme_name }}</strong></span>
-                                    <span class="text-[#475b66]">الاشتراك: <strong class="text-[#103040]">اشتراك دائم (مرة واحدة)</strong></span>
+                        @if($newLeadsBadgeCount > 0)
+                            <div class="bg-[#e0f2fe] border border-[#bae6fd] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 text-[#0c4a6e] font-semibold">
+                                    <i class="fa-solid fa-bell text-[#0284c7]"></i>
+                                    <span>لديك <strong class="tabular-nums">{{ $newLeadsBadgeCount }}</strong> {{ $newLeadsBadgeCount === 1 ? 'طلب جديد بانتظار التواصل' : 'طلبات جديدة بانتظار التواصل' }} من عملاء متجرك.</span>
                                 </div>
-                                <h2 class="text-base font-bold text-[#103040]">{{ $site->business_name }}</h2>
-                                <p class="text-xs text-[#475b66] max-w-2xl">{{ $site->tagline ?? 'موقعك منشور وجاهز لاستقبال طلبات الزوار مباشرة عبر واتساب.' }}</p>
+                                <button type="button" onclick="switchTab('leads')" class="inline-flex items-center gap-1.5 font-bold text-[#0369a1] hover:text-[#103040] self-start sm:self-auto shrink-0">
+                                    <span>مراجعة الطلبات الجديدة</span>
+                                    <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                                </button>
+                            </div>
+                        @endif
+
+                        <!-- Compact Workspace Command Strip (Store Meta + Fast Actions, no bloat) -->
+                        <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-2xl px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                @if($site->logo_url)
+                                    <img src="{{ $site->logo_url }}" alt="{{ $site->business_name }}" class="w-10 h-10 rounded-xl object-cover border border-[#e2e8f0] bg-white shrink-0">
+                                @else
+                                    <div class="w-10 h-10 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0" style="background-color: {{ $site->primary_color ?? '#103040' }}">
+                                        {{ mb_substr($site->business_name, 0, 1) }}
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="text-sm sm:text-base font-bold text-[#103040] truncate">{{ $site->business_name }}</h2>
+                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border {{ $subInfo['bg'] ?? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' }}">
+                                            {{ $subInfo['label'] ?? 'نشط' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475b66] mt-0.5">
+                                        <span>النشاط: <strong class="text-[#103040]">{{ $site->business_type_name }}</strong></span>
+                                        <span class="text-[#cbd5e1]">|</span>
+                                        <span>القالب: <strong class="text-[#103040]">{{ $site->theme_name }}</strong></span>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                <button type="button" onclick="switchTab('products')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[#103040] hover:bg-[#1f6fa8] transition">
-                                    + إضافة منتج
+                                <button type="button" onclick="switchTab('products')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#103040] hover:bg-[#1f6fa8] transition">
+                                    <i class="fa-solid fa-plus text-[11px]"></i>
+                                    <span>إضافة منتج</span>
                                 </button>
-                                <button type="button" onclick="switchTab('branding')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-[#103040] bg-white border border-[#cbd5e1] hover:bg-[#f5f7fa] transition">
-                                    تخصيص المظهر
+                                <button type="button" onclick="switchTab('settings')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#103040] bg-white border border-[#cbd5e1] hover:border-[#1f6fa8] transition">
+                                    <i class="fa-solid fa-sliders text-[#475b66]"></i>
+                                    <span>الإعدادات</span>
                                 </button>
+                                <a href="{{ route('tenant.editor') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1f6fa8] bg-[#e6ecf2]/60 border border-[#cbd5e1] hover:bg-[#e6ecf2] transition">
+                                    <i class="fa-solid fa-paintbrush"></i>
+                                    <span>المحرر المرئي</span>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- Micro-Analytics Funnel KPI Strip (Type-led, tabular numbers, no icon circles) -->
-                        <div class="bg-white border border-[#e2e8f0] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#edf2f7]">
-                            <div class="p-5 space-y-1">
-                                <span class="text-xs font-semibold text-[#475b66] block">إجمالي الزيارات</span>
-                                <div class="text-2xl font-bold text-[#103040] tabular-nums">{{ number_format($viewsCount) }}</div>
-                                <span class="text-xs text-[#475b66] block">زائر تصفح المتجر</span>
+                        <!-- Interactive KPI Strip (Type-led, 28px figures, actionable links) -->
+                        <div class="bg-white border border-[#e2e8f0] rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#edf2f7]">
+                            <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                                <div class="flex items-center justify-between text-xs font-semibold text-[#475b66]">
+                                    <span>إجمالي الزيارات</span>
+                                    <i class="fa-regular fa-eye text-[#94a3b8]"></i>
+                                </div>
+                                <div class="text-2xl sm:text-[28px] font-extrabold text-[#103040] tabular-nums leading-none">{{ number_format($viewsCount) }}</div>
+                                <a href="{{ $site->public_url }}" target="_blank" class="text-[11px] font-semibold text-[#475b66] hover:text-[#1f6fa8] inline-flex items-center gap-1 transition">
+                                    <span>معاينة المتجر الحي</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>
                             </div>
 
-                            <div class="p-5 space-y-1">
-                                <span class="text-xs font-semibold text-[#475b66] block">نقرات الواتساب</span>
-                                <div class="text-2xl font-bold text-[#103040] tabular-nums">{{ number_format($waClicks) }}</div>
-                                <span class="text-xs text-[#475b66] block">محادثة وطلب مباشر</span>
+                            <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                                <div class="flex items-center justify-between text-xs font-semibold text-[#475b66]">
+                                    <span>نقرات الواتساب</span>
+                                    <i class="fa-brands fa-whatsapp text-[#047857]"></i>
+                                </div>
+                                <div class="text-2xl sm:text-[28px] font-extrabold text-[#103040] tabular-nums leading-none">{{ number_format($waClicks) }}</div>
+                                <button type="button" onclick="switchTab('settings')" class="text-right text-[11px] font-semibold text-[#475b66] hover:text-[#1f6fa8] transition">
+                                    {{ $site->whatsapp ? 'ضبط رقم الطلبات ←' : 'أضف رقم الواتساب الآن ←' }}
+                                </button>
                             </div>
 
-                            <div class="p-5 space-y-1">
-                                <span class="text-xs font-semibold text-[#475b66] block">استفسارات النماذج</span>
-                                <div class="text-2xl font-bold text-[#103040] tabular-nums">{{ number_format($leadsCount) }}</div>
-                                <span class="text-xs text-[#475b66] block">طلب مسجل بالسجل</span>
+                            <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                                <div class="flex items-center justify-between text-xs font-semibold text-[#475b66]">
+                                    <span>استفسارات النماذج</span>
+                                    @if($newLeadsBadgeCount > 0)
+                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd] tabular-nums">{{ $newLeadsBadgeCount }} جديد</span>
+                                    @else
+                                        <i class="fa-regular fa-envelope text-[#94a3b8]"></i>
+                                    @endif
+                                </div>
+                                <div class="text-2xl sm:text-[28px] font-extrabold text-[#103040] tabular-nums leading-none">{{ number_format($leadsCount) }}</div>
+                                <button type="button" onclick="switchTab('leads')" class="text-right text-[11px] font-semibold text-[#1f6fa8] hover:text-[#103040] transition">
+                                    إدارة سجل العملاء &larr;
+                                </button>
                             </div>
 
-                            <div class="p-5 space-y-1">
-                                <span class="text-xs font-semibold text-[#475b66] block">معدل التحويل البيعي</span>
-                                <div class="text-2xl font-bold text-[#1f6fa8] tabular-nums">{{ $site->conversion_rate }}%</div>
-                                <span class="text-xs text-[#475b66] block">نسبة التفاعل للطلبات</span>
+                            <div class="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                                <div class="flex items-center justify-between text-xs font-semibold text-[#475b66]">
+                                    <span>معدل التحويل البيعي</span>
+                                    <i class="fa-solid fa-arrow-trend-up text-[#1f6fa8]"></i>
+                                </div>
+                                <div class="text-2xl sm:text-[28px] font-extrabold text-[#1f6fa8] tabular-nums leading-none">{{ $site->conversion_rate }}%</div>
+                                <span class="text-[11px] text-[#475b66]">من إجمالي زوار المتجر</span>
                             </div>
                         </div>
 
@@ -490,45 +556,113 @@
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                             <!-- Main Column (8 cols) -->
                             <div class="lg:col-span-8 space-y-6">
-                                <!-- Real Data Conversion Channels Bar Chart (Single Brand Hue #1f6fa8) -->
-                                <div class="border border-[#e2e8f0] rounded-xl p-5 bg-white space-y-4">
-                                    <div class="flex items-center justify-between gap-2">
+                                <!-- 14-Day Daily Performance SVG Chart -->
+                                @php
+                                    $chartSeries = $dailySeries ?? [];
+                                    $chartMaxVal = !empty($chartSeries)
+                                        ? max(1, ...array_map(fn ($d) => max($d['views'], $d['whatsapp_clicks'] + $d['leads_count']), $chartSeries))
+                                        : 1;
+                                    $views14d = array_sum(array_column($chartSeries, 'views'));
+                                    $actions14d = array_sum(array_column($chartSeries, 'whatsapp_clicks')) + array_sum(array_column($chartSeries, 'leads_count'));
+                                    $svgW = 640;
+                                    $svgH = 160;
+                                    $padX = 16;
+                                    $padY = 14;
+                                    $plotW = $svgW - ($padX * 2);
+                                    $plotH = $svgH - ($padY * 2);
+                                    $ptsCount = max(1, count($chartSeries));
+                                    $stepX = $ptsCount > 1 ? ($plotW / ($ptsCount - 1)) : 0;
+                                    $linePoints = [];
+                                    foreach ($chartSeries as $idx => $d) {
+                                        $x = round($padX + ($idx * $stepX), 1);
+                                        $y = round($padY + $plotH - (($d['views'] / $chartMaxVal) * $plotH), 1);
+                                        $linePoints[] = "{$x},{$y}";
+                                    }
+                                    $polylineStr = implode(' ', $linePoints);
+                                    $areaStr = !empty($linePoints)
+                                        ? ($padX . ',' . ($padY + $plotH) . ' ' . $polylineStr . ' ' . round($padX + (($ptsCount - 1) * $stepX), 1) . ',' . ($padY + $plotH))
+                                        : '';
+                                @endphp
+                                <div class="border border-[#e2e8f0] rounded-2xl p-5 bg-white space-y-4">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <div>
-                                            <h3 class="text-sm font-bold text-[#103040]">ملخص قنوات التفاعل والطلبات</h3>
-                                            <p class="text-xs text-[#475b66]">مقارنة مباشرة بين زيارات المتجر وطلبات العملاء المسجلة.</p>
+                                            <h3 class="text-sm font-bold text-[#103040]">الأداء اليومي للمتجر (آخر 14 يوماً)</h3>
+                                            <p id="chartHoverReadout" class="text-xs text-[#475b66]">مرّر المؤشر على أي يوم لعرض التفاصيل الدقيقة للزيارات والطلبات.</p>
                                         </div>
-                                        <span class="text-xs font-semibold text-[#1f6fa8] tabular-nums">{{ $viewsCount }} زيارة</span>
+                                        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold shrink-0">
+                                            <span class="inline-flex items-center gap-1.5 text-[#103040]">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-[#103040] inline-block"></span>
+                                                <span>زيارات ({{ number_format($views14d) }})</span>
+                                            </span>
+                                            <span class="inline-flex items-center gap-1.5 text-[#1f6fa8]">
+                                                <span class="w-2.5 h-2.5 rounded-sm bg-[#1f6fa8] inline-block"></span>
+                                                <span>تفاعل وطلبات ({{ number_format($actions14d) }})</span>
+                                            </span>
+                                        </div>
                                     </div>
 
-                                    <div class="space-y-3 text-xs">
-                                        <div class="space-y-1">
-                                            <div class="flex items-center justify-between font-semibold text-[#103040]">
-                                                <span>زيارات المتجر</span>
-                                                <span class="tabular-nums">{{ number_format($viewsCount) }}</span>
-                                            </div>
-                                            <div class="w-full h-2.5 bg-[#f0f4f8] rounded-full overflow-hidden">
-                                                <div class="h-full bg-[#103040] rounded-full" style="width: {{ max(4, $viewsPct) }}%"></div>
+                                    @if(!empty($chartSeries))
+                                        <div class="relative">
+                                            <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" class="w-full h-40 overflow-visible" aria-label="رسم بياني للأداء اليومي">
+                                                <defs>
+                                                    <linearGradient id="viewsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stop-color="#103040" stop-opacity="0.14"/>
+                                                        <stop offset="100%" stop-color="#103040" stop-opacity="0.01"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Subtle Gridlines -->
+                                                @foreach([0, 0.33, 0.66, 1] as $g)
+                                                    @php $gy = round($padY + ($plotH * $g), 1); @endphp
+                                                    <line x1="{{ $padX }}" y1="{{ $gy }}" x2="{{ $svgW - $padX }}" y2="{{ $gy }}" stroke="#edf2f7" stroke-width="1" stroke-dasharray="{{ $g < 1 ? '3 3' : '0' }}"/>
+                                                @endforeach
+
+                                                <!-- Area & Line for Daily Views -->
+                                                @if($areaStr !== '')
+                                                    <polygon points="{{ $areaStr }}" fill="url(#viewsAreaGrad)"/>
+                                                    <polyline points="{{ $polylineStr }}" fill="none" stroke="#103040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                @endif
+
+                                                <!-- Interactive Day Bars (Actions) + Hover Targets -->
+                                                @foreach($chartSeries as $idx => $day)
+                                                    @php
+                                                        $cx = round($padX + ($idx * $stepX), 1);
+                                                        $vy = round($padY + $plotH - (($day['views'] / $chartMaxVal) * $plotH), 1);
+                                                        $aCount = $day['whatsapp_clicks'] + $day['leads_count'];
+                                                        $barH = $aCount > 0 ? max(5, round(($aCount / $chartMaxVal) * $plotH, 1)) : 0;
+                                                        $barY = round($padY + $plotH - $barH, 1);
+                                                    @endphp
+                                                    @if($barH > 0)
+                                                        <rect x="{{ $cx - 5 }}" y="{{ $barY }}" width="10" height="{{ $barH }}" rx="2.5" fill="#1f6fa8" fill-opacity="0.85"/>
+                                                    @endif
+                                                    <circle cx="{{ $cx }}" cy="{{ $vy }}" r="3.5" fill="#ffffff" stroke="#103040" stroke-width="2"/>
+                                                    <rect x="{{ $cx - 18 }}" y="0" width="36" height="{{ $svgH }}" fill="transparent" class="cursor-pointer"
+                                                          onmouseenter="updateChartReadout('{{ $day['date'] }}', {{ $day['views'] }}, {{ $day['whatsapp_clicks'] }}, {{ $day['leads_count'] }})"
+                                                          onmouseleave="resetChartReadout()"/>
+                                                @endforeach
+                                            </svg>
+                                            <div class="flex items-center justify-between px-2 pt-1 text-[11px] text-[#475b66] tabular-nums dir-ltr">
+                                                @foreach($chartSeries as $idx => $day)
+                                                    @if($idx === 0 || $idx === 4 || $idx === 9 || $idx === count($chartSeries) - 1)
+                                                        <span>{{ $day['label'] }}</span>
+                                                    @endif
+                                                @endforeach
                                             </div>
                                         </div>
+                                    @endif
 
-                                        <div class="space-y-1">
-                                            <div class="flex items-center justify-between font-semibold text-[#103040]">
-                                                <span>نقرات طلب الواتساب</span>
-                                                <span class="tabular-nums">{{ number_format($waClicks) }}</span>
-                                            </div>
-                                            <div class="w-full h-2.5 bg-[#f0f4f8] rounded-full overflow-hidden">
-                                                <div class="h-full bg-[#1f6fa8] rounded-full" style="width: {{ $waClicks > 0 ? max(4, $waPct) : 0 }}%"></div>
-                                            </div>
+                                    <!-- Channel Share Summary -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+                                        <div class="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-between">
+                                            <span class="text-[#475b66]">إجمالي الزيارات</span>
+                                            <strong class="text-[#103040] tabular-nums">{{ number_format($viewsCount) }}</strong>
                                         </div>
-
-                                        <div class="space-y-1">
-                                            <div class="flex items-center justify-between font-semibold text-[#103040]">
-                                                <span>استفسارات ونماذج الحجز</span>
-                                                <span class="tabular-nums">{{ number_format($leadsCount) }}</span>
-                                            </div>
-                                            <div class="w-full h-2.5 bg-[#f0f4f8] rounded-full overflow-hidden">
-                                                <div class="h-full bg-[#c25700] rounded-full" style="width: {{ $leadsCount > 0 ? max(4, $leadsPct) : 0 }}%"></div>
-                                            </div>
+                                        <div class="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-between">
+                                            <span class="text-[#475b66]">نقرات واتساب</span>
+                                            <strong class="text-[#1f6fa8] tabular-nums">{{ number_format($waClicks) }} ({{ $waViewShare }}%)</strong>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-between">
+                                            <span class="text-[#475b66]">طلبات النماذج</span>
+                                            <strong class="text-[#c25700] tabular-nums">{{ number_format($leadsCount) }} ({{ $leadViewShare }}%)</strong>
                                         </div>
                                     </div>
                                 </div>
@@ -548,7 +682,7 @@
                                     <div class="overflow-x-auto">
                                         <table class="w-full text-right text-xs">
                                             <thead>
-                                                <tr class="border-b border-[#edf2f7] text-[#475b66]">
+                                                <tr class="border-b border-[#edf2f7] text-[#475b66] bg-[#f8fafc]">
                                                     <th class="py-3 px-4 font-semibold">العميل</th>
                                                     <th class="py-3 px-4 font-semibold">رقم الهاتف</th>
                                                     <th class="py-3 px-4 font-semibold">الخدمة / الطلب</th>
@@ -557,25 +691,43 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="divide-y divide-[#edf2f7]">
-                                                @forelse($leads->take(5) as $lead)
+                                                @forelse(($recentLeads ?? $leads)->take(5) as $lead)
+                                                    @php
+                                                        $leadPayload = [
+                                                            'id' => $lead->id,
+                                                            'name' => $lead->name,
+                                                            'phone' => $lead->phone,
+                                                            'email' => $lead->email,
+                                                            'service' => $lead->service,
+                                                            'message' => $lead->message,
+                                                            'appointment' => $lead->formatted_appointment,
+                                                            'status_label' => $lead->status_label,
+                                                            'status_badge_class' => $lead->status_badge_class,
+                                                            'created_at' => $lead->created_at ? $lead->created_at->format('Y-m-d H:i') : '-',
+                                                            'whatsapp_url' => $lead->phone ? ('https://api.whatsapp.com/send?phone=' . preg_replace('/[^0-9]/', '', $lead->phone) . '&text=' . urlencode('مرحباً أخي ' . $lead->name . '، بخصوص استفسارك على ' . $site->business_name)) : null,
+                                                        ];
+                                                    @endphp
                                                     <tr class="hover:bg-[#f5f7fa] transition">
                                                         <td class="py-3 px-4 font-bold text-[#103040]">{{ $lead->name }}</td>
                                                         <td class="py-3 px-4 dir-ltr text-right text-[#475b66] tabular-nums">{{ $lead->phone }}</td>
                                                         <td class="py-3 px-4 text-[#103040] truncate max-w-xs">{{ $lead->service ?? $lead->message ?? 'استفسار عام' }}</td>
-                                                        <td class="py-3 px-4">
-                                                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#dcfae5] text-[#04250e]">
-                                                                {{ $lead->status ?? 'جديد' }}
+                                                        <td class="py-3 px-4 whitespace-nowrap">
+                                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border {{ $lead->status_badge_class }}">
+                                                                {{ $lead->status_label }}
                                                             </span>
                                                         </td>
-                                                        <td class="py-3 px-4 text-left">
-                                                            @if($lead->phone)
-                                                                <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/[^0-9]/', '', $lead->phone) }}&text={{ urlencode('مرحباً أخي ' . $lead->name . '، بخصوص استفسارك على ' . $site->business_name) }}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-[#04250e] bg-[#dcfae5] border border-[#a7f3d0] hover:opacity-90 transition">
-                                                                    <i class="fa-brands fa-whatsapp"></i>
-                                                                    <span>واتساب</span>
-                                                                </a>
-                                                            @else
-                                                                <span class="text-[#475b66]">-</span>
-                                                            @endif
+                                                        <td class="py-3 px-4 text-left whitespace-nowrap">
+                                                            <div class="inline-flex items-center gap-1.5">
+                                                                <button type="button" onclick='openLeadDetailsModal(@json($leadPayload))' class="px-2 py-1 rounded-md text-[11px] font-semibold text-[#103040] bg-[#f5f7fa] border border-[#e2e8f0] hover:bg-[#e6ecf2] transition" title="عرض تفاصيل الطلب">
+                                                                    التفاصيل
+                                                                </button>
+                                                                @if($lead->phone)
+                                                                    <a href="{{ $leadPayload['whatsapp_url'] }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#04250e] bg-[#dcfae5] border border-[#a7f3d0] hover:opacity-90 transition">
+                                                                        <i class="fa-brands fa-whatsapp"></i>
+                                                                        <span>واتساب</span>
+                                                                    </a>
+                                                                @endif
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 @empty
@@ -652,12 +804,83 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- Mini Catalog Snapshot (Real Product Thumbnails & Prices) -->
+                                @if($products->isNotEmpty())
+                                    <div class="border border-[#e2e8f0] rounded-2xl p-5 bg-white space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-xs font-bold text-[#103040]">منتجات الكتالوج ({{ $products->count() }})</h3>
+                                            <button type="button" onclick="switchTab('products')" class="text-xs font-semibold text-[#1f6fa8] hover:text-[#103040]">
+                                                إدارة الكل &larr;
+                                            </button>
+                                        </div>
+                                        <div class="space-y-2.5">
+                                            @foreach($products->take(3) as $miniProd)
+                                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f8fafc] border border-[#edf2f7]">
+                                                    <div class="flex items-center gap-2.5 min-w-0">
+                                                        @if($miniProd->image)
+                                                            <img src="{{ $miniProd->image_url }}" alt="{{ $miniProd->name }}" class="w-9 h-9 rounded-lg object-cover border border-[#e2e8f0] shrink-0">
+                                                        @else
+                                                            <div class="w-9 h-9 rounded-lg bg-[#e6ecf2] text-[#475b66] flex items-center justify-center shrink-0">
+                                                                <i class="fa-solid fa-box text-xs"></i>
+                                                            </div>
+                                                        @endif
+                                                        <div class="min-w-0">
+                                                            <span class="text-xs font-bold text-[#103040] block truncate">{{ $miniProd->name }}</span>
+                                                            <span class="text-[11px] text-[#475b66] block truncate">{{ $miniProd->category ?? 'عام' }}</span>
+                                                        </div>
+                                                    </div>
+                                                    <span class="text-xs font-bold text-[#103040] tabular-nums shrink-0">{{ number_format($miniProd->effective_price, 0) }} ر.س</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(isset($topServices) && $topServices->isNotEmpty())
+                                    <div class="border border-[#e2e8f0] rounded-xl p-5 bg-white space-y-3">
+                                        <h3 class="text-xs font-bold text-[#103040]">أكثر الخدمات والطلبات تكراراً</h3>
+                                        <ul class="space-y-2 text-xs">
+                                            @foreach($topServices as $srv)
+                                                <li class="flex items-center justify-between gap-2 pb-2 border-b border-[#edf2f7] last:border-b-0 last:pb-0">
+                                                    <span class="text-[#103040] font-medium truncate">{{ $srv->service }}</span>
+                                                    <span class="px-2 py-0.5 rounded bg-[#f0f4f8] text-[#1f6fa8] font-bold tabular-nums shrink-0">{{ $srv->total }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
 
                     <!-- TAB 2: PRODUCTS (المنتجات والكتالوج المصغر) -->
+                    @php
+                        $activeProdCount = $products->where('is_available', true)->count();
+                        $disabledProdCount = $products->where('is_available', false)->count();
+                        $discountProdCount = $products->filter(fn ($p) => $p->has_discount)->count();
+                    @endphp
                     <div id="tab-products" class="tab-content hidden space-y-6">
+                        <!-- Products Quick Summary Strip -->
+                        <div class="bg-white border border-[#e2e8f0] rounded-2xl grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#edf2f7]">
+                            <div class="p-4">
+                                <span class="text-xs font-semibold text-[#475b66] block">إجمالي الكتالوج</span>
+                                <span class="text-xl font-extrabold text-[#103040] tabular-nums mt-0.5 block">{{ $products->count() }}</span>
+                            </div>
+                            <div class="p-4">
+                                <span class="text-xs font-semibold text-[#475b66] block">متاح للطلب</span>
+                                <span class="text-xl font-extrabold text-[#047857] tabular-nums mt-0.5 block">{{ $activeProdCount }}</span>
+                            </div>
+                            <div class="p-4">
+                                <span class="text-xs font-semibold text-[#475b66] block">معطل / مخفي</span>
+                                <span class="text-xl font-extrabold text-[#92400e] tabular-nums mt-0.5 block">{{ $disabledProdCount }}</span>
+                            </div>
+                            <div class="p-4">
+                                <span class="text-xs font-semibold text-[#475b66] block">عليه عرض خصم</span>
+                                <span class="text-xl font-extrabold text-[#1f6fa8] tabular-nums mt-0.5 block">{{ $discountProdCount }}</span>
+                            </div>
+                        </div>
+
                         <!-- Add Product Inline Card (Collapsible when products already exist) -->
                         <div class="border border-[#e2e8f0] rounded-xl bg-[#f5f7fa] overflow-hidden">
                             <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -699,8 +922,9 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-[#103040] mb-1">صورة المنتج</label>
-                                        <input type="file" name="image_file" accept="image/*" class="w-full text-xs text-[#475b66] mb-1">
+                                        <input type="file" name="image_file" accept="image/*" onchange="previewImageFile(this, 'addProductImgPreview')" class="w-full text-xs text-[#475b66] mb-1">
                                         <input type="url" name="image" placeholder="أو رابط URL..." class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-[#cbd5e1] bg-white dir-ltr text-left">
+                                        <img id="addProductImgPreview" src="" alt="معاينة" class="hidden w-14 h-14 rounded-lg object-cover border border-[#e2e8f0] mt-1.5">
                                     </div>
                                 </div>
 
@@ -780,7 +1004,11 @@
                                                         </div>
                                                     </div>
                                                     @if($product->image)
-                                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-12 h-12 rounded-lg object-cover border border-[#e2e8f0] shrink-0">
+                                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-14 h-14 rounded-xl object-cover border border-[#e2e8f0] shrink-0">
+                                                    @else
+                                                        <div class="w-14 h-14 rounded-xl bg-[#f5f7fa] border border-[#e2e8f0] text-[#94a3b8] flex items-center justify-center shrink-0">
+                                                            <i class="fa-solid fa-box text-base"></i>
+                                                        </div>
                                                     @endif
                                                 </div>
 
@@ -802,12 +1030,13 @@
                                                             title="تعديل المنتج">
                                                         <i class="fa-regular fa-pen-to-square"></i> تعديل
                                                     </button>
-                                                    <form action="{{ route('tenant.products.toggle', $product->id) }}" method="POST" class="inline">
-                                                        @csrf
-                                                        <button type="submit" class="text-xs font-semibold px-2.5 py-1 rounded-md border transition {{ $product->is_available ? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' : 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]' }}" title="تغيير حالة التوفر">
-                                                            {{ $product->is_available ? 'نشط' : 'معطل' }}
-                                                        </button>
-                                                    </form>
+                                                    <button type="button"
+                                                            data-toggle-url="{{ route('tenant.products.toggle', $product->id) }}"
+                                                            onclick="toggleProductAvailability(this)"
+                                                            class="text-xs font-semibold px-2.5 py-1 rounded-md border transition {{ $product->is_available ? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' : 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]' }}"
+                                                            title="تغيير حالة التوفر">
+                                                        {{ $product->is_available ? 'نشط' : 'معطل' }}
+                                                    </button>
                                                     <form action="{{ route('tenant.products.destroy', $product->id) }}" method="POST" class="inline">
                                                         @csrf
                                                         @method('DELETE')
@@ -833,6 +1062,13 @@
 
                     <!-- TAB 3: BRANDING (الهوية والمظهر والخطوط) -->
                     <div id="tab-branding" class="tab-content hidden space-y-6">
+                        <div class="bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <span class="text-[#475b66]"><strong class="text-[#103040]">نصيحة:</strong> لمشاهدة تغييرات القالب والألوان والخطوط مباشرة أثناء التعديل، جرّب استوديو التصميم.</span>
+                            <a href="{{ route('tenant.editor') }}" class="inline-flex items-center gap-1.5 font-bold text-[#1f6fa8] hover:text-[#103040] shrink-0">
+                                <span>فتح المحرر المرئي</span>
+                                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                            </a>
+                        </div>
                         <form action="{{ route('tenant.site.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                             @csrf
 
@@ -975,10 +1211,8 @@
                                             @endif
                                         </div>
                                         <input type="text" name="logo" value="{{ $site->logo }}" placeholder="رابط مباشر للشعار (اختياري)" class="w-full text-xs px-3 py-1.5 rounded-lg border border-[#cbd5e1] bg-white dir-ltr text-left">
-                                        <input type="file" name="logo_file" accept="image/*" class="w-full text-xs text-[#475b66] file:mr-0 file:ml-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#f0f4f8] file:text-[#103040] hover:file:bg-[#e6ecf2]">
-                                        @if($site->logo)
-                                            <img src="{{ $site->logo_url }}" alt="Logo" class="h-10 object-contain mt-2">
-                                        @endif
+                                        <input type="file" name="logo_file" accept="image/*" onchange="previewImageFile(this, 'brandingLogoPreview')" class="w-full text-xs text-[#475b66] file:mr-0 file:ml-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#f0f4f8] file:text-[#103040] hover:file:bg-[#e6ecf2]">
+                                        <img id="brandingLogoPreview" src="{{ $site->logo ? $site->logo_url : '' }}" alt="Logo" class="{{ $site->logo ? '' : 'hidden' }} h-10 object-contain mt-2">
                                     </div>
 
                                     <div class="border border-[#e2e8f0] rounded-xl p-4 bg-white space-y-2">
@@ -1001,6 +1235,13 @@
 
                     <!-- TAB 4: SECTIONS (ترتيب الأقسام) -->
                     <div id="tab-sections" class="tab-content hidden space-y-6">
+                        <div class="bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <span class="text-[#475b66]">يمكنك أيضاً ترتيب الأقسام ومعاينة النتيجة حياً داخل المحرر المرئي.</span>
+                            <a href="{{ route('tenant.editor') }}" class="inline-flex items-center gap-1.5 font-bold text-[#1f6fa8] hover:text-[#103040] shrink-0">
+                                <span>معاينة وتعديل في المحرر</span>
+                                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                            </a>
+                        </div>
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-sm font-bold text-[#103040]">محرك ترتيب وإظهار أقسام الموقع</h3>
@@ -1031,9 +1272,11 @@
                                             'icon' => 'fa-square'
                                         ];
                                         $toggleField = match($secKey) {
+                                            'partners' => 'toggle_partners',
                                             'about' => 'toggle_about',
                                             'stats' => 'toggle_stats',
                                             'features' => 'toggle_features',
+                                            'countdown' => 'toggle_countdown',
                                             'services' => 'toggle_services',
                                             'process' => 'toggle_process',
                                             'gallery' => 'toggle_gallery',
@@ -1101,24 +1344,59 @@
                                     <span>تصدير إلى Excel</span>
                                 </a>
                                 <span class="text-xs font-bold px-3 py-2 rounded-lg bg-[#f0f4f8] text-[#103040] tabular-nums">
-                                    الإجمالي: <span id="leadsVisibleCount">{{ $site->leads()->count() }}</span>
+                                    الإجمالي: <span id="leadsVisibleCount">{{ (int) ($totalLeadsCount ?? $site->leads()->count()) }}</span>
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Leads Search & Status Filter Bar -->
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-3">
+                        <!-- Leads Search & Status Filter Bar (Server-side across all pages + Live Pill Counts) -->
+                        @php
+                            $lCounts = $leadStatusCounts ?? ['all' => (int) ($totalLeadsCount ?? 0), 'new' => (int) ($newLeadsCount ?? 0), 'contacted' => 0, 'completed' => 0, 'cancelled' => 0];
+                            $activeLeadStatus = $leadStatusFilter ?? request('lead_status', 'all');
+                            $activeLeadSearch = $leadSearch ?? request('lead_search', '');
+                            $leadFilterTabs = [
+                                'all' => 'الكل',
+                                'new' => 'جديد',
+                                'contacted' => 'تم التواصل',
+                                'completed' => 'مكتمل',
+                                'cancelled' => 'ملغي',
+                            ];
+                        @endphp
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#f5f7fa] border border-[#e2e8f0] rounded-2xl p-3">
                             <div class="flex flex-wrap items-center gap-1.5" id="leadStatusFilterPills">
-                                <button type="button" onclick="setLeadStatusFilter('all', this)" class="lead-filter-pill active px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#103040] text-white transition">الكل</button>
-                                <button type="button" onclick="setLeadStatusFilter('new', this)" class="lead-filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] transition">جديد</button>
-                                <button type="button" onclick="setLeadStatusFilter('contacted', this)" class="lead-filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] transition">تم التواصل</button>
-                                <button type="button" onclick="setLeadStatusFilter('completed', this)" class="lead-filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] transition">مكتمل</button>
-                                <button type="button" onclick="setLeadStatusFilter('cancelled', this)" class="lead-filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] transition">ملغي</button>
+                                @foreach($leadFilterTabs as $stKey => $stLabel)
+                                    @php
+                                        $isStActive = $activeLeadStatus === $stKey;
+                                        $pillUrl = route('tenant.dashboard', array_filter([
+                                            'lead_status' => $stKey !== 'all' ? $stKey : null,
+                                            'lead_search' => $activeLeadSearch !== '' ? $activeLeadSearch : null,
+                                        ])) . '#leads';
+                                    @endphp
+                                    <a href="{{ $pillUrl }}"
+                                       data-lead-pill="{{ $stKey }}"
+                                       data-lead-label="{{ $stLabel }}"
+                                       class="lead-filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition tabular-nums {{ $isStActive ? 'active bg-[#103040] text-white' : 'bg-white border border-[#e2e8f0] text-[#475b66] hover:text-[#103040]' }}">
+                                        {{ $stLabel }} ({{ $lCounts[$stKey] ?? 0 }})
+                                    </a>
+                                @endforeach
                             </div>
-                            <div class="relative w-full md:w-64">
-                                <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-xs text-[#475b66]"></i>
-                                <input type="text" id="leadSearchInput" oninput="filterLeads()" placeholder="ابحث باسم العميل أو الهاتف..." class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg pr-8 pl-3 py-2 text-[#103040]">
-                            </div>
+                            <form action="{{ route('tenant.dashboard') }}#leads" method="GET" class="flex items-center gap-2 w-full lg:w-auto">
+                                @if($activeLeadStatus !== 'all')
+                                    <input type="hidden" name="lead_status" value="{{ $activeLeadStatus }}">
+                                @endif
+                                <div class="relative flex-1 lg:w-64">
+                                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-xs text-[#475b66]"></i>
+                                    <input type="text" id="leadSearchInput" name="lead_search" value="{{ $activeLeadSearch }}" oninput="filterLeads()" placeholder="ابحث بالاسم أو الهاتف أو الرسالة..." class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg pr-8 pl-3 py-2 text-[#103040]">
+                                </div>
+                                <button type="submit" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[#103040] hover:bg-[#1f6fa8] text-white transition shrink-0">
+                                    بحث
+                                </button>
+                                @if($activeLeadSearch !== '' || $activeLeadStatus !== 'all')
+                                    <a href="{{ route('tenant.dashboard') }}#leads" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#cbd5e1] text-[#475b66] hover:text-[#103040] transition shrink-0" title="إلغاء التصفية">
+                                        إعادة
+                                    </a>
+                                @endif
+                            </form>
                         </div>
 
                         <div class="border border-[#e2e8f0] rounded-xl overflow-hidden bg-white">
@@ -1136,13 +1414,36 @@
                                     </thead>
                                     <tbody class="divide-y divide-[#edf2f7]" id="leadsTableBody">
                                         @forelse($leads as $lead)
+                                            @php
+                                                $leadRowPayload = [
+                                                    'id' => $lead->id,
+                                                    'name' => $lead->name,
+                                                    'phone' => $lead->phone,
+                                                    'email' => $lead->email,
+                                                    'service' => $lead->service,
+                                                    'message' => $lead->message,
+                                                    'appointment' => $lead->formatted_appointment,
+                                                    'status_label' => $lead->status_label,
+                                                    'status_badge_class' => $lead->status_badge_class,
+                                                    'created_at' => $lead->created_at ? $lead->created_at->format('Y-m-d H:i') : '-',
+                                                    'whatsapp_url' => $lead->phone ? ('https://api.whatsapp.com/send?phone=' . preg_replace('/[^0-9]/', '', $lead->phone) . '&text=' . urlencode('مرحباً أخي ' . $lead->name . '، بخصوص استفسارك على ' . $site->business_name)) : null,
+                                                ];
+                                            @endphp
                                             <tr class="lead-row hover:bg-[#f5f7fa] transition"
                                                 data-status="{{ $lead->status ?? 'new' }}"
                                                 data-search="{{ mb_strtolower($lead->name . ' ' . $lead->phone . ' ' . ($lead->service ?? '') . ' ' . ($lead->message ?? '')) }}">
-                                                <td class="py-3.5 px-4 font-bold text-[#103040]">{{ $lead->name }}</td>
+                                                <td class="py-3.5 px-4 font-bold text-[#103040]">
+                                                    <span>{{ $lead->name }}</span>
+                                                    @if($lead->email)
+                                                        <span class="block text-[11px] font-normal text-[#475b66] dir-ltr text-right">{{ $lead->email }}</span>
+                                                    @endif
+                                                </td>
                                                 <td class="py-3.5 px-4 dir-ltr text-right text-[#475b66] tabular-nums">{{ $lead->phone }}</td>
                                                 <td class="py-3.5 px-4 text-[#475b66] max-w-sm">
-                                                    <div class="font-bold text-[#103040]">{{ $lead->service ?? $lead->message ?? 'استفسار عام' }}</div>
+                                                    <div class="font-bold text-[#103040] truncate max-w-[260px]">{{ $lead->service ?? $lead->message ?? 'استفسار عام' }}</div>
+                                                    @if($lead->message && $lead->service)
+                                                        <p class="text-[11px] text-[#475b66] truncate max-w-[260px] mt-0.5">{{ $lead->message }}</p>
+                                                    @endif
                                                     @if($lead->formatted_appointment)
                                                         <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#92400e] bg-[#fffbeb] border border-[#fde68a] px-2 py-0.5 rounded-md mt-1">
                                                             <i class="fa-regular fa-calendar-check"></i>
@@ -1150,22 +1451,26 @@
                                                         </span>
                                                     @endif
                                                 </td>
-                                                <td class="py-3.5 px-4 text-[#475b66] text-xs tabular-nums">{{ $lead->created_at ? $lead->created_at->diffForHumans() : '-' }}</td>
+                                                <td class="py-3.5 px-4 text-[#475b66] text-xs tabular-nums whitespace-nowrap">{{ $lead->created_at ? $lead->created_at->diffForHumans() : '-' }}</td>
                                                 <td class="py-3.5 px-4">
-                                                    <form action="{{ route('tenant.leads.status', $lead->id) }}" method="POST">
-                                                        @csrf
-                                                        <select name="status" onchange="this.form.submit()" class="text-xs py-1 px-2 rounded-lg border border-[#cbd5e1] bg-white font-semibold text-[#103040]">
-                                                            <option value="new" {{ ($lead->status ?? '') === 'new' ? 'selected' : '' }}>جديد</option>
-                                                            <option value="contacted" {{ ($lead->status ?? '') === 'contacted' ? 'selected' : '' }}>تم التواصل</option>
-                                                            <option value="completed" {{ ($lead->status ?? '') === 'completed' ? 'selected' : '' }}>مكتمل</option>
-                                                            <option value="cancelled" {{ ($lead->status ?? '') === 'cancelled' ? 'selected' : '' }}>ملغي</option>
-                                                        </select>
-                                                    </form>
+                                                    <select name="status"
+                                                            aria-label="تحديث حالة {{ $lead->name }}"
+                                                            data-status-url="{{ route('tenant.leads.status', $lead->id) }}"
+                                                            onchange="updateLeadStatusAjax(this)"
+                                                            class="text-xs py-1 px-2 rounded-lg border border-[#cbd5e1] bg-white font-semibold text-[#103040]">
+                                                        <option value="new" {{ ($lead->status ?? 'new') === 'new' ? 'selected' : '' }}>جديد</option>
+                                                        <option value="contacted" {{ ($lead->status ?? '') === 'contacted' ? 'selected' : '' }}>تم التواصل</option>
+                                                        <option value="completed" {{ ($lead->status ?? '') === 'completed' ? 'selected' : '' }}>مكتمل</option>
+                                                        <option value="cancelled" {{ ($lead->status ?? '') === 'cancelled' ? 'selected' : '' }}>ملغي</option>
+                                                    </select>
                                                 </td>
-                                                <td class="py-3.5 px-4 text-left">
+                                                <td class="py-3.5 px-4 text-left whitespace-nowrap">
                                                     <div class="inline-flex items-center gap-1.5">
+                                                        <button type="button" onclick='openLeadDetailsModal(@json($leadRowPayload))' class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#103040] bg-[#f5f7fa] border border-[#e2e8f0] hover:bg-[#e6ecf2] transition" title="عرض تفاصيل الرسالة">
+                                                            التفاصيل
+                                                        </button>
                                                         @if($lead->phone)
-                                                            <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/[^0-9]/', '', $lead->phone) }}&text={{ urlencode('مرحباً أخي ' . $lead->name . '، بخصوص استفسارك على ' . $site->business_name) }}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-[#04250e] bg-[#dcfae5] border border-[#a7f3d0] hover:opacity-90 transition">
+                                                            <a href="{{ $leadRowPayload['whatsapp_url'] }}" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-[#04250e] bg-[#dcfae5] border border-[#a7f3d0] hover:opacity-90 transition">
                                                                 <i class="fa-brands fa-whatsapp"></i>
                                                                 <span>واتساب</span>
                                                             </a>
@@ -1191,6 +1496,11 @@
                                 </table>
                             </div>
                         </div>
+                        @if(method_exists($leads, 'links'))
+                            <div class="pt-2">
+                                {{ $leads->fragment('leads')->links() }}
+                            </div>
+                        @endif
                     </div>
 
                     <!-- TAB 6: GALLERY (معرض الصور) -->
@@ -1201,25 +1511,30 @@
                         </div>
 
                         <!-- Drag and drop upload card -->
-                        <form id="galleryDropForm" action="{{ route('tenant.site.update') }}" method="POST" enctype="multipart/form-data" class="border-2 border-dashed border-[#cbd5e1] hover:border-[#1f6fa8] rounded-xl p-8 text-center bg-[#f5f7fa] space-y-3 transition">
+                        <form id="galleryDropForm" action="{{ route('tenant.site.update') }}" method="POST" enctype="multipart/form-data" class="border-2 border-dashed border-[#cbd5e1] hover:border-[#1f6fa8] rounded-2xl p-8 text-center bg-[#f5f7fa] space-y-3 transition">
                             @csrf
                             <input type="hidden" name="business_name" value="{{ $site->business_name }}">
                             <input type="hidden" name="subdomain" value="{{ $site->subdomain ?? $site->slug }}">
                             <input type="hidden" name="theme" value="{{ $site->theme }}">
-                            <div class="w-10 h-10 rounded-xl bg-white border border-[#e2e8f0] text-[#1f6fa8] flex items-center justify-center mx-auto text-lg">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-[#e2e8f0] text-[#1f6fa8] flex items-center justify-center mx-auto text-lg">
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
                             <div>
-                                <span class="text-xs font-bold text-[#103040] block">اضغط لاختيار الصور أو اسحبها هنا</span>
+                                <span class="text-xs font-bold text-[#103040] block">اسحب الصور وأفلتها هنا أو اخترها من جهازك</span>
                                 <span class="text-xs text-[#475b66] block mt-0.5">يدعم JPG, PNG, WEBP (حتى 5 ميجابايت لكل صورة)</span>
                             </div>
-                            <input type="file" id="galleryFilesInput" name="gallery_files[]" multiple accept="image/*" required onchange="previewGallerySelection(this)" class="text-xs text-[#475b66]">
-                            <div id="gallerySelectionInfo" class="hidden text-xs font-semibold text-[#1f6fa8]"></div>
-                            <div class="pt-2">
+                            <input type="file" id="galleryFilesInput" name="gallery_files[]" multiple accept="image/*" required onchange="previewGallerySelection(this)" class="sr-only">
+                            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                                <label for="galleryFilesInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#1f6fa8] text-xs font-semibold text-[#103040] transition">
+                                    <i class="fa-regular fa-images text-[#1f6fa8]"></i>
+                                    <span>اختيار صور</span>
+                                </label>
                                 <button type="submit" class="px-5 py-2 bg-[#103040] hover:bg-[#1f6fa8] text-white font-semibold text-xs rounded-lg transition">
                                     بدء رفع الصور
                                 </button>
                             </div>
+                            <div id="gallerySelectionInfo" class="hidden text-xs font-semibold text-[#1f6fa8]"></div>
+                            <div id="galleryPreviewStrip" class="hidden flex flex-wrap items-center justify-center gap-2 pt-2"></div>
                         </form>
 
                         <!-- Existing Gallery Grid -->
@@ -1327,20 +1642,30 @@
                                                             {{ $page->is_published ? 'منشور' : 'مسودة' }}
                                                         </span>
                                                     </td>
-                                                    <td class="py-3 px-4 text-left space-x-2 space-x-reverse">
-                                                        <button type="button"
-                                                                onclick='openEditPageModal(@json($page))'
-                                                                class="text-[#475b66] hover:text-[#103040] p-1.5 rounded hover:bg-[#e6ecf2] text-xs transition"
-                                                                title="تعديل الصفحة" aria-label="تعديل الصفحة">
-                                                            <i class="fa-regular fa-pen-to-square"></i>
-                                                        </button>
-                                                        <form action="{{ route('tenant.pages.destroy', $page->id) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="button" onclick="confirmDeleteForm(this.closest('form'), 'حذف الصفحة', 'هل أنت متأكد من حذف صفحة «{{ addslashes($page->title) }}»؟')" class="text-[#475b66] hover:text-[#b91c1c] p-1.5 rounded hover:bg-[#ffedea] transition" title="حذف الصفحة" aria-label="حذف الصفحة">
-                                                                <i class="fa-regular fa-trash-can text-xs"></i>
+                                                    <td class="py-3 px-4 text-left whitespace-nowrap">
+                                                        <div class="inline-flex items-center gap-1.5">
+                                                            @if($page->is_published)
+                                                                <a href="{{ $page->url }}" target="_blank" class="px-2 py-1 rounded-md text-[11px] font-semibold text-[#103040] bg-[#f5f7fa] border border-[#e2e8f0] hover:border-[#1f6fa8] transition" title="معاينة الصفحة">
+                                                                    معاينة
+                                                                </a>
+                                                            @endif
+                                                            <button type="button" onclick="copyTextValue('{{ $page->url }}', 'تم نسخ رابط الصفحة بنجاح')" class="text-[#475b66] hover:text-[#1f6fa8] p-1.5 rounded hover:bg-[#e6ecf2] text-xs transition" title="نسخ رابط الصفحة" aria-label="نسخ رابط الصفحة">
+                                                                <i class="fa-regular fa-copy"></i>
                                                             </button>
-                                                        </form>
+                                                            <button type="button"
+                                                                    onclick='openEditPageModal(@json($page))'
+                                                                    class="text-[#475b66] hover:text-[#103040] p-1.5 rounded hover:bg-[#e6ecf2] text-xs transition"
+                                                                    title="تعديل الصفحة" aria-label="تعديل الصفحة">
+                                                                <i class="fa-regular fa-pen-to-square"></i>
+                                                            </button>
+                                                            <form action="{{ route('tenant.pages.destroy', $page->id) }}" method="POST" class="inline">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="button" onclick="confirmDeleteForm(this.closest('form'), 'حذف الصفحة', 'هل أنت متأكد من حذف صفحة «{{ addslashes($page->title) }}»؟')" class="text-[#475b66] hover:text-[#b91c1c] p-1.5 rounded hover:bg-[#ffedea] transition" title="حذف الصفحة" aria-label="حذف الصفحة">
+                                                                    <i class="fa-regular fa-trash-can text-xs"></i>
+                                                                </button>
+                                                            </form>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -1474,7 +1799,13 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-[#103040] mb-1">الدومين الخاص (Custom Domain)</label>
-                                        <input type="text" name="custom_domain" value="{{ $site->custom_domain }}" placeholder="mycompany.com" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white font-mono dir-ltr">
+                                        <div class="flex items-center gap-2">
+                                            <input type="text" id="customDomainInput" name="custom_domain" value="{{ $site->custom_domain }}" placeholder="mycompany.com" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white font-mono dir-ltr">
+                                            <button type="button" id="verifyDomainBtn" onclick="verifyCustomDomain()" class="px-3 py-2 rounded-lg text-xs font-semibold text-[#103040] bg-white border border-[#cbd5e1] hover:border-[#1f6fa8] hover:bg-[#f5f7fa] transition whitespace-nowrap shrink-0">
+                                                فحص DNS
+                                            </button>
+                                        </div>
+                                        <div id="dnsVerifyResult" class="hidden mt-2 text-xs px-3 py-2 rounded-lg border"></div>
                                     </div>
                                 </div>
 
@@ -1497,14 +1828,21 @@
                                             </div>
                                             <button type="button" onclick="copyTextValue('{{ $site->subdomain ?? $site->slug }}.{{ config('app.main_domain', 'fakrtak.com') }}', 'تم نسخ قيمة CNAME')" class="p-2 rounded-lg border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] hover:bg-[#f5f7fa]" title="نسخ القيمة"><i class="fa-regular fa-copy"></i></button>
                                         </div>
+                                        @php $serverIp = config('app.server_ip'); @endphp
                                         <div class="bg-white p-3 rounded-lg border border-[#e2e8f0] flex items-center justify-between gap-2">
                                             <div>
                                                 <span class="text-[#475b66] block text-[11px] font-sans">Type / Host:</span>
                                                 <strong class="text-[#103040]">A Record &bull; @</strong>
                                                 <span class="text-[#475b66] block text-[11px] font-sans mt-1">Points to:</span>
-                                                <span class="text-[#047857] font-bold">185.199.108.153</span>
+                                                @if(!empty($serverIp))
+                                                    <span class="text-[#047857] font-bold">{{ $serverIp }}</span>
+                                                @else
+                                                    <span class="text-[#475b66] font-sans">يُفضّل استخدام CNAME أعلاه أو مراجعة الدعم لطلب الـ IP</span>
+                                                @endif
                                             </div>
-                                            <button type="button" onclick="copyTextValue('185.199.108.153', 'تم نسخ عنوان الـ IP')" class="p-2 rounded-lg border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] hover:bg-[#f5f7fa]" title="نسخ الـ IP"><i class="fa-regular fa-copy"></i></button>
+                                            @if(!empty($serverIp))
+                                                <button type="button" onclick="copyTextValue('{{ $serverIp }}', 'تم نسخ عنوان الـ IP')" class="p-2 rounded-lg border border-[#e2e8f0] text-[#475b66] hover:text-[#103040] hover:bg-[#f5f7fa]" title="نسخ الـ IP"><i class="fa-regular fa-copy"></i></button>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -1632,8 +1970,9 @@
                                 </div>
                             </div>
 
-                            <div class="pt-4 flex justify-end">
-                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                            <div class="sticky bottom-3 z-20 bg-white/95 backdrop-blur border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                                <span class="text-xs text-[#475b66] hidden sm:inline">احفظ تعديلات الإعدادات والبيكسل والنطاقات لتطبيقها فوراً.</span>
+                                <button type="submit" class="px-5 py-2.5 bg-[#103040] hover:bg-[#1f6fa8] text-white font-semibold text-xs rounded-lg transition mr-auto">
                                     حفظ كافة الإعدادات
                                 </button>
                             </div>
@@ -1642,11 +1981,13 @@
 
                     <!-- TAB 9: SERVICES, TESTIMONIALS & EXTRA SECTIONS CONTENT -->
                     <div id="tab-content" class="tab-content hidden space-y-6">
-                        <form action="{{ route('tenant.site.update') }}" method="POST" class="space-y-6">
+                        <form action="{{ route('tenant.site.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                             @csrf
                             <input type="hidden" name="has_services_settings" value="1">
                             <input type="hidden" name="has_testimonials_settings" value="1">
                             <input type="hidden" name="has_extra_sections_content" value="1">
+                            <input type="hidden" name="has_partners_settings" value="1">
+                            <input type="hidden" name="has_countdown_settings" value="1">
 
                             <!-- Services List -->
                             <div class="border border-[#e8eaec] rounded-xl p-5 bg-[#f9fbfc] space-y-4">
@@ -1842,8 +2183,106 @@
                                 </div>
                             </div>
 
-                            <div class="flex justify-end">
-                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                            <!-- Partners & Clients Slider -->
+                            @php
+                                $customPartners = is_array($site->custom_fields['partners'] ?? null) ? $site->custom_fields['partners'] : [];
+                                $partnerRows = is_array($customPartners['items'] ?? null) ? $customPartners['items'] : [];
+                            @endphp
+                            <div class="border border-[#e8eaec] rounded-xl p-5 bg-[#f9fbfc] space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900">شركاء النجاح وشعارات العملاء (Partners)</h3>
+                                        <p class="text-xs text-slate-500">يظهر كسلايدر متجاوب في موقعك (اترك القائمة فارغة لاستخدام القيم الافتراضية).</p>
+                                    </div>
+                                    <button type="button" onclick="addPartnerRow()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shrink-0">
+                                        + إضافة شريك
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">عنوان القسم</label>
+                                        <input type="text" name="partners_title" value="{{ $customPartners['title'] ?? '' }}" placeholder="شركاء النجاح والعملاء" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">الوصف المختصر</label>
+                                        <input type="text" name="partners_subtitle" value="{{ $customPartners['subtitle'] ?? '' }}" placeholder="نفخر بثقة نخبة من المؤسسات والعلامات التجارية..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                </div>
+
+                                <div id="partnersRowsContainer" class="space-y-3">
+                                    @forelse($partnerRows as $pt)
+                                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 bg-white border border-[#e8eaec] rounded-xl items-center">
+                                            <div class="sm:col-span-3">
+                                                <input type="text" name="partners_names[]" value="{{ $pt['name'] ?? '' }}" placeholder="اسم الشريك أو العميل" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1]">
+                                            </div>
+                                            <div class="sm:col-span-3">
+                                                <input type="text" name="partners_logos[]" value="{{ $pt['logo'] ?? '' }}" placeholder="رابط الشعار (أو ارفع ملفاً)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left">
+                                            </div>
+                                            <div class="sm:col-span-3">
+                                                <input type="file" name="partners_logo_files[]" accept="image/*" class="w-full text-[11px] text-slate-500">
+                                            </div>
+                                            <div class="sm:col-span-2">
+                                                <input type="text" name="partners_urls[]" value="{{ $pt['url'] ?? '' }}" placeholder="رابط الموقع (اختياري)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left">
+                                            </div>
+                                            <div class="sm:col-span-1 flex justify-end">
+                                                <button type="button" onclick="this.closest('.grid').remove()" class="p-2 text-slate-400 hover:text-rose-600"><i class="fa-regular fa-trash-can text-xs"></i></button>
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 bg-white border border-[#e8eaec] rounded-xl items-center">
+                                            <div class="sm:col-span-3"><input type="text" name="partners_names[]" placeholder="اسم الشريك أو العميل" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1]"></div>
+                                            <div class="sm:col-span-3"><input type="text" name="partners_logos[]" placeholder="رابط الشعار (أو ارفع ملفاً)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left"></div>
+                                            <div class="sm:col-span-3"><input type="file" name="partners_logo_files[]" accept="image/*" class="w-full text-[11px] text-slate-500"></div>
+                                            <div class="sm:col-span-2"><input type="text" name="partners_urls[]" placeholder="رابط الموقع (اختياري)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left"></div>
+                                            <div class="sm:col-span-1 flex justify-end"><button type="button" onclick="this.closest('.grid').remove()" class="p-2 text-slate-400 hover:text-rose-600"><i class="fa-regular fa-trash-can text-xs"></i></button></div>
+                                        </div>
+                                    @endforelse
+                                </div>
+                            </div>
+
+                            <!-- Countdown Flash Offer Banner -->
+                            @php $customCountdown = is_array($site->custom_fields['countdown'] ?? null) ? $site->custom_fields['countdown'] : []; @endphp
+                            <div class="border border-[#e8eaec] rounded-xl p-5 bg-[#f9fbfc] space-y-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">العرض المؤقت والعدّاد التنازلي (Countdown Offer)</h3>
+                                    <p class="text-xs text-slate-500">بانر عدّاد تنازلي حي مع كود خصم قابل للنسخ (اترك الحقول فارغة لاستخدام القيم الافتراضية).</p>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">شارة العرض</label>
+                                        <input type="text" name="countdown_badge" value="{{ $customCountdown['badge'] ?? '' }}" placeholder="مثال: عرض موسمي لفترة محدودة" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">كود الخصم</label>
+                                        <input type="text" name="countdown_discount_code" value="{{ $customCountdown['discount_code'] ?? '' }}" placeholder="مثال: SAVE25" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr text-left">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">موعد انتهاء العدّاد</label>
+                                        <input type="datetime-local" name="countdown_end_at" value="{{ $customCountdown['end_at'] ?? '' }}" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white font-mono dir-ltr text-left">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-3">
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">عنوان العرض الرئيسي</label>
+                                        <input type="text" name="countdown_title" value="{{ $customCountdown['title'] ?? '' }}" placeholder="مثال: احصل على خصم 25% عند الطلب قبل انتهاء العدّاد" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-3">
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">وصف العرض</label>
+                                        <input type="text" name="countdown_subtitle" value="{{ $customCountdown['subtitle'] ?? '' }}" placeholder="تفاصيل إضافية عن العرض..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">نص زر العرض</label>
+                                        <input type="text" name="countdown_button_text" value="{{ $customCountdown['button_text'] ?? '' }}" placeholder="مثال: اغتنم العرض الآن" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white">
+                                    </div>
+                                    <div class="sm:col-span-1 lg:col-span-2">
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">رابط الزر (اختياري)</label>
+                                        <input type="text" name="countdown_button_url" value="{{ $customCountdown['button_url'] ?? '' }}" placeholder="#contact أو https://wa.me/..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] bg-white dir-ltr text-left">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sticky bottom-3 z-20 bg-white/95 backdrop-blur border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                                <span class="text-xs text-[#475b66] hidden sm:inline">تُطبق تحديثات الخدمات والتقييمات والأسئلة الشائعة مباشرة على موقعك.</span>
+                                <button type="submit" class="px-5 py-2.5 bg-[#103040] hover:bg-[#1f6fa8] text-white font-semibold text-xs rounded-lg transition mr-auto">
                                     حفظ كافة المحتويات والأقسام
                                 </button>
                             </div>
@@ -1856,6 +2295,13 @@
                         $dashFooter = $site->effective_footer;
                     @endphp
                     <div id="tab-header-footer" class="tab-content hidden space-y-6">
+                        <div class="bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <span class="text-[#475b66]">يمكنك معاينة تغييرات الهيدر والفوتر بشكل فوري داخل المحرر المرئي.</span>
+                            <a href="{{ route('tenant.editor') }}" class="inline-flex items-center gap-1.5 font-bold text-[#1f6fa8] hover:text-[#103040] shrink-0">
+                                <span>فتح المحرر المرئي</span>
+                                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                            </a>
+                        </div>
                         <form action="{{ route('tenant.site.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                             @csrf
                             <input type="hidden" name="has_header_settings" value="1">
@@ -2083,8 +2529,9 @@
                                 </div>
                             </div>
 
-                            <div class="flex justify-end">
-                                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition">
+                            <div class="sticky bottom-3 z-20 bg-white/95 backdrop-blur border border-[#e2e8f0] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                                <span class="text-xs text-[#475b66] hidden sm:inline">احفظ تغييرات الهيدر والفوتر وروابط التواصل الاجتماعي.</span>
+                                <button type="submit" class="px-5 py-2.5 bg-[#103040] hover:bg-[#1f6fa8] text-white font-semibold text-xs rounded-lg transition mr-auto">
                                     حفظ إعدادات الهيدر والفوتر والروابط
                                 </button>
                             </div>
@@ -2230,6 +2677,56 @@
                 </div>
             </div>
 
+            <!-- Lead Details Modal -->
+            <div id="leadDetailsModal" class="fixed inset-0 z-[70] bg-[#103040]/50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+                <div class="bg-white rounded-2xl border border-[#e2e8f0] max-w-md w-full p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-[#edf2f7] pb-3">
+                        <div class="flex items-center gap-2">
+                            <h3 id="leadDetailName" class="text-sm font-bold text-[#103040]">تفاصيل الطلب</h3>
+                            <span id="leadDetailStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md border"></span>
+                        </div>
+                        <button type="button" onclick="closeLeadDetailsModal()" class="text-[#475b66] hover:text-[#103040]" aria-label="إغلاق">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-3 bg-[#f5f7fa] p-3 rounded-xl border border-[#e2e8f0]">
+                            <div>
+                                <span class="text-[#475b66] block">رقم الهاتف</span>
+                                <strong id="leadDetailPhone" class="text-[#103040] dir-ltr inline-block tabular-nums mt-0.5">-</strong>
+                            </div>
+                            <div>
+                                <span class="text-[#475b66] block">تاريخ الإرسال</span>
+                                <strong id="leadDetailDate" class="text-[#103040] tabular-nums mt-0.5 block">-</strong>
+                            </div>
+                            <div id="leadDetailEmailWrap" class="col-span-2 hidden">
+                                <span class="text-[#475b66] block">البريد الإلكتروني</span>
+                                <strong id="leadDetailEmail" class="text-[#103040] dir-ltr inline-block mt-0.5">-</strong>
+                            </div>
+                            <div id="leadDetailAppointmentWrap" class="col-span-2 hidden">
+                                <span class="text-[#475b66] block">موعد الحجز</span>
+                                <strong id="leadDetailAppointment" class="text-[#92400e] mt-0.5 block">-</strong>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-[#475b66] block mb-1 font-semibold">الخدمة / الموضوع</span>
+                            <div id="leadDetailService" class="text-[#103040] font-bold bg-white border border-[#e2e8f0] rounded-lg px-3 py-2">-</div>
+                        </div>
+                        <div>
+                            <span class="text-[#475b66] block mb-1 font-semibold">نص الرسالة والتفاصيل</span>
+                            <div id="leadDetailMessage" class="text-[#103040] leading-relaxed bg-white border border-[#e2e8f0] rounded-lg px-3 py-2.5 whitespace-pre-line min-h-[60px]">-</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#edf2f7]">
+                        <button type="button" onclick="closeLeadDetailsModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-[#475b66] bg-[#f5f7fa] hover:bg-[#e6ecf2] transition">إغلاق</button>
+                        <a id="leadDetailWhatsappBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-[#04250e] bg-[#dcfae5] border border-[#a7f3d0] hover:opacity-90 transition">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <span>مراسلة عبر واتساب</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <!-- Accessible Confirmation Modal (Replaces native confirm()) -->
             <div id="confirmActionModal" class="fixed inset-0 z-[70] bg-[#103040]/50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
                 <div class="bg-white rounded-2xl border border-[#e2e8f0] max-w-sm w-full p-6 space-y-4">
@@ -2308,7 +2805,12 @@
                 ? 'fa-circle-exclamation text-[#b91c1c]'
                 : 'fa-circle-check text-[#34d399]';
             toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs font-semibold ${styles}`;
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            const iconEl = document.createElement('i');
+            iconEl.className = `fa-solid ${icon}`;
+            const textEl = document.createElement('span');
+            textEl.textContent = message;
+            toast.appendChild(iconEl);
+            toast.appendChild(textEl);
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -2386,14 +2888,21 @@
             document.head.appendChild(link);
         }
 
-        // Sidebar Quick Navigation Filter
+        // Sidebar Quick Navigation Filter (also hides empty group headers)
         function filterSidebarNav(query) {
             const q = (query || '').trim().toLowerCase();
-            const items = document.querySelectorAll('#sidebarNavGroups li');
-            items.forEach(li => {
-                const el = li.querySelector('[data-keywords]');
-                const text = (li.textContent + ' ' + (el ? el.getAttribute('data-keywords') : '')).toLowerCase();
-                li.style.display = (!q || text.includes(q)) ? '' : 'none';
+            const groups = document.querySelectorAll('#sidebarNavGroups > div');
+            groups.forEach(group => {
+                const items = group.querySelectorAll('li');
+                let visibleInGroup = 0;
+                items.forEach(li => {
+                    const el = li.querySelector('[data-keywords]');
+                    const text = (li.textContent + ' ' + (el ? el.getAttribute('data-keywords') : '')).toLowerCase();
+                    const match = (!q || text.includes(q));
+                    li.style.display = match ? '' : 'none';
+                    if (match) visibleInGroup++;
+                });
+                group.style.display = visibleInGroup > 0 ? '' : 'none';
             });
         }
 
@@ -2406,17 +2915,19 @@
             } else if (e.key === 'Escape') {
                 closeEditProductModal();
                 closeEditPageModal();
+                closeLeadDetailsModal();
                 closeConfirmModal();
             }
         });
 
         // Backdrop click to close modals
-        ['editProductModal', 'editPageModal', 'confirmActionModal'].forEach(id => {
+        ['editProductModal', 'editPageModal', 'leadDetailsModal', 'confirmActionModal'].forEach(id => {
             const el = document.getElementById(id);
             el?.addEventListener('click', function(e) {
                 if (e.target === el) {
                     if (id === 'editProductModal') closeEditProductModal();
                     if (id === 'editPageModal') closeEditPageModal();
+                    if (id === 'leadDetailsModal') closeLeadDetailsModal();
                     if (id === 'confirmActionModal') closeConfirmModal();
                 }
             });
@@ -2445,15 +2956,263 @@
             if (backdrop) backdrop.classList.add('hidden');
         }
 
-        // On Page Load: Restore active tab from hash or localStorage
+        // Track Unsaved Form Edits
+        let hasUnsavedFormEdits = false;
+        window.addEventListener('beforeunload', function(e) {
+            if (hasUnsavedFormEdits) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Instant Image File Preview
+        function previewImageFile(input, previewImgId) {
+            const img = document.getElementById(previewImgId);
+            if (!img || !input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                img.src = ev.target.result;
+                img.classList.remove('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // On Page Load: Restore active tab (server flash > leads query > hash > localStorage)
         document.addEventListener('DOMContentLoaded', function() {
+            const serverTab = @json(session('active_tab'));
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasLeadsQuery = urlParams.has('lead_status') || urlParams.has('lead_search') || urlParams.has('page');
             const hash = window.location.hash.replace('#', '');
             const saved = localStorage.getItem('fekrty_active_tab');
-            const targetTab = hash || saved || 'overview';
+            const targetTab = serverTab || (hasLeadsQuery ? 'leads' : null) || hash || saved || 'overview';
             if (document.getElementById('tab-' + targetTab)) {
                 switchTab(targetTab);
             }
+
+            // Track edits inside POST forms
+            document.querySelectorAll('main form[method="POST"]').forEach(form => {
+                if (form.querySelector('input[name="_method"][value="DELETE"]')) return;
+                form.addEventListener('input', () => { hasUnsavedFormEdits = true; });
+                form.addEventListener('change', () => { hasUnsavedFormEdits = true; });
+                form.addEventListener('submit', () => { hasUnsavedFormEdits = false; });
+            });
+
+            // Real Drag & Drop for Gallery
+            const galleryForm = document.getElementById('galleryDropForm');
+            const galleryInput = document.getElementById('galleryFilesInput');
+            if (galleryForm && galleryInput) {
+                ['dragenter', 'dragover'].forEach(evtName => {
+                    galleryForm.addEventListener(evtName, function(e) {
+                        e.preventDefault();
+                        galleryForm.classList.add('border-[#1f6fa8]', 'bg-[#e6ecf2]/60');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evtName => {
+                    galleryForm.addEventListener(evtName, function(e) {
+                        e.preventDefault();
+                        galleryForm.classList.remove('border-[#1f6fa8]', 'bg-[#e6ecf2]/60');
+                    });
+                });
+                galleryForm.addEventListener('drop', function(e) {
+                    const files = e.dataTransfer?.files;
+                    if (files && files.length > 0) {
+                        const dt = new DataTransfer();
+                        Array.from(files).forEach(f => dt.items.add(f));
+                        galleryInput.files = dt.files;
+                        previewGallerySelection(galleryInput);
+                    }
+                });
+            }
         });
+
+        // AJAX Toggle Product Availability
+        async function toggleProductAvailability(btn) {
+            const url = btn.getAttribute('data-toggle-url');
+            if (!url) return;
+            btn.disabled = true;
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const active = !!data.is_available;
+                    btn.textContent = active ? 'نشط' : 'معطل';
+                    btn.className = 'text-xs font-semibold px-2.5 py-1 rounded-md border transition ' + (active
+                        ? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]'
+                        : 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]');
+                    const card = btn.closest('.product-card');
+                    if (card) {
+                        card.setAttribute('data-status', active ? 'active' : 'disabled');
+                        filterProducts();
+                    }
+                    showToast(data.message || 'تم تحديث حالة المنتج');
+                } else {
+                    showToast('تعذر تحديث حالة المنتج', 'error');
+                }
+            } catch (e) {
+                showToast('حدث خطأ في الاتصال', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // AJAX Update Lead Status + Update Sidebar New Counter
+        async function updateLeadStatusAjax(selectEl) {
+            const url = selectEl.getAttribute('data-status-url');
+            if (!url) return;
+            selectEl.disabled = true;
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ status: selectEl.value })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const row = selectEl.closest('.lead-row');
+                    if (row) {
+                        row.setAttribute('data-status', data.status);
+                        filterLeads();
+                    }
+                    const sbBadge = document.getElementById('sidebarLeadsBadge');
+                    if (sbBadge && typeof data.new_leads_count === 'number') {
+                        if (data.new_leads_count > 0) {
+                            sbBadge.textContent = data.new_leads_count + ' جديد';
+                            sbBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold tabular-nums bg-[#1f6fa8] text-white';
+                        } else {
+                            sbBadge.className = 'hidden';
+                        }
+                    }
+                    if (data.status_counts) {
+                        document.querySelectorAll('[data-lead-pill]').forEach(pill => {
+                            const key = pill.getAttribute('data-lead-pill');
+                            const lbl = pill.getAttribute('data-lead-label');
+                            if (key && lbl && typeof data.status_counts[key] === 'number') {
+                                pill.textContent = `${lbl} (${data.status_counts[key]})`;
+                            }
+                        });
+                    }
+                    showToast(data.message || 'تم تحديث حالة الطلب');
+                } else {
+                    showToast('تعذر تحديث حالة الطلب', 'error');
+                }
+            } catch (e) {
+                showToast('حدث خطأ في الاتصال', 'error');
+            } finally {
+                selectEl.disabled = false;
+            }
+        }
+
+        // Lead Details Modal
+        function openLeadDetailsModal(lead) {
+            if (!lead) return;
+            document.getElementById('leadDetailName').textContent = lead.name || 'تفاصيل الطلب';
+            const badge = document.getElementById('leadDetailStatusBadge');
+            badge.textContent = lead.status_label || 'جديد';
+            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md border ' + (lead.status_badge_class || 'bg-[#f0f4f8] text-[#103040] border-[#e2e8f0]');
+            document.getElementById('leadDetailPhone').textContent = lead.phone || '-';
+            document.getElementById('leadDetailDate').textContent = lead.created_at || '-';
+
+            const emailWrap = document.getElementById('leadDetailEmailWrap');
+            if (lead.email) {
+                document.getElementById('leadDetailEmail').textContent = lead.email;
+                emailWrap.classList.remove('hidden');
+            } else {
+                emailWrap.classList.add('hidden');
+            }
+
+            const apptWrap = document.getElementById('leadDetailAppointmentWrap');
+            if (lead.appointment) {
+                document.getElementById('leadDetailAppointment').textContent = lead.appointment;
+                apptWrap.classList.remove('hidden');
+            } else {
+                apptWrap.classList.add('hidden');
+            }
+
+            document.getElementById('leadDetailService').textContent = lead.service || 'استفسار عام';
+            document.getElementById('leadDetailMessage').textContent = lead.message || 'لم يترك العميل رسالة إضافية.';
+
+            const waBtn = document.getElementById('leadDetailWhatsappBtn');
+            if (lead.whatsapp_url) {
+                waBtn.href = lead.whatsapp_url;
+                waBtn.classList.remove('hidden');
+            } else {
+                waBtn.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('leadDetailsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLeadDetailsModal() {
+            const modal = document.getElementById('leadDetailsModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetChartReadout() {
+            const el = document.getElementById('chartHoverReadout');
+            if (el) el.textContent = 'مرّر المؤشر على أي يوم لعرض التفاصيل الدقيقة للزيارات والطلبات.';
+        }
+
+        function updateChartReadout(date, views, wa, leads) {
+            const el = document.getElementById('chartHoverReadout');
+            if (el) {
+                el.innerHTML = `<strong class="text-[#103040] dir-ltr inline-block">${escapeHtml(date)}</strong> — <span class="text-[#103040] font-semibold">${views} زيارة</span> &middot; <span class="text-[#1f6fa8] font-semibold">${wa} واتساب</span> &middot; <span class="text-[#c25700] font-semibold">${leads} طلب نموذج</span>`;
+            }
+        }
+
+        // Verify Custom Domain DNS
+        async function verifyCustomDomain() {
+            const input = document.getElementById('customDomainInput');
+            const btn = document.getElementById('verifyDomainBtn');
+            const box = document.getElementById('dnsVerifyResult');
+            const domain = (input?.value || '').trim();
+            if (!box || !btn) return;
+            if (!domain) {
+                box.textContent = 'يرجى إدخال اسم الدومين الخاص أولاً (مثال: mycompany.com).';
+                box.className = 'mt-2 text-xs px-3 py-2 rounded-lg border bg-[#fffbeb] border-[#fde68a] text-[#92400e]';
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'جاري الفحص...';
+            try {
+                const res = await fetch('{{ route('tenant.domain.verify') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ domain })
+                });
+                const data = await res.json();
+                box.textContent = data.message || 'تم الفحص.';
+                box.className = 'mt-2 text-xs px-3 py-2 rounded-lg border ' + (data.connected
+                    ? 'bg-[#dcfae5] border-[#a7f3d0] text-[#04250e]'
+                    : 'bg-[#fffbeb] border-[#fde68a] text-[#92400e]');
+            } catch (e) {
+                box.textContent = 'تعذر فحص DNS حالياً. تأكد من الاتصال وحاول مجدداً.';
+                box.className = 'mt-2 text-xs px-3 py-2 rounded-lg border bg-[#ffedea] border-[#f5c2ba] text-[#831c1e]';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'فحص DNS';
+            }
+        }
 
         // Copy Store Public URL with Toast Feedback
         function copyStoreUrl(url, btn) {
@@ -2509,34 +3268,18 @@
             if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0 || cards.length === 0);
         }
 
-        // Leads Tab: Live Status Filter & Search
-        let currentLeadStatusFilter = 'all';
-        function setLeadStatusFilter(status, btn) {
-            currentLeadStatusFilter = status;
-            document.querySelectorAll('.lead-filter-pill').forEach(p => {
-                p.classList.remove('bg-[#103040]', 'text-white');
-                p.classList.add('bg-white', 'border', 'border-[#e2e8f0]', 'text-[#475b66]');
-            });
-            if (btn) {
-                btn.classList.remove('bg-white', 'border', 'border-[#e2e8f0]', 'text-[#475b66]');
-                btn.classList.add('bg-[#103040]', 'text-white');
-            }
-            filterLeads();
-        }
-
+        // Leads Tab: Live Client Highlight Filter (current page) paired with Server Search
+        let currentLeadStatusFilter = @json($leadStatusFilter ?? request('lead_status', 'all'));
         function filterLeads() {
             const q = (document.getElementById('leadSearchInput')?.value || '').trim().toLowerCase();
             const rows = document.querySelectorAll('#leadsTableBody .lead-row');
             let visible = 0;
             rows.forEach(row => {
-                const rStatus = row.getAttribute('data-status') || 'new';
                 const rSearch = row.getAttribute('data-search') || '';
-                const show = (currentLeadStatusFilter === 'all' || rStatus === currentLeadStatusFilter) && (!q || rSearch.includes(q));
+                const show = (!q || rSearch.includes(q));
                 row.style.display = show ? '' : 'none';
                 if (show) visible++;
             });
-            const countEl = document.getElementById('leadsVisibleCount');
-            if (countEl && rows.length > 0) countEl.textContent = visible;
         }
 
         // Settings Sub-navigation Filter
@@ -2569,28 +3312,58 @@
             }
         }
 
-        // Gallery Selected Files Preview
+        // Gallery Selected Files Preview (with thumbnails)
         function previewGallerySelection(input) {
             const info = document.getElementById('gallerySelectionInfo');
+            const strip = document.getElementById('galleryPreviewStrip');
             if (!info) return;
             if (input.files && input.files.length > 0) {
                 info.textContent = `تم اختيار ${input.files.length} صورة جاهزة للرفع`;
                 info.classList.remove('hidden');
+                if (strip) {
+                    strip.innerHTML = '';
+                    strip.classList.remove('hidden');
+                    Array.from(input.files).slice(0, 8).forEach(file => {
+                        if (!file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            const thumb = document.createElement('img');
+                            thumb.src = ev.target.result;
+                            thumb.alt = file.name;
+                            thumb.className = 'w-12 h-12 rounded-lg object-cover border border-[#cbd5e1] bg-white';
+                            strip.appendChild(thumb);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
             } else {
                 info.classList.add('hidden');
+                if (strip) {
+                    strip.innerHTML = '';
+                    strip.classList.add('hidden');
+                }
             }
         }
 
         // Print High-Res QR Table Tent Card
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
         function printQrCard(qrUrl, businessName, storeUrl) {
             const printWin = window.open('', '_blank', 'width=600,height=700');
             if (!printWin) return;
+            const safeName = escapeHtml(businessName);
+            const safeUrl = escapeHtml(storeUrl);
+            const safeQr = escapeHtml(qrUrl);
             printWin.document.write(`
                 <!DOCTYPE html>
                 <html dir="rtl" lang="ar">
                 <head>
                     <meta charset="utf-8">
-                    <title>ملصق QR - ${businessName}</title>
+                    <title>ملصق QR - ${safeName}</title>
                     <style>
                         body { font-family: system-ui, -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #fff; color: #103040; text-align: center; }
                         .card { border: 2px solid #103040; border-radius: 16px; padding: 36px 28px; width: 340px; box-sizing: border-box; }
@@ -2602,10 +3375,10 @@
                 </head>
                 <body>
                     <div class="card">
-                        <h1>${businessName}</h1>
+                        <h1>${safeName}</h1>
                         <p>امسح الرمز لطلب المنتجات مباشرة عبر واتساب</p>
-                        <img src="${qrUrl}" alt="QR Code">
-                        <div class="footer">${storeUrl}</div>
+                        <img src="${safeQr}" alt="QR Code">
+                        <div class="footer">${safeUrl}</div>
                     </div>
                     <script>
                         window.onload = function() { window.print(); }
@@ -2650,7 +3423,7 @@
         }
 
         function resetDefaultSectionOrder() {
-            const defaultOrder = ['hero', 'about', 'stats', 'features', 'products', 'services', 'process', 'gallery', 'testimonials', 'faq', 'cta', 'contact', 'map'];
+            const defaultOrder = ['hero', 'partners', 'about', 'stats', 'features', 'countdown', 'products', 'services', 'process', 'gallery', 'testimonials', 'faq', 'cta', 'contact', 'map'];
             const container = document.getElementById('sectionOrderList');
             const itemsMap = {};
             document.querySelectorAll('#sectionOrderList .section-order-item').forEach(item => {
@@ -2897,6 +3670,21 @@
             row.innerHTML = `
                 <div class="sm:col-span-5"><input type="text" name="${labelName}" placeholder="اسم الرابط" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white"></div>
                 <div class="sm:col-span-6"><input type="text" name="${urlName}" placeholder="#about أو https://..." class="w-full text-xs px-3 py-2 rounded-lg border border-[#cbd5e1] bg-white dir-ltr text-left"></div>
+                <div class="sm:col-span-1 flex justify-end"><button type="button" onclick="this.closest('.grid').remove()" class="p-2 text-[#475b66] hover:text-[#b91c1c]"><i class="fa-regular fa-trash-can text-xs"></i></button></div>
+            `;
+            container.appendChild(row);
+        }
+
+        function addPartnerRow() {
+            const container = document.getElementById('partnersRowsContainer');
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 bg-white border border-[#e8eaec] rounded-xl items-center';
+            row.innerHTML = `
+                <div class="sm:col-span-3"><input type="text" name="partners_names[]" placeholder="اسم الشريك أو العميل" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1]"></div>
+                <div class="sm:col-span-3"><input type="text" name="partners_logos[]" placeholder="رابط الشعار (أو ارفع ملفاً)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left"></div>
+                <div class="sm:col-span-3"><input type="file" name="partners_logo_files[]" accept="image/*" class="w-full text-[11px] text-slate-500"></div>
+                <div class="sm:col-span-2"><input type="text" name="partners_urls[]" placeholder="رابط الموقع (اختياري)" class="w-full text-xs px-3 py-2 rounded-lg border border-[#cdced1] dir-ltr text-left"></div>
                 <div class="sm:col-span-1 flex justify-end"><button type="button" onclick="this.closest('.grid').remove()" class="p-2 text-[#475b66] hover:text-[#b91c1c]"><i class="fa-regular fa-trash-can text-xs"></i></button></div>
             `;
             container.appendChild(row);

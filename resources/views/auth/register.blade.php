@@ -51,7 +51,7 @@
                     </div>
 
                     <div class="relative">
-                        <select name="business_type" id="activitySelect" onchange="onActivityChange(this.value)"
+                        <select name="business_type" id="activitySelect" onchange="onActivityChange(this.value, true)"
                                 class="w-full text-xs sm:text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-4 py-3.5 pl-10 focus:border-slate-800 focus:ring-1 focus:ring-slate-800 focus:outline-none appearance-none cursor-pointer transition shadow-sm">
                             <optgroup label="الأنشطة والقطاعات التجارية">
                                 @foreach($activities as $aKey => $a)
@@ -114,7 +114,7 @@
                                     $isThemeChosen = old('theme', $selectedTheme ?? 'restaurant') === $tKey;
                                 @endphp
                                 <option value="{{ $tKey }}" {{ $isThemeChosen ? 'selected' : '' }}>
-                                    🎨 {{ $t['name'] }} &mdash; ({{ $t['category'] }})
+                                    {{ $t['name'] }} &mdash; ({{ $t['category'] }})
                                 </option>
                             @endforeach
                         </select>
@@ -168,6 +168,20 @@
                             <input type="email" name="email" value="{{ old('email') }}" required
                                    placeholder="fahad@store.sa"
                                    class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:border-slate-600 focus:outline-none dir-ltr text-left">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="subdomainInput" class="block text-xs font-bold text-slate-700">رابط موقعك المختصر (Subdomain) <span class="text-slate-400 font-normal">(اختياري - بالإنجليزية)</span></label>
+                                <span class="text-[11px] text-slate-400">يُنشأ تلقائياً إذا تُرك فارغاً</span>
+                            </div>
+                            <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden focus-within:border-slate-700 bg-white dir-ltr">
+                                <input type="text" name="subdomain" id="subdomainInput" value="{{ old('subdomain') }}"
+                                       oninput="onSubdomainInput(this)"
+                                       placeholder="my-business"
+                                       class="w-full text-xs sm:text-sm px-3.5 py-2.5 focus:outline-none text-left font-mono">
+                                <span class="bg-slate-50 border-r border-slate-200 text-slate-500 px-3 py-2.5 text-xs font-mono shrink-0">.{{ config('app.main_domain', 'fakrtak.com') }}</span>
+                            </div>
                         </div>
 
                         <div>
@@ -383,10 +397,16 @@
                 desc: 'تصميم عملي واضح وعالي التباين يركز على أزرار الاتصال الفوري، طلب الفني، وباقات الصيانة.',
                 badge: 'سريع ومباشر',
                 suitable: 'الصيانة المنزلية والتشغيل، التكييف والسباكة، التنظيف والنقل'
+            },
+            sajed: {
+                name: 'ساجد بريميوم (Sajed)',
+                desc: 'ثيم احترافي راقٍ يتميز بهيدر مرن وفوتر تنفيذي فاخر متعدد الأعمدة مع تحكم كامل في الروابط والشعار.',
+                badge: 'ثيم ساجد الاحترافي',
+                suitable: 'الشركات والمؤسسات، المتاجر، الاستشارات والمشاريع الاحترافية'
             }
         };
 
-        function onActivityChange(key) {
+        function onActivityChange(key, updateTheme = false) {
             const data = activityData[key] || activityData['other'];
             if (!data) return;
 
@@ -408,13 +428,28 @@
             if (labelEl) labelEl.innerHTML = data.label + ' <span class="text-rose-500">*</span>';
             if (inputEl) inputEl.placeholder = data.placeholder;
 
-            // Automatically suggest matching theme in theme select if available
+            // Automatically suggest matching design theme when activity changes
             const themeSelect = document.getElementById('themeSelect');
-            if (themeSelect && data.defaultTheme && themeSelect.value === '') {
+            if (themeSelect && data.defaultTheme && (updateTheme || themeSelect.value === '')) {
                 themeSelect.value = data.defaultTheme;
                 onThemeChange(data.defaultTheme);
             }
         }
+
+        let subdomainManuallyEdited = false;
+        function onSubdomainInput(el) {
+            subdomainManuallyEdited = el.value.trim().length > 0;
+            el.value = el.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+        }
+
+        document.getElementById('businessNameInput')?.addEventListener('input', function(e) {
+            const subInput = document.getElementById('subdomainInput');
+            if (!subInput || subdomainManuallyEdited) return;
+            const asciiSlug = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            if (asciiSlug.length >= 2) {
+                subInput.value = asciiSlug;
+            }
+        });
 
         function onThemeChange(key) {
             const data = themeData[key] || themeData['corporate'];
@@ -431,7 +466,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const actSelect = document.getElementById('activitySelect');
             if (actSelect) {
-                onActivityChange(actSelect.value);
+                onActivityChange(actSelect.value, false);
             }
             const thSelect = document.getElementById('themeSelect');
             if (thSelect) {

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>منصة فكرتي | أطلق موقع نشاطك التجاري واستقبل طلبات الواتساب مباشرة</title>
-    <meta name="description" content="منصة فكرتي (Fekrty WaaS) — أطلق موقع نشاطك التجاري في 5 دقائق مع 10 قوالب متخصصة وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط.">
+    <meta name="description" content="منصة فكرتي (Fekrty WaaS) — أطلق موقع نشاطك التجاري في 5 دقائق مع 11 قالباً متخصصاً وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,7 +172,7 @@
             <nav class="hidden lg:flex items-center gap-7 t-body font-bold text-[#0f2430]">
                 <a href="#capabilities" class="hover:text-[#1f6fa8] transition">المميزات</a>
                 <a href="#workflow" class="hover:text-[#1f6fa8] transition">كيف يعمل؟</a>
-                <a href="#themes" class="hover:text-[#1f6fa8] transition">القوالب الحية الـ 10</a>
+                <a href="#themes" class="hover:text-[#1f6fa8] transition">القوالب الحية الـ 11</a>
                 <a href="#pricing" class="hover:text-[#1f6fa8] transition">الاشتراك الدائم</a>
                 <a href="#faq" class="hover:text-[#1f6fa8] transition">الأسئلة الشائعة</a>
             </nav>
@@ -210,7 +210,7 @@
                     <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
                 </a>
                 <a href="#themes" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
-                    <span>القوالب الـ 10</span>
+                    <span>القوالب الـ 11</span>
                     <i class="fa-solid fa-chevron-left text-[10px] text-[#425661]"></i>
                 </a>
                 <a href="#pricing" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl bg-[#f5f7fa] hover:bg-[#e6ecf2] flex items-center justify-between">
@@ -242,7 +242,7 @@
                     </h1>
 
                     <p class="hero-fade-in text-[14.5px] sm:text-[16px] leading-[1.7] text-[#1c313d] max-w-xl">
-                        منصة فكرتي تمنح منشأتك موقعاً متكاملاً خلال 5 دقائق عبر 10 قوالب متخصصة وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط بدون باقات أو رسوم شهرية.
+                        منصة فكرتي تمنح منشأتك موقعاً متكاملاً خلال 5 دقائق عبر 11 قالباً متخصصاً وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط بدون باقات أو رسوم شهرية.
                     </p>
 
                     <div class="hero-fade-in grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
@@ -252,7 +252,7 @@
                         </a>
                         <a href="#themes" class="btn-surface border border-[#dce4ec] inline-flex items-center justify-center gap-2 font-bold text-[13.5px] sm:text-[16px] px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-xl whitespace-nowrap">
                             <i class="fa-solid fa-layer-group text-xs sm:text-sm text-[#1f6fa8]"></i>
-                            <span>القوالب الحية الـ 10</span>
+                            <span>القوالب الحية الـ 11</span>
                         </a>
                     </div>
 
@@ -376,7 +376,7 @@
                     $capabilities = [
                         ['area' => 'المبيعات', 'title' => 'طلبات واتساب مباشرة', 'desc' => 'زر طلب لكل منتج أو خدمة يفتح محادثة واتساب جاهزة باسم الصنف وسعره.'],
                         ['area' => 'التصميم', 'title' => 'محرر مرئي مباشر', 'desc' => 'عدّل النصوص والألوان والأقسام وشاهد التغيير على موقعك مباشرة بدون مبرمج.'],
-                        ['area' => 'القطاعات', 'title' => '10 قوالب متخصصة', 'desc' => 'بدّل بين قوالب المطاعم، العيادات، العقارات، والشركات بضغطة زر واحدة.'],
+                        ['area' => 'القطاعات', 'title' => '11 قالباً متخصصاً', 'desc' => 'بدّل بين قوالب المطاعم، العيادات، العقارات، الشركات، وثيم ساجد بضغطة زر واحدة.'],
                         ['area' => 'النطاقات', 'title' => 'نطاق مخصص وشهادة SSL', 'desc' => 'رابط فوري على المنصة أو ربط دومينك الخاص بأمان كامل وتفعيل تلقائي.'],
                         ['area' => 'الإعلانات', 'title' => 'ربط بيكسلات التتبع', 'desc' => 'ربط مباشر مع Meta و TikTok و Snapchat و Google Analytics لقياس الحملات.'],
                         ['area' => 'العملاء', 'title' => 'سجل طلبات وحجوزات', 'desc' => 'استقبل استفسارات النماذج وحجوزات المواعيد مع إمكانية التصدير إلى Excel.'],
@@ -503,8 +503,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-10">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="space-y-2 text-right">
-                    <h2 class="t-heading font-black text-white">القوالب الحية الـ 10 للمنصة</h2>
-                    <p class="text-[15px] sm:text-[16px] text-[#e2e8f0]">اختر أي قطاع لمعاينة مواصفاته وفتح النموذج الحي أو إطلاق موقعك به مباشرة.</p>
+                    <h2 class="t-heading font-black text-white">القوالب الحية الـ 11 للمنصة</h2>
+                    <p class="text-[15px] sm:text-[16px] text-[#e2e8f0]">اختر أي قطاع أو قالب لمعاينة مواصفاته وفتح النموذج الحي أو إطلاق موقعك به مباشرة.</p>
                 </div>
             </div>
 
@@ -520,6 +520,7 @@
                     ['key' => 'corporate', 'name' => 'شركات ومؤسسات', 'icon' => 'fa-briefcase'],
                     ['key' => 'tech', 'name' => 'تقنية وبرمجيات', 'icon' => 'fa-code'],
                     ['key' => 'portfolio', 'name' => 'مستقلين ومصممين', 'icon' => 'fa-palette'],
+                    ['key' => 'sajed', 'name' => 'ساجد بريميوم', 'icon' => 'fa-award'],
                 ];
             @endphp
 
@@ -715,7 +716,7 @@
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                     <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
                         <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
-                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">جميع القوالب الـ 10 متاحة</span>
+                        <span class="text-xs sm:text-[14px] font-semibold leading-snug">جميع القوالب الـ 11 متاحة</span>
                     </div>
                     <div class="bg-[#163d50] rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
                         <i class="fa-solid fa-circle-check text-[#ff9d3b] shrink-0 text-sm"></i>
@@ -834,7 +835,7 @@
                         <h4 class="t-small font-extrabold text-[#ff9d3b]">روابط سريعة</h4>
                         <ul class="space-y-2 t-small text-[#e2e8f0]">
                             <li><a href="#capabilities" class="hover:text-white transition">مميزات المنصة</a></li>
-                            <li><a href="#themes" class="hover:text-white transition">القوالب الحية الـ 10</a></li>
+                            <li><a href="#themes" class="hover:text-white transition">القوالب الحية الـ 11</a></li>
                             <li><a href="#pricing" class="hover:text-white transition">نظام الاشتراك الدائم</a></li>
                             <li><a href="#faq" class="hover:text-white transition">الأسئلة الشائعة</a></li>
                         </ul>
@@ -980,6 +981,18 @@
                 ],
                 image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=85',
                 demo: '/site/portfolio-demo'
+            },
+            sajed: {
+                title: 'ثيم ساجد بريميوم الاحترافي (Sajed)',
+                suitable: 'الشركات والمؤسسات، المتاجر، الاستشارات والمشاريع المتنوعة',
+                desc: 'واجهة تنفيذية راقية بهيدر مرن وفوتر متعدد الأعمدة مع شريط شركاء النجاح والعدّاد التنازلي وتحكم كامل بالروابط والشعار.',
+                features: [
+                    'هيدر وفوتر احترافي قابل للتخصيص بالكامل',
+                    'شريط شركاء النجاح التفاعلي وبانر العدّاد التنازلي',
+                    'عرض متجاوب للباقات والخدمات والتواصل المباشر'
+                ],
+                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=85',
+                demo: '/site/sajed-demo'
             }
         };
 

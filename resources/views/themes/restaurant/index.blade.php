@@ -107,12 +107,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -340,14 +348,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-[#2c1f18] border border-[#443127] rounded-2xl p-6 sm:p-8 space-y-5">
-                            @if(session('lead_success'))
-                                <div class="bg-emerald-900/60 border border-emerald-500/40 text-emerald-200 p-4 rounded-xl text-sm font-semibold">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-emerald-900/60 border border-emerald-500/40 text-emerald-200'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div>
                                     <label class="block text-xs font-bold text-[#e6dcd0] mb-1.5">الاسم الكريم</label>
                                     <input type="text" name="name" required placeholder="اسمك الكريم" class="w-full text-sm bg-[#221812] border border-[#4a372c] rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400">
@@ -622,6 +627,9 @@
         message += "----------------\n";
         message += "يرجى تأكيد الاستلام ووقت التجهيز المتوقع.";
 
+        if (typeof recordWhatsappClick === 'function') {
+            recordWhatsappClick();
+        }
         if (typeof trackConversion === 'function') {
             trackConversion('InitiateCheckout', {
                 value: totalPrice,

@@ -7,7 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Alexandria:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&family=Alexandria:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,14 +16,14 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
+                        sans: ['IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Cairo', sans-serif; -webkit-font-smoothing: antialiased; }
+        body { font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif; -webkit-font-smoothing: antialiased; }
         .custom-scrollbar::-webkit-scrollbar { width: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -90,18 +90,36 @@
         </div>
     </header>
 
+    <!-- Mobile Editor Mode Bar (<sm) -->
+    <div class="sm:hidden bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-center gap-2 shrink-0">
+        <button type="button" id="mobileModeEditBtn" onclick="setMobileEditorPane('edit')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 transition">
+            <i class="fa-solid fa-sliders ml-1"></i> لوحة التعديل
+        </button>
+        <button type="button" id="mobileModePreviewBtn" onclick="setMobileEditorPane('preview')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-800 transition">
+            <i class="fa-solid fa-eye ml-1"></i> المعاينة الحية
+        </button>
+    </div>
+
     <!-- Main Studio Split View -->
     <div class="flex-1 flex overflow-hidden">
 
         <!-- Right Side: Visual Inspector Panel (390px) -->
-        <aside class="w-full sm:w-[380px] lg:w-[410px] bg-white text-slate-900 border-l border-slate-200 flex flex-col shrink-0 z-20 overflow-y-auto custom-scrollbar select-text">
-            <form id="editorForm" onsubmit="event.preventDefault(); saveEditor();" class="p-5 space-y-6">
+        <aside id="editorInspectorPane" class="w-full sm:w-[380px] lg:w-[410px] bg-white text-slate-900 border-l border-slate-200 flex flex-col shrink-0 z-20 overflow-y-auto custom-scrollbar select-text">
+            <!-- Inspector Quick Search -->
+            <div class="px-5 pt-4 pb-2 sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-xs text-slate-400"></i>
+                    <input type="text" id="editorQuickFilter" oninput="filterEditorSections(this.value)" placeholder="ابحث عن قسم (الألوان، الهيدر، الفوتر...)" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pr-8 pl-3 py-2 text-slate-800 focus:outline-none focus:border-[#1f6fa8]">
+                </div>
+            </div>
+            <form id="editorForm" onsubmit="event.preventDefault(); saveEditor();" class="p-5 space-y-4">
                 @csrf
                 <input type="hidden" name="subdomain" value="{{ $site->subdomain ?? $site->slug }}">
                 <input type="hidden" name="theme" id="selectedThemeInput" value="{{ $site->theme }}">
                 <input type="hidden" name="has_section_toggles" value="1">
                 <input type="hidden" name="has_announcement_settings" value="1">
                 <input type="hidden" name="has_extra_sections_content" value="1">
+                <input type="hidden" name="has_countdown_settings" value="1">
                 <input type="hidden" name="has_header_settings" value="1">
                 <input type="hidden" name="has_footer_settings" value="1">
                 <input type="hidden" name="has_social_links" value="1">
@@ -186,10 +204,12 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">نوع الخط العربي الأساسي</label>
                             <select name="font_family" id="fontFamilySelect" onchange="previewFont(this.value)" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white">
                                 <option value="Cairo" {{ ($site->font_family ?? 'Cairo') == 'Cairo' ? 'selected' : '' }}>خط القاهرة (Cairo) - عصري وواضح</option>
+                                <option value="IBM Plex Sans Arabic" {{ ($site->font_family ?? '') == 'IBM Plex Sans Arabic' ? 'selected' : '' }}>آي بي إم بلكس (IBM Plex Sans Arabic) - رقمي ومهني</option>
                                 <option value="Alexandria" {{ ($site->font_family ?? '') == 'Alexandria' ? 'selected' : '' }}>خط الإسكندرية (Alexandria) - فخم ومناسب للمتاجر</option>
                                 <option value="Readex Pro" {{ ($site->font_family ?? '') == 'Readex Pro' ? 'selected' : '' }}>خط ريدكس برو (Readex Pro) - تقني وجريء</option>
                                 <option value="Almarai" {{ ($site->font_family ?? '') == 'Almarai' ? 'selected' : '' }}>خط المراعي (Almarai) - رسمي ومرتب</option>
                                 <option value="Tajawal" {{ ($site->font_family ?? '') == 'Tajawal' ? 'selected' : '' }}>خط تجوال (Tajawal) - انسيابي ومريح للعين</option>
+                                <option value="Changa" {{ ($site->font_family ?? '') == 'Changa' ? 'selected' : '' }}>خط شانجا (Changa) - جريء للمطاعم والرياضة</option>
                             </select>
                         </div>
 
@@ -312,9 +332,11 @@
                                 $orderedKeys = $site->getOrderedSections();
                                 $sectionTitles = [
                                     'hero' => ['name' => 'الواجهة الرئيسية (Hero)', 'toggle' => null],
+                                    'partners' => ['name' => 'شركاء النجاح والعملاء', 'toggle' => 'toggle_partners'],
                                     'about' => ['name' => 'من نحن وقصة العلامة', 'toggle' => 'toggle_about'],
                                     'stats' => ['name' => 'الأرقام والإنجازات', 'toggle' => 'toggle_stats'],
                                     'features' => ['name' => 'مميزات النشاط (Features)', 'toggle' => 'toggle_features'],
+                                    'countdown' => ['name' => 'العرض المؤقت والعدّاد التنازلي', 'toggle' => 'toggle_countdown'],
                                     'products' => ['name' => 'المنتجات والكتالوج', 'toggle' => null],
                                     'services' => ['name' => 'الخدمات والباقات', 'toggle' => 'toggle_services'],
                                     'process' => ['name' => 'آلية العمل وخطوات الطلب', 'toggle' => 'toggle_process'],
@@ -441,7 +463,53 @@
                                 <input type="text" name="cta_banner_button" value="{{ $editorCta['button_text'] ?? '' }}" placeholder="اطلب الآن" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200">
                             </div>
                         </div>
-                        <p class="text-[11px] text-slate-500 pt-1">لتخصيص أرقام الإحصائيات، خطوات العمل، والأسئلة الشائعة انتقل إلى تبويب «الخدمات والمحتوى» في لوحة التحكم.</p>
+                        <p class="text-[11px] text-slate-500 pt-1">لتخصيص أرقام الإحصائيات، خطوات العمل، وشركاء النجاح انتقل إلى تبويب «الخدمات وآراء العملاء» في لوحة التحكم.</p>
+                    </div>
+                </div>
+
+                <!-- Inspector Section 7B: Countdown Flash Offer -->
+                @php $editorCountdown = is_array($site->custom_fields['countdown'] ?? null) ? $site->custom_fields['countdown'] : []; @endphp
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                    <button type="button" onclick="toggleAccordion('sectionCountdown')" class="w-full p-4 flex items-center justify-between text-right bg-slate-50 hover:bg-slate-100 transition">
+                        <span class="flex items-center gap-2 text-xs font-bold text-slate-900">
+                            <i class="fa-solid fa-hourglass-half text-slate-600"></i>
+                            <span>العرض المؤقت والعدّاد التنازلي</span>
+                        </span>
+                        <i id="icon-sectionCountdown" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-200" style="transform: rotate(180deg);"></i>
+                    </button>
+                    <div id="content-sectionCountdown" class="p-4 space-y-3 hidden">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">شارة العرض</label>
+                                <input type="text" name="countdown_badge" value="{{ $editorCountdown['badge'] ?? '' }}" placeholder="عرض موسمي محدود" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">كود الخصم</label>
+                                <input type="text" name="countdown_discount_code" value="{{ $editorCountdown['discount_code'] ?? '' }}" placeholder="SAVE25" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dir-ltr text-left">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">عنوان العرض</label>
+                            <input type="text" name="countdown_title" value="{{ $editorCountdown['title'] ?? '' }}" placeholder="خصم 25% قبل انتهاء العدّاد" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">وصف العرض</label>
+                            <input type="text" name="countdown_subtitle" value="{{ $editorCountdown['subtitle'] ?? '' }}" placeholder="تفاصيل إضافية عن العرض..." class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">موعد الانتهاء</label>
+                            <input type="datetime-local" name="countdown_end_at" value="{{ $editorCountdown['end_at'] ?? '' }}" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dir-ltr text-left">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">نص الزر</label>
+                                <input type="text" name="countdown_button_text" value="{{ $editorCountdown['button_text'] ?? '' }}" placeholder="اغتنم العرض الآن" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">رابط الزر</label>
+                                <input type="text" name="countdown_button_url" value="{{ $editorCountdown['button_url'] ?? '' }}" placeholder="#contact" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dir-ltr text-left">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -752,7 +820,7 @@
         </aside>
 
         <!-- Center Stage: Interactive Live Canvas & Device Frame -->
-        <main class="flex-1 bg-slate-900 flex flex-col items-center justify-center p-3 lg:p-6 overflow-hidden relative">
+        <main id="editorPreviewPane" class="hidden sm:flex flex-1 bg-slate-900 flex-col items-center justify-center p-3 lg:p-6 overflow-hidden relative">
 
             <!-- Device Dimension Badge -->
             <div class="absolute top-3 left-6 z-10 flex items-center gap-2">
@@ -770,7 +838,7 @@
 
     <!-- Toast Notification Overlay -->
     <div id="toastNotification" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl border border-slate-700 text-xs font-semibold flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-[transform,opacity] duration-300 pointer-events-none">
-        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
         <span id="toastMessage">تم حفظ التعديلات بنجاح!</span>
     </div>
 
@@ -884,30 +952,103 @@
             markUnsavedChanges();
         }
 
-        // Color Syncing
+        // Color Syncing + Live Iframe CSS Variable Preview
+        function applyLivePreviewThemeVars() {
+            const frame = document.getElementById('previewFrame');
+            const doc = frame?.contentDocument;
+            if (!doc || !doc.documentElement) return;
+            const p = document.getElementById('primaryColorText')?.value?.trim();
+            const s = document.getElementById('secondaryColorText')?.value?.trim();
+            if (p && /^#[0-9A-Fa-f]{6}$/.test(p)) {
+                doc.documentElement.style.setProperty('--primary', p);
+            }
+            if (s && /^#[0-9A-Fa-f]{6}$/.test(s)) {
+                doc.documentElement.style.setProperty('--secondary', s);
+            }
+        }
+
         function syncColorInput(type, hex) {
             document.getElementById(type + 'ColorText').value = hex;
+            applyLivePreviewThemeVars();
             markUnsavedChanges();
         }
         function syncColorPicker(type, hex) {
             if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
                 document.getElementById(type + 'ColorPicker').value = hex;
+                applyLivePreviewThemeVars();
                 markUnsavedChanges();
             }
         }
         function applyPresetColor(hex) {
             document.getElementById('primaryColorPicker').value = hex;
             document.getElementById('primaryColorText').value = hex;
+            applyLivePreviewThemeVars();
             markUnsavedChanges();
         }
 
-        // Font Preview
+        // Live Font Preview inside Iframe
         function previewFont(font) {
+            const frame = document.getElementById('previewFrame');
+            const doc = frame?.contentDocument;
+            if (doc && doc.body) {
+                doc.body.style.fontFamily = `'${font}', sans-serif`;
+            }
             markUnsavedChanges();
         }
+
+        // Mobile Pane Switcher (Edit vs Live Preview)
+        function setMobileEditorPane(mode) {
+            const inspector = document.getElementById('editorInspectorPane');
+            const preview = document.getElementById('editorPreviewPane');
+            const editBtn = document.getElementById('mobileModeEditBtn');
+            const prevBtn = document.getElementById('mobileModePreviewBtn');
+            if (!inspector || !preview) return;
+
+            if (mode === 'preview') {
+                inspector.classList.add('hidden');
+                inspector.classList.remove('flex');
+                preview.classList.remove('hidden');
+                preview.classList.add('flex');
+                prevBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 transition';
+                editBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-800 transition';
+            } else {
+                preview.classList.add('hidden');
+                preview.classList.remove('flex');
+                inspector.classList.remove('hidden');
+                inspector.classList.add('flex');
+                editBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 transition';
+                prevBtn.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-800 transition';
+            }
+        }
+
+        // Filter Inspector Accordions
+        function filterEditorSections(q) {
+            const query = (q || '').trim().toLowerCase();
+            document.querySelectorAll('#editorForm > div.border').forEach(card => {
+                if (card.querySelector('#saveBtn') || card.querySelector('button[type="submit"]')) return;
+                const heading = (card.querySelector('button span')?.textContent || '').toLowerCase();
+                card.style.display = (!query || heading.includes(query)) ? '' : 'none';
+            });
+        }
+
+        // Unsaved Changes Tracking & Protection
+        let hasUnsavedChanges = false;
+        window.addEventListener('beforeunload', function(e) {
+            if (hasUnsavedChanges) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('editorForm');
+            form?.addEventListener('input', markUnsavedChanges);
+            form?.addEventListener('change', markUnsavedChanges);
+        });
 
         // Mark Unsaved Changes Status
         function markUnsavedChanges() {
+            hasUnsavedChanges = true;
             const statusEl = document.getElementById('saveStatus');
             if (statusEl) {
                 statusEl.innerHTML = '<span class="text-amber-400 flex items-center gap-1"><i class="fa-solid fa-circle-dot"></i><span>توجد تغييرات غير محفوظة</span></span>';
@@ -924,17 +1065,28 @@
             }
         }
 
-        // Show Toast Notification
-        function showToast(message) {
+        // Show Toast Notification (supports 'success' and 'error')
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
             const toast = document.getElementById('toastNotification');
             const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
             if (!toast || !msgEl) return;
+
+            if (type === 'error') {
+                toast.className = 'fixed bottom-5 right-5 z-50 bg-rose-950 text-rose-100 px-4 py-3 rounded-xl border border-rose-700 text-xs font-semibold flex items-center gap-2.5 transform transition-[transform,opacity] duration-300 pointer-events-none';
+                if (iconEl) iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-sm';
+            } else {
+                toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl border border-slate-700 text-xs font-semibold flex items-center gap-2.5 transform transition-[transform,opacity] duration-300 pointer-events-none';
+                if (iconEl) iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-sm';
+            }
 
             msgEl.textContent = message;
             toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            }, 3400);
         }
 
         // Save Editor via AJAX
@@ -952,24 +1104,27 @@
                 const response = await fetch("{{ route('tenant.site.update') }}", {
                     method: 'POST',
                     headers: {
+                        'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: formData
                 });
 
-                const data = await response.json();
-                if (data.success) {
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.success) {
+                    hasUnsavedChanges = false;
                     statusEl.innerHTML = '<span class="text-emerald-400 flex items-center gap-1"><i class="fa-regular fa-circle-check"></i><span>تم الحفظ وتحديث المتجر</span></span>';
                     reloadPreview();
                     showToast('تم حفظ التعديلات وتحديث المتجر مباشرة!');
                 } else {
+                    const firstValidationError = data.errors ? Object.values(data.errors).flat()[0] : null;
                     statusEl.innerHTML = '<span class="text-rose-400 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i><span>فشل الحفظ</span></span>';
-                    alert(data.message || 'حدث خطأ أثناء الحفظ');
+                    showToast(firstValidationError || data.message || 'حدث خطأ أثناء الحفظ', 'error');
                 }
             } catch (err) {
                 statusEl.innerHTML = '<span class="text-rose-400 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i><span>خطأ في الاتصال</span></span>';
-                alert('تعذر حفظ البيانات، يرجى التحقق من الاتصال والمحاولة مجدداً.');
+                showToast('تعذر حفظ البيانات، يرجى التحقق من الاتصال والمحاولة مجدداً.', 'error');
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk text-xs"></i><span>حفظ ونشر</span>';
@@ -1003,9 +1158,12 @@
                 if (data.success && data.text) {
                     document.getElementById(targetId).value = data.text;
                     markUnsavedChanges();
+                    showToast('تمت صياغة النص بنجاح — اضغط حفظ ونشر لتطبيقه.');
+                } else {
+                    showToast('تعذر توليد النص الذكي حالياً.', 'error');
                 }
             } catch (err) {
-                alert('تعذر توليد النص الذكي حالياً.');
+                showToast('تعذر توليد النص الذكي حالياً.', 'error');
             } finally {
                 btn.innerHTML = originalHtml;
                 btn.disabled = false;

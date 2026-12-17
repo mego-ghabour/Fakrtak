@@ -704,14 +704,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-[#f6f8f7] border border-[#e2e7e5] rounded-2xl p-6 sm:p-8 space-y-5">
-                            @if(session('lead_success'))
-                                <div class="bg-[#0b1117] text-white p-4 rounded-xl text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-[#0b1117] text-white'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-800 mb-1.5">الاسم الكامل <span class="text-rose-600">*</span></label>
@@ -963,6 +960,7 @@
                         <span class="text-xs font-bold {{ $footerHeadingClasses }} block">{{ $footer['newsletter_title'] }}</span>
                         <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="flex items-center gap-2">
                             @csrf
+                            <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                             <input type="hidden" name="name" value="طلب تواصل سريع من الفوتر">
                             <input type="hidden" name="service" value="اشتراك أو طلب تواصل سريع (الفوتر)">
                             <input type="text" name="phone" required placeholder="رقم جوالك للتواصل..."

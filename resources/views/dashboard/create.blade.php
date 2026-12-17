@@ -32,7 +32,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">1</span>
-                    <h3 class="text-base font-bold text-slate-900">اختر قالب وثيم التصميم (10 قوالب وتصاميم حية)</h3>
+                    <h3 class="text-base font-bold text-slate-900">اختر قالب وثيم التصميم (11 قالباً وتصميماً حياً)</h3>
                 </div>
                 <span class="text-xs text-slate-400">يمكنك تبديل الثيم في أي وقت لاحقاً بضغطة زر</span>
             </div>

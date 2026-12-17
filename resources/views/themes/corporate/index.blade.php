@@ -134,12 +134,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -384,14 +392,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-[#f8fafc] border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
-                            @if(session('lead_success'))
-                                <div class="bg-slate-900 text-white p-4 rounded-lg text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-slate-900 text-white'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-800 mb-1.5">اسم المنشأة أو العميل الكريم <span class="text-rose-600">*</span></label>
@@ -406,10 +411,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-800 mb-1.5">نوع المشروع أو الخدمة</label>
                                         <select name="service" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-slate-900">
-                                            <option value="تصميم معماري وديكور داخلي VIP">تصميم معماري وديكور داخلي VIP</option>
-                                            <option value="إشراف هندسي على أعمال العظم والتشطيب">إشراف هندسي على أعمال العظم والتشطيب</option>
-                                            <option value="إصدار رخص بناء وتراخيص بلدية">إصدار رخص بناء وتراخيص بلدية</option>
-                                            <option value="مقاولات عامة وتنفيذ مشاريع تسليم مفتاح">مقاولات عامة وتنفيذ مشاريع تسليم مفتاح</option>
+                                            @include('themes.partials.service_options', ['defaults' => ['تصميم معماري وديكور داخلي VIP', 'إشراف هندسي على أعمال العظم والتشطيب', 'إصدار رخص بناء وتراخيص بلدية', 'مقاولات عامة وتنفيذ مشاريع تسليم مفتاح']])
                                         </select>
                                     </div>
                                     <div>

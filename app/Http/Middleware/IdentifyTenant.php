@@ -53,8 +53,12 @@ class IdentifyTenant
             }
         }
 
-        // 3. Fallback for testing: query param ?tenant=slug
-        if (!$tenant && $request->has('tenant')) {
+        // 3. Fallback for testing: query param ?tenant=slug (skip on platform auth/admin/dashboard routes)
+        $isPlatformPath = $request->is(
+            'login', 'register', 'logout', 'forgot-password', 'reset-password*',
+            'dashboard', 'dashboard/*', 'admin', 'admin/*', 'up'
+        );
+        if (!$tenant && !$isPlatformPath && $request->has('tenant')) {
             $tenant = Site::where('slug', $request->query('tenant'))->first();
         }
 
@@ -63,24 +67,29 @@ class IdentifyTenant
             app()->instance('currentTenant', $tenant);
             $request->attributes->set('tenant', $tenant);
 
-            // Increment visitor views (deduplicated per session)
-            $sessionKey = 'viewed_site_' . $tenant->id;
-            if (!session()->has($sessionKey)) {
-                $tenant->increment('views_count');
-                session()->put($sessionKey, true);
-            }
-
             // Check if site subscription is suspended or expired
             $canBypassSuspension = auth()->check() && (
                 auth()->user()->isSuperAdmin() || auth()->id() === $tenant->user_id
             );
 
-            if (($tenant->isSuspended() || !$tenant->is_published) && !$canBypassSuspension && !$request->has('preview_admin')) {
+            if (($tenant->isSuspended() || !$tenant->is_published) && !$canBypassSuspension) {
                 return response()->view('themes.suspended', ['site' => $tenant]);
+            }
+
+            // Increment visitor views on GET requests (deduplicated per session)
+            if ($request->isMethod('get')) {
+                $sessionKey = 'viewed_site_' . $tenant->id;
+                if (!session()->has($sessionKey)) {
+                    $tenant->increment('views_count');
+                    $tenant->recordDailyStat('views');
+                    session()->put($sessionKey, true);
+                }
             }
 
             // If the user lands on the root path of the tenant domain/subdomain, render their website immediately!
             if ($request->is('/') || $request->path() === '/') {
+                $tenant->load(['availableProducts', 'publishedPages']);
+                $tenant->availableProducts->each->setRelation('site', $tenant);
                 $viewName = ThemeManager::getView($tenant->theme);
                 $allThemes = ThemeManager::all();
                 return response()->view($viewName, [

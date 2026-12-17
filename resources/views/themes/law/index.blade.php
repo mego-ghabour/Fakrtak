@@ -107,12 +107,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -333,14 +341,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-white border border-[#dfd9cd] rounded-xl p-6 sm:p-8 space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-[#0e1015] text-[#e4be6e] p-4 rounded-lg text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-[#0e1015] text-[#e4be6e]'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-[#161513] mb-1.5">الاسم الكريم *</label>
@@ -355,10 +360,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-[#161513] mb-1.5">نوع الاستشارة</label>
                                         <select name="service" class="w-full text-sm bg-[#faf9f6] border border-[#d6cfc2] rounded-lg px-4 py-2.5 text-[#161513] focus:outline-none focus:border-[#161513]">
-                                            <option value="استشارة تجارية وشركات">استشارة تجارية وشركات</option>
-                                            <option value="صياغة ومراجعة عقود">صياغة ومراجعة عقود</option>
-                                            <option value="قضية عمالية أو مدنية">قضية عمالية أو مدنية</option>
-                                            <option value="ترافع وتمثيل قضائي">ترافع وتمثيل قضائي</option>
+                                            @include('themes.partials.service_options', ['defaults' => ['استشارة تجارية وشركات', 'صياغة ومراجعة عقود', 'قضية عمالية أو مدنية', 'ترافع وتمثيل قضائي']])
                                         </select>
                                     </div>
                                     <div>

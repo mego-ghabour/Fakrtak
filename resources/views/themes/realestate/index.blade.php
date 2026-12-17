@@ -112,12 +112,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -343,14 +351,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-white text-slate-900 rounded-2xl p-6 sm:p-8 space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-sky-50 border border-sky-200 text-sky-900 p-4 rounded-xl text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-sky-50 border border-sky-200 text-sky-900'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-800 mb-1.5">الاسم الكريم *</label>
@@ -365,10 +370,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-800 mb-1.5">نوع العقار المطلوب</label>
                                         <select name="service" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-primary">
-                                            <option value="فيلا سكنية">فيلا سكنية</option>
-                                            <option value="شقة تمليك">شقة تمليك</option>
-                                            <option value="أرض تجارية أو سكنية">أرض تجارية أو سكنية</option>
-                                            <option value="استشارة تمويل عقاري">استشارة تمويل عقاري</option>
+                                            @include('themes.partials.service_options', ['defaults' => ['فيلا سكنية', 'شقة تمليك', 'أرض تجارية أو سكنية', 'استشارة تمويل عقاري']])
                                         </select>
                                     </div>
                                     <div>

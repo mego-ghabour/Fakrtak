@@ -176,10 +176,6 @@
           gtag('config', '{{ $site->google_analytics_id }}');
         </script>
     @endif
-
-    @if(!empty($site->custom_header_scripts))
-        {!! $site->custom_header_scripts !!}
-    @endif
 </head>
 <body class="bg-[#fcfdfd] text-[#131416] antialiased selection:bg-slate-900 selection:text-white">
 
@@ -328,10 +324,25 @@
             }
         }
 
+        function recordWhatsappClick() {
+            fetch("{{ route('sites.whatsapp.hit', $site->slug) }}", {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            }).catch(function() {});
+        }
+
         // Auto-track WhatsApp Clicks and Product Ordering
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('a[href*="whatsapp"], a[href*="wa.me"], a[href*="api.whatsapp.com"]').forEach(function(btn) {
                 btn.addEventListener('click', function() {
+                    const href = btn.getAttribute('href') || '';
+                    if (!href.includes('/whatsapp')) {
+                        recordWhatsappClick();
+                    }
                     const card = btn.closest('.menu-item-card, [data-product-price]');
                     let price = 0;
                     let name = 'WhatsApp Inquiry';
@@ -351,6 +362,15 @@
                 trackConversion('Lead', {
                     name: 'Lead Form Submission'
                 });
+            @endif
+
+            @if(session('lead_success') || (isset($errors) && $errors->any()))
+                const feedbackEl = document.querySelector('[data-lead-feedback]') || document.getElementById('contact');
+                if (feedbackEl) {
+                    setTimeout(function() {
+                        feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 120);
+                }
             @endif
         });
     </script>

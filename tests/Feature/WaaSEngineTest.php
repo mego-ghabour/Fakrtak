@@ -26,7 +26,7 @@ class WaaSEngineTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('منصة فكرتي');
-        $response->assertSee('القوالب الحية الـ 10');
+        $response->assertSee('القوالب الحية الـ 11');
         $response->assertSee('دفع لمرة واحدة / تواصل للتفعيل');
         $response->assertSee('اشتراك لمرة واحدة فقط');
         $response->assertDontSee('ر.س / شهرياً');
@@ -362,7 +362,7 @@ class WaaSEngineTest extends TestCase
         $this->assertEquals('2026-12-15', $lead->appointment_date ? $lead->appointment_date->format('Y-m-d') : null);
         $this->assertEquals('الفترة المسائية (4:00 م - 9:30 م)', $lead->appointment_time);
 
-        Mail::assertSent(NewLeadNotification::class, function ($mail) use ($site) {
+        Mail::assertQueued(NewLeadNotification::class, function ($mail) use ($site) {
             return $mail->site->id === $site->id && $mail->lead->name === 'د. خالد المنصور';
         });
     }

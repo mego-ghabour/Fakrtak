@@ -146,12 +146,20 @@
             @endif
             @break
 
+        @case('partners')
+            @include('themes.partials.partners')
+            @break
+
         @case('about')
             @include('themes.partials.about')
             @break
 
         @case('stats')
             @include('themes.partials.stats')
+            @break
+
+        @case('countdown')
+            @include('themes.partials.countdown')
             @break
 
         @case('features')
@@ -374,14 +382,11 @@
                         </div>
 
                         <div class="lg:col-span-7 bg-white text-[#0f2926] p-6 sm:p-8 rounded-2xl space-y-4">
-                            @if(session('lead_success'))
-                                <div class="bg-teal-50 border border-teal-200 text-teal-900 p-4 rounded-xl text-sm font-bold text-center">
-                                    {{ session('lead_success') }}
-                                </div>
-                            @endif
+                            @include('themes.partials.lead_feedback', ['successClass' => 'bg-teal-50 border border-teal-200 text-teal-900'])
 
                             <form action="{{ route('sites.contact', $site->slug) }}" method="POST" class="space-y-4 text-right">
                                 @csrf
+                                <div class="hidden" aria-hidden="true"><input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off"></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-bold text-[#0f2926] mb-1.5">اسم المراجع الكريم <span class="text-rose-600">*</span></label>
@@ -396,11 +401,7 @@
                                 <div>
                                     <label class="block text-xs font-bold text-[#0f2926] mb-1.5">العيادة أو الإجراء المطلوب</label>
                                     <select name="service" class="w-full text-sm bg-[#f3f9f8] border border-[#c4ddd8] rounded-xl px-3.5 py-2.5 text-[#0f2926] focus:outline-none focus:border-primary">
-                                        <option value="تبييض وتنظيف الأسنان">تبييض وتنظيف الأسنان</option>
-                                        <option value="زراعة وتركيبات الأسنان">زراعة وتركيبات الأسنان</option>
-                                        <option value="تقويم الأسنان">تقويم الأسنان</option>
-                                        <option value="علاج الجذور والأعصاب">علاج الجذور والأعصاب</option>
-                                        <option value="كشف واستشارة عامة">كشف واستشارة عامة</option>
+                                        @include('themes.partials.service_options', ['defaults' => ['تبييض وتنظيف الأسنان', 'زراعة وتركيبات الأسنان', 'تقويم الأسنان', 'علاج الجذور والأعصاب', 'كشف واستشارة عامة']])
                                     </select>
                                 </div>
 

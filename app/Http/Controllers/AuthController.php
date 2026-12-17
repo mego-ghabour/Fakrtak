@@ -9,6 +9,7 @@ use App\Services\BusinessActivityManager;
 use App\Services\ThemeManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -69,6 +70,11 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        if ($request->filled('subdomain')) {
+            $normalizedSubdomain = Str::slug((string) $request->input('subdomain'));
+            $request->merge(['subdomain' => $normalizedSubdomain]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
@@ -78,56 +84,69 @@ class AuthController extends Controller
             'business_type' => 'nullable|string|max:50',
             'theme' => 'nullable|string|max:50',
             'custom_activity_name' => 'nullable|string|max:255',
+            'subdomain' => 'nullable|string|min:2|max:80|unique:sites,subdomain|unique:sites,slug',
+        ], [
+            'subdomain.unique' => 'عذراً، رابط الموقع المختار مستخدم بالفعل. يرجى اختيار رابط آخر.',
+            'subdomain.min' => 'يجب أن يحتوي رابط الموقع على حرفين إنجليزيين على الأقل.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-            'password' => Hash::make($validated['password']),
-            'role' => 'tenant_owner',
-        ]);
+        [$user, $site] = DB::transaction(function () use ($request, $validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'password' => Hash::make($validated['password']),
+                'role' => 'tenant_owner',
+            ]);
 
-        // Instant Site Provisioning
-        $activities = BusinessActivityManager::all();
-        $themes = ThemeManager::all();
+            // Instant Site Provisioning
+            $activities = BusinessActivityManager::all();
+            $themes = ThemeManager::all();
 
-        $businessType = $request->input('business_type', $request->input('theme', 'restaurant'));
-        $customActivity = trim((string) $request->input('custom_activity_name'));
+            $businessType = $request->input('business_type', $request->input('theme', 'restaurant'));
+            $customActivity = trim((string) $request->input('custom_activity_name'));
 
-        // Resolve design theme (uncoupled from business activity)
-        $theme = $request->input('theme');
-        if (!$theme || !isset($themes[$theme])) {
-            $theme = $activities[$businessType]['default_theme'] ?? 'corporate';
-        }
-        if (!isset($themes[$theme])) {
-            $theme = 'corporate';
-        }
+            // Resolve design theme (uncoupled from business activity)
+            $theme = $request->input('theme');
+            if (!$theme || !isset($themes[$theme])) {
+                $theme = $activities[$businessType]['default_theme'] ?? 'corporate';
+            }
+            if (!isset($themes[$theme])) {
+                $theme = 'corporate';
+            }
 
-        $businessName = trim($request->input('business_name') ?: ($customActivity ?: $user->name . ' للأعمال'));
-        $slugBase = Str::slug($businessName);
-        if (empty($slugBase) || Site::where('slug', $slugBase)->orWhere('subdomain', $slugBase)->exists()) {
-            $slugBase = 'store-' . rand(100, 9999);
-        }
+            $businessName = trim($request->input('business_name') ?: ($customActivity ?: $user->name . ' للأعمال'));
+            $slugBase = !empty($validated['subdomain']) ? $validated['subdomain'] : Str::slug($businessName);
+            if (empty($slugBase)) {
+                $slugBase = 'store-' . rand(100, 9999);
+            }
+            if (empty($validated['subdomain'])) {
+                while (Site::where('slug', $slugBase)->orWhere('subdomain', $slugBase)->exists()) {
+                    $slugBase = 'store-' . rand(100, 99999);
+                }
+            }
 
-        $site = Site::create([
-            'user_id' => $user->id,
-            'business_name' => $businessName,
-            'business_type' => $businessType,
-            'slug' => $slugBase,
-            'subdomain' => $slugBase,
-            'theme' => $theme,
-            'phone' => $user->phone,
-            'whatsapp' => $user->phone,
-            'primary_color' => $themes[$theme]['primary_color'] ?? '#0f172a',
-            'is_published' => true,
-            'subscription_status' => 'active',
-            'plan' => 'lifetime',
-            'expires_at' => null, // Permanent lifetime activation (one-time subscription)
-        ]);
+            $site = Site::create([
+                'user_id' => $user->id,
+                'business_name' => $businessName,
+                'business_type' => $businessType,
+                'slug' => $slugBase,
+                'subdomain' => $slugBase,
+                'theme' => $theme,
+                'phone' => $user->phone,
+                'whatsapp' => $user->phone,
+                'primary_color' => $themes[$theme]['primary_color'] ?? '#0f172a',
+                'is_published' => true,
+                'subscription_status' => 'active',
+                'plan' => 'lifetime',
+                'expires_at' => null, // Permanent lifetime activation (one-time subscription)
+            ]);
 
-        // Seed 3 specialized starter items for this business activity
-        $this->seedStarterItemsForSite($site, $businessType);
+            // Seed 3 specialized starter items for this business activity
+            $this->seedStarterItemsForSite($site, $businessType);
+
+            return [$user, $site];
+        });
 
         Auth::login($user);
         $request->session()->regenerate();

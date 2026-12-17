@@ -12,7 +12,7 @@ class AICopywriterService
      */
     public static function generate(string $type, string $businessName, string $theme = 'corporate', ?string $extraPrompt = null): string
     {
-        $apiKey = env('GEMINI_API_KEY');
+        $apiKey = config('services.gemini.key');
 
         if (!empty($apiKey)) {
             try {

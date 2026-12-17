@@ -23,6 +23,28 @@ class Lead extends Model
         return $this->appointment_time ? "{$dateStr} ({$this->appointment_time})" : $dateStr;
     }
 
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status ?? 'new') {
+            'new' => 'جديد',
+            'contacted' => 'تم التواصل',
+            'completed' => 'مكتمل',
+            'cancelled' => 'ملغي',
+            default => (string) ($this->status ?? 'جديد'),
+        };
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return match ($this->status ?? 'new') {
+            'new' => 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]',
+            'contacted' => 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]',
+            'completed' => 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]',
+            'cancelled' => 'bg-[#ffedea] text-[#831c1e] border-[#f5c2ba]',
+            default => 'bg-[#f0f4f8] text-[#103040] border-[#e2e8f0]',
+        };
+    }
+
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);

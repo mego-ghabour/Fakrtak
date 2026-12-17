@@ -13,19 +13,19 @@
 
 <div class="space-y-6">
 
-    <!-- Executive KPI Strip (Type-led, 1px dividers, no icon-chips, single data hue #1f6fa8) -->
-    <div class="bg-white border border-[#e2e8f0] rounded-xl overflow-hidden">
+    <!-- Executive KPI Strip (Type-led, 28px figures, 1px dividers) -->
+    <div class="bg-white border border-[#e2e8f0] rounded-2xl overflow-hidden">
         <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#edf2f7]">
             <div class="p-5 space-y-1">
                 <span class="text-xs font-semibold text-[#475b66] block">إجمالي المواقع المنشأة</span>
-                <span class="text-2xl font-bold text-[#103040] tabular-nums block">{{ number_format($totalSites) }}</span>
+                <span class="text-2xl sm:text-[28px] font-extrabold text-[#103040] tabular-nums block leading-tight">{{ number_format($totalSites) }}</span>
                 <span class="text-xs text-[#475b66] block">موقع مسجل بالمنصة</span>
             </div>
 
             <div class="p-5 space-y-1">
                 <span class="text-xs font-semibold text-[#475b66] block">المواقع النشطة حالياً</span>
                 <div class="flex items-baseline gap-2">
-                    <span class="text-2xl font-bold text-[#1f6fa8] tabular-nums">{{ number_format($activeCount) }}</span>
+                    <span class="text-2xl sm:text-[28px] font-extrabold text-[#1f6fa8] tabular-nums leading-tight">{{ number_format($activeCount) }}</span>
                     <span class="text-xs font-semibold text-[#047857] tabular-nums">{{ $activeRate }}%</span>
                 </div>
                 <div class="w-full h-1.5 bg-[#e6ecf2] rounded-full overflow-hidden mt-1">
@@ -34,18 +34,59 @@
             </div>
 
             <div class="p-5 space-y-1">
-                <span class="text-xs font-semibold text-[#475b66] block">المواقع المجمدة (معلقة)</span>
-                <span class="text-2xl font-bold {{ $suspendedCount > 0 ? 'text-[#c25700]' : 'text-[#103040]' }} tabular-nums block">{{ number_format($suspendedCount) }}</span>
-                <span class="text-xs text-[#475b66] block">{{ $suspendedCount === 0 ? 'جميع المواقع تعمل' : 'تحتاج مراجعة أو تفعيل' }}</span>
+                <span class="text-xs font-semibold text-[#475b66] block">المواقع المجمدة / المنتهية</span>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-2xl sm:text-[28px] font-extrabold {{ ($suspendedCount + ($expiringSites ?? 0)) > 0 ? 'text-[#c25700]' : 'text-[#103040]' }} tabular-nums leading-tight">{{ number_format($suspendedCount) }}</span>
+                    @if(($expiringSites ?? 0) > 0)
+                        <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#fffbeb] text-[#92400e] border border-[#fde68a] tabular-nums">{{ $expiringSites }} ينتهي قريباً</span>
+                    @endif
+                </div>
+                <span class="text-xs text-[#475b66] block">{{ $suspendedCount === 0 ? 'جميع المواقع تعمل بنشاط' : 'تحتاج مراجعة أو تفعيل' }}</span>
             </div>
 
             <div class="p-5 space-y-1">
-                <span class="text-xs font-semibold text-[#475b66] block">الثيمات الحية في المنصة</span>
-                <span class="text-2xl font-bold text-[#103040] tabular-nums block">{{ count($themes) }}</span>
-                <a href="#themes-catalog" class="text-xs font-semibold text-[#1f6fa8] hover:text-[#103040] inline-block">استعراض الكتالوج &larr;</a>
+                <span class="text-xs font-semibold text-[#475b66] block">تفاعل المنصة الكلي</span>
+                <div class="flex items-baseline gap-2.5">
+                    <span class="text-2xl sm:text-[28px] font-extrabold text-[#103040] tabular-nums leading-tight">{{ number_format($totalViews ?? 0) }}</span>
+                    <span class="text-xs font-semibold text-[#1f6fa8] tabular-nums">{{ number_format($totalLeads ?? 0) }} طلب</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-[#475b66]">
+                    <span>زيارة عبر {{ count($themes) }} ثيم</span>
+                    <a href="#themes-catalog" class="font-semibold text-[#1f6fa8] hover:text-[#103040]">الثيمات &larr;</a>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- 7-Day Platform Pulse Strip -->
+    @if(!empty($platformDailySeries))
+        @php
+            $maxAdminDay = max(1, ...array_map(fn ($d) => $d['views'] + $d['whatsapp_clicks'] + $d['leads_count'], $platformDailySeries));
+        @endphp
+        <div class="bg-white border border-[#e2e8f0] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1 shrink-0">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-xs font-bold text-[#103040]">نبض المنصة (آخر 7 أيام)</h2>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f0f4f8] text-[#103040] tabular-nums">{{ number_format($views7d ?? 0) }} زيارة</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#e0f2fe] text-[#0369a1] tabular-nums">{{ number_format($leads7d ?? 0) }} طلب</span>
+                </div>
+                <p class="text-[11px] text-[#475b66]">إجمالي الزيارات والتفاعلات المسجلة يومياً عبر جميع مواقع المنصة.</p>
+            </div>
+
+            <div class="flex-1 grid grid-cols-7 gap-2 items-end h-16 max-w-2xl">
+                @foreach($platformDailySeries as $day)
+                    @php
+                        $dayTotal = $day['views'] + $day['whatsapp_clicks'] + $day['leads_count'];
+                        $hPct = $dayTotal > 0 ? max(14, round(($dayTotal / $maxAdminDay) * 100)) : 8;
+                    @endphp
+                    <div class="group flex flex-col items-center gap-1 h-full justify-end" title="{{ $day['date'] }}: {{ $day['views'] }} زيارة، {{ $day['whatsapp_clicks'] }} واتساب، {{ $day['leads_count'] }} طلب">
+                        <div class="w-full max-w-[28px] rounded-t-md transition-all {{ $dayTotal > 0 ? 'bg-[#1f6fa8] group-hover:bg-[#103040]' : 'bg-[#e6ecf2]' }}" style="height: {{ $hPct }}%"></div>
+                        <span class="text-[10px] text-[#475b66] tabular-nums dir-ltr">{{ $day['label'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Search, Filter & View Switcher Toolbar -->
     <div class="bg-[#f5f7fa] border border-[#e2e8f0] rounded-xl p-3.5">
@@ -126,14 +167,13 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-right text-xs">
                     <thead>
-                        <tr class="border-b border-[#edf2f7] text-[#475b66]">
-                            <th class="py-3 px-4 font-semibold">الموقع والنطاق</th>
-                            <th class="py-3 px-4 font-semibold">العميل المالك</th>
-                            <th class="py-3 px-4 font-semibold">النشاط</th>
-                            <th class="py-3 px-4 font-semibold">القالب (تبديل سريع)</th>
-                            <th class="py-3 px-4 font-semibold text-left">الزيارات</th>
-                            <th class="py-3 px-4 font-semibold">الحالة</th>
-                            <th class="py-3 px-4 font-semibold text-left">إجراءات</th>
+                        <tr class="border-b border-[#edf2f7] text-[#475b66] bg-[#f8fafc]">
+                            <th class="py-3 px-3 font-semibold">الموقع والمالك</th>
+                            <th class="py-3 px-3 font-semibold">النشاط</th>
+                            <th class="py-3 px-3 font-semibold">القالب (تبديل فوري)</th>
+                            <th class="py-3 px-3 font-semibold text-center">الزيارات / الطلبات</th>
+                            <th class="py-3 px-3 font-semibold">الحالة</th>
+                            <th class="py-3 px-3 font-semibold text-left">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#edf2f7]">
@@ -141,67 +181,77 @@
                             @php
                                 $themeInfo = $themes[$site->theme] ?? [
                                     'name' => $site->theme,
+                                    'style_name' => $site->theme,
                                     'category' => 'عام',
                                     'primary_color' => $site->primary_color ?? '#103040'
                                 ];
                                 $sub = $site->subscription_info;
                                 $domainText = $site->display_url;
                             @endphp
-                            <tr class="hover:bg-[#f5f7fa] transition">
-                                <td class="py-3 px-4 min-w-[220px]">
-                                    <div class="flex items-start gap-2.5">
-                                        <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background-color: {{ $site->primary_color ?? $themeInfo['primary_color'] }}"></span>
+                            <tr class="hover:bg-[#f8fafc] transition">
+                                <td class="py-3 px-3 max-w-[260px]">
+                                    <div class="flex items-center gap-2.5">
+                                        @if($site->logo_url)
+                                            <img src="{{ $site->logo_url }}" alt="{{ $site->business_name }}" class="w-8 h-8 rounded-lg object-cover border border-[#e2e8f0] shrink-0 bg-white">
+                                        @else
+                                            <div class="w-8 h-8 rounded-lg text-white font-bold text-xs flex items-center justify-center shrink-0" style="background-color: {{ $site->primary_color ?? $themeInfo['primary_color'] }}">
+                                                {{ mb_substr($site->business_name, 0, 1) }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0">
-                                            <a href="{{ route('sites.edit', $site->id) }}" class="font-bold text-[#103040] hover:text-[#1f6fa8] block truncate max-w-[230px]" title="{{ $site->business_name }}">
+                                            <a href="{{ route('sites.edit', $site->id) }}" class="font-bold text-[#103040] hover:text-[#1f6fa8] block truncate max-w-[205px]" title="{{ $site->business_name }}">
                                                 {{ $site->business_name }}
                                             </a>
-                                            <div class="flex items-center gap-2 mt-0.5">
-                                                <span class="text-xs text-[#475b66] dir-ltr truncate max-w-[180px]">{{ $domainText }}</span>
-                                                <button type="button" onclick="copyAdminDomain('{{ $site->public_url }}')" class="text-[#475b66] hover:text-[#1f6fa8]" title="نسخ رابط الموقع" aria-label="نسخ رابط الموقع">
+                                            <div class="flex items-center gap-1.5 mt-0.5">
+                                                <span class="text-[11px] text-[#475b66] dir-ltr truncate max-w-[155px]">{{ $domainText }}</span>
+                                                <button type="button" onclick="copyAdminDomain('{{ $site->public_url }}')" class="text-[#475b66] hover:text-[#1f6fa8] shrink-0" title="نسخ رابط الموقع" aria-label="نسخ رابط الموقع">
                                                     <i class="fa-regular fa-copy text-[11px]"></i>
                                                 </button>
                                             </div>
-                                            @if($site->custom_domain)
-                                                <span class="text-[11px] text-[#047857] dir-ltr font-semibold block">{{ $site->custom_domain }}</span>
-                                            @endif
+                                            <div class="flex items-center gap-2 mt-0.5 text-[11px] text-[#475b66]">
+                                                <span class="truncate max-w-[130px]">المالك: <strong class="text-[#103040] font-medium">{{ $site->owner->name ?? 'المدير' }}</strong></span>
+                                                @if($site->custom_domain)
+                                                    <span class="text-[#047857] dir-ltr font-semibold truncate max-w-[105px]">{{ $site->custom_domain }}</span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
 
-                                <td class="py-3 px-4 text-[#103040] font-medium whitespace-nowrap">
-                                    {{ $site->owner->name ?? 'المدير' }}
+                                <td class="py-3 px-3 text-[#475b66] max-w-[135px]">
+                                    <span class="block truncate" title="{{ $site->business_type_name }}">{{ $site->business_type_name }}</span>
                                 </td>
 
-                                <td class="py-3 px-4 text-[#475b66] max-w-[160px] truncate" title="{{ $site->business_type_name }}">
-                                    {{ $site->business_type_name }}
+                                <td class="py-3 px-3">
+                                    <select aria-label="تبديل قالب {{ $site->business_name }}"
+                                            data-switch-url="{{ route('sites.switch-theme', [$site->id, 'PLACEHOLDER']) }}"
+                                            onchange="switchAdminSiteTheme(this)"
+                                            class="text-xs bg-white border border-[#cbd5e1] text-[#103040] py-1.5 px-2 rounded-lg w-[140px]">
+                                        @foreach($themes as $tKey => $tVal)
+                                            <option value="{{ $tKey }}" {{ $site->theme == $tKey ? 'selected' : '' }}>
+                                                {{ $tVal['style_name'] ?? $tVal['name'] }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </td>
 
-                                <td class="py-3 px-4">
-                                    <form action="{{ route('sites.switch-theme', [$site->id, 'PLACEHOLDER']) }}" method="POST" class="inline">
-                                        @csrf
-                                        <select aria-label="تبديل قالب {{ $site->business_name }}" onchange="if(this.value){ this.form.action = this.form.action.replace('PLACEHOLDER', this.value); this.form.submit(); }" class="text-xs bg-white border border-[#cbd5e1] text-[#103040] py-1.5 px-2 rounded-lg max-w-[165px]">
-                                            @foreach($themes as $tKey => $tVal)
-                                                <option value="{{ $tKey }}" {{ $site->theme == $tKey ? 'selected' : '' }}>
-                                                    {{ $tVal['name'] }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </form>
+                                <td class="py-3 px-3 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-2 tabular-nums">
+                                        <span class="font-bold text-[#103040]" title="إجمالي الزيارات">{{ number_format($site->views_count ?? 0) }}</span>
+                                        <span class="text-[#cbd5e1]">/</span>
+                                        <span class="font-semibold {{ ($site->leads_count ?? 0) > 0 ? 'text-[#1f6fa8]' : 'text-[#475b66]' }}" title="إجمالي الطلبات">{{ number_format($site->leads_count ?? 0) }}</span>
+                                    </div>
                                 </td>
 
-                                <td class="py-3 px-4 text-left font-semibold text-[#103040] tabular-nums whitespace-nowrap">
-                                    {{ number_format($site->views_count ?? 0) }}
-                                </td>
-
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="py-3 px-3 whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md border {{ $sub['bg'] }}">
+                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border {{ $sub['bg'] }}">
                                             {{ $sub['label'] }}
                                         </span>
                                         <form action="{{ route('sites.toggle-status', $site->id) }}" method="POST" class="inline">
                                             @csrf
                                             <button type="submit"
-                                                    class="text-xs font-semibold px-2 py-0.5 rounded-md border transition {{ $site->isSuspended() ? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' : 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]' }}"
+                                                    class="text-[11px] font-semibold px-2 py-0.5 rounded-md border transition {{ $site->isSuspended() ? 'bg-[#dcfae5] text-[#04250e] border-[#a7f3d0]' : 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]' }}"
                                                     title="{{ $site->isSuspended() ? 'تفعيل الموقع' : 'تجميد الموقع مؤقتاً' }}">
                                                 {{ $site->isSuspended() ? 'تفعيل' : 'تجميد' }}
                                             </button>
@@ -209,11 +259,11 @@
                                     </div>
                                 </td>
 
-                                <td class="py-3 px-4 text-left whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td class="py-3 px-3 text-left whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1">
                                         <a href="{{ route('sites.show', $site->slug) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f5f7fa] border border-[#e2e8f0] hover:border-[#1f6fa8] text-[#103040] font-semibold transition" title="زيارة الموقع">
                                             <span>معاينة</span>
-                                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                                         </a>
                                         <a href="{{ route('sites.edit', $site->id) }}" class="p-1.5 text-[#475b66] hover:text-[#103040] hover:bg-[#e6ecf2] rounded-lg transition" title="تعديل بيانات الموقع" aria-label="تعديل">
                                             <i class="fa-solid fa-pen-to-square"></i>
@@ -446,6 +496,34 @@
         navigator.clipboard.writeText(url).then(() => {
             if (typeof showAdminToast === 'function') showAdminToast('تم نسخ رابط الموقع بنجاح');
         });
+    }
+
+    async function switchAdminSiteTheme(selectEl) {
+        const theme = selectEl.value;
+        const urlTemplate = selectEl.getAttribute('data-switch-url');
+        if (!theme || !urlTemplate) return;
+        const url = urlTemplate.replace('PLACEHOLDER', encodeURIComponent(theme));
+        selectEl.disabled = true;
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                if (typeof showAdminToast === 'function') showAdminToast(data.message || 'تم تغيير القالب بنجاح');
+            } else {
+                if (typeof showAdminToast === 'function') showAdminToast('تعذر تغيير القالب، حاول مرة أخرى', 'error');
+            }
+        } catch (e) {
+            if (typeof showAdminToast === 'function') showAdminToast('حدث خطأ في الاتصال أثناء تغيير القالب', 'error');
+        } finally {
+            selectEl.disabled = false;
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function() {

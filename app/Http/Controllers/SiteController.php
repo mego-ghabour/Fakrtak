@@ -6,12 +6,14 @@ use App\Mail\NewLeadNotification;
 use App\Models\Lead;
 use App\Models\Page;
 use App\Models\Site;
+use App\Models\SiteDailyStat;
 use App\Services\BusinessActivityManager;
 use App\Services\ThemeManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SiteController extends Controller
 {
@@ -20,7 +22,7 @@ class SiteController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Site::with('owner')->latest();
+        $query = Site::with('owner')->withCount('leads')->latest();
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -54,8 +56,44 @@ class SiteController extends Controller
         $totalSites = Site::count();
         $activeSites = Site::where('subscription_status', 'active')->count();
         $suspendedSites = Site::whereIn('subscription_status', ['suspended', 'expired'])->count();
+        $totalViews = (int) Site::sum('views_count');
+        $totalLeads = Lead::count();
+        $expiringSites = Site::where('subscription_status', 'active')
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now()->addDays(7))
+            ->count();
 
-        return view('dashboard.index', compact('sites', 'themes', 'activities', 'totalSites', 'activeSites', 'suspendedSites'));
+        // 7-Day Platform Activity Series
+        $sevenDaysAgo = now()->subDays(6)->toDateString();
+        $rawDaily = SiteDailyStat::where('date', '>=', $sevenDaysAgo)
+            ->selectRaw('date, SUM(views) as views, SUM(whatsapp_clicks) as whatsapp_clicks, SUM(leads_count) as leads_count')
+            ->groupBy('date')
+            ->orderBy('date')
+            ->get()
+            ->keyBy(fn ($row) => substr((string) $row->date, 0, 10));
+
+        $platformDailySeries = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = now()->subDays($i);
+            $key = $d->toDateString();
+            $row = $rawDaily->get($key);
+            $platformDailySeries[] = [
+                'date' => $key,
+                'label' => $d->format('m/d'),
+                'views' => (int) ($row->views ?? 0),
+                'whatsapp_clicks' => (int) ($row->whatsapp_clicks ?? 0),
+                'leads_count' => (int) ($row->leads_count ?? 0),
+            ];
+        }
+        $views7d = array_sum(array_column($platformDailySeries, 'views'));
+        $leads7d = array_sum(array_column($platformDailySeries, 'leads_count'));
+
+        return view('dashboard.index', compact(
+            'sites', 'themes', 'activities',
+            'totalSites', 'activeSites', 'suspendedSites',
+            'totalViews', 'totalLeads', 'expiringSites',
+            'platformDailySeries', 'views7d', 'leads7d'
+        ));
     }
 
     /**
@@ -76,12 +114,19 @@ class SiteController extends Controller
      */
     public function store(Request $request)
     {
+        if ($request->filled('slug')) {
+            $request->merge(['slug' => Str::slug((string) $request->input('slug'))]);
+        }
+        if ($request->filled('subdomain')) {
+            $request->merge(['subdomain' => Str::slug((string) $request->input('subdomain'))]);
+        }
+
         $validated = $request->validate([
             'business_name' => 'required|string|max:255',
-            'business_type' => 'nullable|string|max:50',
+            'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
             'slug' => 'nullable|string|max:100|unique:sites,slug',
             'subdomain' => 'nullable|string|max:100|unique:sites,subdomain',
-            'theme' => 'required|string',
+            'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
             'tagline' => 'nullable|string|max:500',
             'hero_badge' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string',
@@ -189,13 +234,23 @@ class SiteController extends Controller
      */
     public function update(Request $request, Site $site)
     {
+        $normalizedSlug = Str::slug((string) $request->input('slug', $site->slug));
+        $normalizedSubdomain = $request->filled('subdomain')
+            ? Str::slug((string) $request->input('subdomain'))
+            : $normalizedSlug;
+
+        $request->merge([
+            'slug' => $normalizedSlug,
+            'subdomain' => $normalizedSubdomain,
+        ]);
+
         $validated = $request->validate([
             'business_name' => 'required|string|max:255',
-            'business_type' => 'nullable|string|max:50',
+            'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
             'slug' => 'required|string|max:100|unique:sites,slug,' . $site->id,
             'subdomain' => 'nullable|string|max:100|unique:sites,subdomain,' . $site->id,
             'custom_domain' => 'nullable|string|max:255|unique:sites,custom_domain,' . $site->id,
-            'theme' => 'required|string',
+            'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
             'tagline' => 'nullable|string|max:500',
             'hero_badge' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string',
@@ -225,8 +280,6 @@ class SiteController extends Controller
             'expires_at' => 'nullable|date',
         ]);
 
-        $validated['slug'] = Str::slug($validated['slug']);
-        $validated['subdomain'] = Str::slug($validated['subdomain'] ?? $validated['slug']);
         $validated['is_published'] = $request->boolean('is_published', true);
 
         if (!empty($validated['custom_domain'])) {
@@ -234,19 +287,23 @@ class SiteController extends Controller
         }
 
         if ($request->boolean('remove_logo')) {
+            Site::deleteLocalAsset($site->logo);
             $validated['logo'] = null;
         }
         if ($request->hasFile('logo_file')) {
+            Site::deleteLocalAsset($site->logo);
             $path = $request->file('logo_file')->store('uploads/logos', 'public');
             $validated['logo'] = $path;
         }
 
         if ($request->hasFile('favicon_file')) {
+            Site::deleteLocalAsset($site->favicon);
             $path = $request->file('favicon_file')->store('uploads/favicons', 'public');
             $validated['favicon'] = $path;
         }
 
         if ($request->hasFile('hero_image_file')) {
+            Site::deleteLocalAsset($site->hero_image);
             $path = $request->file('hero_image_file')->store('uploads/heroes', 'public');
             $validated['hero_image'] = $path;
         }
@@ -293,11 +350,25 @@ class SiteController extends Controller
     /**
      * Switch theme directly
      */
-    public function switchTheme(Site $site, string $theme)
+    public function switchTheme(Request $request, Site $site, string $theme)
     {
         if (array_key_exists($theme, ThemeManager::all())) {
             $site->update(['theme' => $theme]);
         }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'theme' => $site->theme,
+                'theme_name' => ThemeManager::getName($site->theme),
+                'message' => "تم تغيير قالب «{$site->business_name}» بنجاح!",
+            ]);
+        }
+
+        if ($request->boolean('stay')) {
+            return back()->with('success', "تم تغيير قالب موقع «{$site->business_name}» بنجاح!");
+        }
+
         return redirect()->route('sites.show', $site->slug)->with('success', 'تم تغيير الثيم بنجاح!');
     }
 
@@ -340,17 +411,20 @@ class SiteController extends Controller
     {
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
         
-        $sessionKey = 'viewed_site_' . $site->id;
-        if (!session()->has($sessionKey)) {
-            $site->increment('views_count');
-            session()->put($sessionKey, true);
-        }
-
         $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
-        if (($site->isSuspended() || !$site->is_published) && !$canBypass && !request()->has('preview_admin')) {
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
             return response()->view('themes.suspended', compact('site'));
         }
 
+        $sessionKey = 'viewed_site_' . $site->id;
+        if (!session()->has($sessionKey)) {
+            $site->increment('views_count');
+            $site->recordDailyStat('views');
+            session()->put($sessionKey, true);
+        }
+
+        $site->load(['availableProducts', 'publishedPages']);
+        $site->availableProducts->each->setRelation('site', $site);
         $viewName = ThemeManager::getView($site->theme);
         $allThemes = ThemeManager::all();
 
@@ -365,7 +439,7 @@ class SiteController extends Controller
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
 
         $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
-        if (($site->isSuspended() || !$site->is_published) && !$canBypass && !request()->has('preview_admin')) {
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
             return response()->view('themes.suspended', compact('site'));
         }
 
@@ -381,6 +455,16 @@ class SiteController extends Controller
     public function submitLead(Request $request, $slug)
     {
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
+            abort(403, 'هذا الموقع متوقف حالياً عن استقبال الطلبات.');
+        }
+
+        // Silent Honeypot Anti-Spam Trap (hidden field filled only by bots)
+        if ($request->filled('website_hp')) {
+            return back()->with('lead_success', 'شكراً لتواصلك معنا! تم استلام رسالتك بنجاح.');
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -406,6 +490,8 @@ class SiteController extends Controller
             'status' => 'new',
         ]);
 
+        $site->recordDailyStat('leads_count');
+
         // Send Instant Email Notification to Merchant / Site Owner
         try {
             $ownerEmail = $site->owner?->email ?? $site->email;
@@ -425,9 +511,41 @@ class SiteController extends Controller
     public function trackWhatsapp($slug)
     {
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
-        $site->increment('whatsapp_clicks');
 
-        return redirect()->away($site->whatsapp_url ?? '/site/' . $site->slug);
+        $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
+            return response()->view('themes.suspended', compact('site'));
+        }
+
+        $whatsappUrl = $site->whatsapp_url;
+        if (empty($whatsappUrl)) {
+            return redirect()->route('sites.show', $site->slug);
+        }
+
+        $site->increment('whatsapp_clicks');
+        $site->recordDailyStat('whatsapp_clicks');
+
+        return redirect()->away($whatsappUrl);
+    }
+
+    /**
+     * Record WhatsApp click asynchronously (beacon) from direct wa.me / product links
+     */
+    public function trackWhatsappHit($slug)
+    {
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
+            return response()->noContent(403);
+        }
+
+        if (!empty($site->clean_whatsapp)) {
+            $site->increment('whatsapp_clicks');
+            $site->recordDailyStat('whatsapp_clicks');
+        }
+
+        return response()->noContent();
     }
 
     /**
@@ -457,7 +575,14 @@ class SiteController extends Controller
                 ['loc' => route('register'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
             ];
 
-            $publicSites = Site::where('is_published', true)->where('subscription_status', 'active')->latest()->take(100)->get();
+            $publicSites = Site::where('is_published', true)
+                ->where('subscription_status', 'active')
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->latest()
+                ->take(500)
+                ->get();
             foreach ($publicSites as $site) {
                 $urls[] = [
                     'loc' => $site->public_url,
