@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Models\Order;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Site;
+use App\Models\SiteTrafficSource;
 use App\Services\AICopywriterService;
 use App\Services\BusinessActivityManager;
 use App\Services\ThemeManager;
@@ -30,8 +32,11 @@ class PortalController extends Controller
         $activities = BusinessActivityManager::all();
         $leadStatusFilter = $request->query('lead_status', 'all');
         $leadSearch = trim((string) $request->query('lead_search', ''));
+        $orderStatusFilter = $request->query('order_status', 'all');
+        $orderSearch = trim((string) $request->query('order_search', ''));
 
         if ($site) {
+            $site->loadMissing('publishedPages');
             $leadsQuery = $site->leads();
             if (in_array($leadStatusFilter, ['new', 'contacted', 'completed', 'cancelled'], true)) {
                 $leadsQuery->where('status', $leadStatusFilter);
@@ -46,27 +51,75 @@ class PortalController extends Controller
                 });
             }
             $leads = $leadsQuery->paginate(10)->withQueryString();
-            $recentLeads = $site->leads()->limit(5)->get();
+            $recentLeads = ($leadStatusFilter === 'all' && $leadSearch === '' && $leads->currentPage() === 1)
+                ? $leads->getCollection()->take(5)
+                : $site->leads()->limit(5)->get();
+
+            $ordersQuery = $site->orders();
+            if (array_key_exists($orderStatusFilter, Order::STATUSES)) {
+                $ordersQuery->where('status', $orderStatusFilter);
+            }
+            if ($orderSearch !== '') {
+                $ordersQuery->where(function ($q) use ($orderSearch) {
+                    $q->where('order_number', 'like', "%{$orderSearch}%")
+                        ->orWhere('customer_name', 'like', "%{$orderSearch}%")
+                        ->orWhere('customer_phone', 'like', "%{$orderSearch}%")
+                        ->orWhere('coupon_code', 'like', "%{$orderSearch}%");
+                });
+            }
+            $orders = $ordersQuery->paginate(15, ['*'], 'orders_page')->withQueryString();
         } else {
             $leads = collect();
             $recentLeads = collect();
+            $orders = collect();
         }
 
         $pages = $site ? $site->pages()->latest()->get() : collect();
         $products = $site ? $site->products : collect();
-        $totalLeadsCount = $site ? $site->leads()->count() : 0;
-        $newLeadsCount = $site ? $site->leads()->where('status', 'new')->count() : 0;
+
+        $rawLeadCounts = $site
+            ? $site->leads()->reorder()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
+            : collect();
+        $newLeadsCount = (int) ($rawLeadCounts['new'] ?? 0);
+        $contactedLeadsCount = (int) ($rawLeadCounts['contacted'] ?? 0);
+        $completedLeadsCount = (int) ($rawLeadCounts['completed'] ?? 0);
+        $cancelledLeadsCount = (int) ($rawLeadCounts['cancelled'] ?? 0);
+        $totalLeadsCount = $site ? (int) $rawLeadCounts->sum() : 0;
         $leadStatusCounts = [
             'all' => $totalLeadsCount,
             'new' => $newLeadsCount,
-            'contacted' => $site ? $site->leads()->where('status', 'contacted')->count() : 0,
-            'completed' => $site ? $site->leads()->where('status', 'completed')->count() : 0,
-            'cancelled' => $site ? $site->leads()->where('status', 'cancelled')->count() : 0,
+            'contacted' => $contactedLeadsCount,
+            'completed' => $completedLeadsCount,
+            'cancelled' => $cancelledLeadsCount,
         ];
 
-        // 14-Day Daily Analytics Series & Top Requested Services
+        $rawOrderStats = $site
+            ? $site->orders()->reorder()->selectRaw('status, COUNT(*) as total_count, COALESCE(SUM(total), 0) as total_sum')->groupBy('status')->get()->keyBy('status')
+            : collect();
+        $newOrdersCount = (int) ($rawOrderStats->get('new')->total_count ?? 0);
+        $confirmedOrdersCount = (int) ($rawOrderStats->get('confirmed')->total_count ?? 0);
+        $preparingOrdersCount = (int) ($rawOrderStats->get('preparing')->total_count ?? 0);
+        $deliveredOrdersCount = (int) ($rawOrderStats->get('delivered')->total_count ?? 0);
+        $cancelledOrdersCount = (int) ($rawOrderStats->get('cancelled')->total_count ?? 0);
+        $totalOrdersCount = $newOrdersCount + $confirmedOrdersCount + $preparingOrdersCount + $deliveredOrdersCount + $cancelledOrdersCount;
+        $orderStatusCounts = [
+            'all' => $totalOrdersCount,
+            'new' => $newOrdersCount,
+            'confirmed' => $confirmedOrdersCount,
+            'preparing' => $preparingOrdersCount,
+            'delivered' => $deliveredOrdersCount,
+            'cancelled' => $cancelledOrdersCount,
+        ];
+        $ordersRevenue = round((float) $rawOrderStats->toBase()->filter(fn ($row, $status) => $status !== 'cancelled')->sum('total_sum'), 2);
+        $activeOrdersCount = max(0, $totalOrdersCount - $cancelledOrdersCount);
+        $avgOrderValue = $activeOrdersCount > 0 ? round($ordersRevenue / $activeOrdersCount, 2) : 0.0;
+
+        // 14-Day Daily Analytics Series, Top Requested Services & 30-Day UTM Traffic Sources
         $dailySeries = [];
         $topServices = collect();
+        $trafficSources = collect();
+        $topCampaigns = collect();
+        $trafficTotalVisits = 0;
         if ($site) {
             $startDate = now()->subDays(13)->toDateString();
             $statsByDate = $site->dailyStats()
@@ -95,6 +148,25 @@ class PortalController extends Controller
                 ->orderByDesc('total')
                 ->limit(5)
                 ->get();
+
+            $utmStart = now()->subDays(29)->toDateString();
+            $trafficSources = SiteTrafficSource::where('site_id', $site->id)
+                ->where('date', '>=', $utmStart)
+                ->selectRaw('source, SUM(visits) as visits, SUM(orders_count) as orders_count, SUM(leads_count) as leads_count, SUM(revenue) as revenue')
+                ->groupBy('source')
+                ->orderByDesc('visits')
+                ->limit(8)
+                ->get();
+            $trafficTotalVisits = (int) $trafficSources->sum('visits');
+
+            $topCampaigns = SiteTrafficSource::where('site_id', $site->id)
+                ->where('date', '>=', $utmStart)
+                ->where('campaign', '!=', '')
+                ->selectRaw('campaign, source, SUM(visits) as visits, SUM(orders_count) as orders_count, SUM(leads_count) as leads_count, SUM(revenue) as revenue')
+                ->groupBy('campaign', 'source')
+                ->orderByDesc('visits')
+                ->limit(5)
+                ->get();
         }
 
         return view('tenant.dashboard', compact(
@@ -102,7 +174,10 @@ class PortalController extends Controller
             'leads', 'recentLeads', 'pages', 'products',
             'totalLeadsCount', 'newLeadsCount', 'leadStatusCounts',
             'leadStatusFilter', 'leadSearch',
-            'dailySeries', 'topServices'
+            'orders', 'totalOrdersCount', 'newOrdersCount', 'orderStatusCounts',
+            'orderStatusFilter', 'orderSearch', 'ordersRevenue', 'avgOrderValue',
+            'dailySeries', 'topServices',
+            'trafficSources', 'topCampaigns', 'trafficTotalVisits'
         ));
     }
 
@@ -122,8 +197,9 @@ class PortalController extends Controller
         $activities = BusinessActivityManager::all();
         $currentTheme = ThemeManager::get($site->theme);
         $products = $site->products;
+        $customSections = $site->custom_sections;
 
-        return view('tenant.editor', compact('user', 'site', 'themes', 'activities', 'currentTheme', 'products'));
+        return view('tenant.editor', compact('user', 'site', 'themes', 'activities', 'currentTheme', 'products', 'customSections'));
     }
 
     /**
@@ -227,10 +303,13 @@ class PortalController extends Controller
             'snapchat_pixel_id' => 'nullable|string|max:100',
             'tiktok_pixel_id' => 'nullable|string|max:100',
             'google_analytics_id' => 'nullable|string|max:100',
-            // WhatsApp / OpenGraph Social Preview
+            // WhatsApp / OpenGraph Social Preview & SEO
             'og_title' => 'nullable|string|max:255',
             'og_description' => 'nullable|string|max:1000',
             'og_image_file' => 'nullable|image|max:5120',
+            'seo_keywords' => 'nullable|string|max:500',
+            'google_site_verification' => 'nullable|string|max:255',
+            'seo_indexable' => 'nullable|boolean',
             // Gallery files
             'gallery_files' => 'nullable|array',
             'gallery_files.*' => 'image|max:5120',
@@ -263,6 +342,20 @@ class PortalController extends Controller
                 $cleaned = preg_replace('/[^A-Za-z0-9_-]/', '', trim($validated[$px]));
                 $validated[$px] = $cleaned !== '' ? $cleaned : null;
             }
+        }
+
+        // Normalize Google Search Console verification token (accept either raw token or pasted <meta> tag)
+        if (array_key_exists('google_site_verification', $validated)) {
+            $rawGsc = trim((string) ($validated['google_site_verification'] ?? ''));
+            if (preg_match('/content=["\']([^"\']+)["\']/i', $rawGsc, $m)) {
+                $rawGsc = trim($m[1]);
+            }
+            $rawGsc = preg_replace('/[^A-Za-z0-9_-]/', '', $rawGsc);
+            $validated['google_site_verification'] = $rawGsc !== '' ? $rawGsc : null;
+        }
+
+        if ($request->has('has_seo_settings')) {
+            $validated['seo_indexable'] = $request->boolean('seo_indexable');
         }
 
         // File uploads (delete old local files when replaced or explicitly removed)
@@ -343,6 +436,43 @@ class PortalController extends Controller
                 'enabled' => $request->boolean('announcement_enabled'),
                 'text' => trim((string) $request->input('announcement_text', '')),
                 'link' => Site::sanitizeNavUrl($request->input('announcement_link', '')) ?? '',
+            ];
+            $customModified = true;
+        }
+
+        if ($request->has('has_commerce_settings')) {
+            $codes = (array) $request->input('coupon_codes', []);
+            $types = (array) $request->input('coupon_types', []);
+            $values = (array) $request->input('coupon_values', []);
+            $actives = (array) $request->input('coupon_actives', []);
+
+            $coupons = [];
+            foreach ($codes as $idx => $rawCode) {
+                $cleanCode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) $rawCode)));
+                $val = (float) ($values[$idx] ?? 0);
+                $type = (($types[$idx] ?? 'percent') === 'fixed') ? 'fixed' : 'percent';
+                if ($cleanCode !== '' && $val > 0) {
+                    $coupons[] = [
+                        'code' => $cleanCode,
+                        'type' => $type,
+                        'value' => $type === 'percent' ? min(100, $val) : $val,
+                        'active' => isset($actives[$idx]) ? ((string) $actives[$idx] !== '0') : true,
+                    ];
+                }
+            }
+
+            $deliveryFee = max(0, (float) $request->input('commerce_delivery_fee', 0));
+            $freeOverRaw = $request->input('commerce_free_delivery_over');
+            $freeOver = ($freeOverRaw !== null && $freeOverRaw !== '' && (float) $freeOverRaw > 0)
+                ? (float) $freeOverRaw
+                : null;
+
+            $currentCustom['commerce'] = [
+                'cart_enabled' => $request->boolean('commerce_cart_enabled'),
+                'delivery_fee' => $deliveryFee,
+                'free_delivery_over' => $freeOver,
+                'currency' => trim((string) $request->input('commerce_currency', 'ر.س')) ?: 'ر.س',
+                'coupons' => $coupons,
             ];
             $customModified = true;
         }
@@ -451,7 +581,7 @@ class PortalController extends Controller
 
         if ($request->has('has_extra_sections_content')) {
             // Stats items
-            if ($request->has('stats_values')) {
+            if ($request->has('stats_present') || $request->has('stats_values')) {
                 $stats = [];
                 $vals = (array) $request->input('stats_values', []);
                 $labels = (array) $request->input('stats_labels', []);
@@ -466,7 +596,7 @@ class PortalController extends Controller
             }
 
             // Process steps
-            if ($request->has('process_titles')) {
+            if ($request->has('process_present') || $request->has('process_titles')) {
                 $process = [];
                 $titles = (array) $request->input('process_titles', []);
                 $descs = (array) $request->input('process_descs', []);
@@ -483,7 +613,7 @@ class PortalController extends Controller
             }
 
             // FAQs
-            if ($request->has('faq_questions')) {
+            if ($request->has('faq_present') || $request->has('faq_questions')) {
                 $faqs = [];
                 $questions = (array) $request->input('faq_questions', []);
                 $answers = (array) $request->input('faq_answers', []);
@@ -559,15 +689,85 @@ class PortalController extends Controller
             $customModified = true;
         }
 
+        if ($request->has('has_custom_sections')) {
+            $oldCustomSections = collect($site->custom_fields['custom_sections'] ?? [])->keyBy('id');
+            $rawSections = (array) $request->input('custom_sections', []);
+            $uploadedFiles = (array) $request->file('custom_section_files', []);
+            $savedSections = [];
+            $keptIds = [];
+
+            foreach ($rawSections as $secInput) {
+                if (!is_array($secInput)) {
+                    continue;
+                }
+                $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($secInput['id'] ?? ''));
+                if ($id === '') {
+                    continue;
+                }
+                $keptIds[] = $id;
+
+                $existing = $oldCustomSections->get($id, []);
+                $imageVal = trim((string) ($secInput['image'] ?? ($existing['image'] ?? '')));
+                if ($imageVal !== '' && preg_match('/^\s*(javascript|data|vbscript):/i', $imageVal)) {
+                    $imageVal = '';
+                }
+
+                $removeImg = !empty($secInput['remove_image']);
+                if ($removeImg) {
+                    Site::deleteLocalAsset($existing['image'] ?? null);
+                    $imageVal = '';
+                }
+
+                if (isset($uploadedFiles[$id]) && $uploadedFiles[$id] && $uploadedFiles[$id]->isValid()) {
+                    Site::deleteLocalAsset($existing['image'] ?? null);
+                    $imageVal = $uploadedFiles[$id]->store('uploads/sections', 'public');
+                }
+
+                $rawBullets = (array) ($secInput['bullets'] ?? []);
+                $cleanBullets = array_values(array_filter(array_map(fn ($b) => trim((string) $b), $rawBullets), fn ($b) => $b !== ''));
+
+                $savedSections[] = [
+                    'id' => $id,
+                    'type' => in_array(($secInput['type'] ?? 'split'), ['split', 'banner', 'video', 'highlights'], true) ? $secInput['type'] : 'split',
+                    'visible' => !empty($secInput['visible']),
+                    'badge' => trim((string) ($secInput['badge'] ?? '')),
+                    'title' => trim((string) ($secInput['title'] ?? '')),
+                    'subtitle' => trim((string) ($secInput['subtitle'] ?? '')),
+                    'content' => trim((string) ($secInput['content'] ?? '')),
+                    'button_text' => trim((string) ($secInput['button_text'] ?? '')),
+                    'button_url' => Site::sanitizeNavUrl($secInput['button_url'] ?? '') ?? '',
+                    'image' => $imageVal,
+                    'video_url' => Site::sanitizeNavUrl($secInput['video_url'] ?? '') ?? '',
+                    'layout' => ($secInput['layout'] ?? 'image_left') === 'image_right' ? 'image_right' : 'image_left',
+                    'theme_style' => in_array(($secInput['theme_style'] ?? 'light'), ['light', 'dark', 'brand'], true) ? $secInput['theme_style'] : 'light',
+                    'bullets' => array_slice($cleanBullets, 0, 4),
+                ];
+            }
+
+            // Clean up uploaded images belonging to deleted custom sections
+            foreach ($oldCustomSections as $oldId => $oldSec) {
+                if (!in_array((string) $oldId, $keptIds, true) && !empty($oldSec['image'])) {
+                    Site::deleteLocalAsset((string) $oldSec['image']);
+                }
+            }
+
+            $currentCustom['custom_sections'] = $savedSections;
+            $customModified = true;
+        }
+
         if ($customModified) {
             $validated['custom_fields'] = $currentCustom;
         }
 
-        // Handle Section Reordering
+        // Handle Section Reordering (Standard sections + custom:* dynamic sections)
         if ($request->has('section_order')) {
             $rawOrder = (array) $request->input('section_order', []);
-            $validKeys = Site::defaultSectionOrder();
-            $filtered = array_values(array_intersect($rawOrder, $validKeys));
+            $customAllowed = array_map(
+                static fn ($sec) => 'custom:' . $sec['id'],
+                (array) ($currentCustom['custom_sections'] ?? [])
+            );
+            $validKeys = array_merge(Site::defaultSectionOrder(), $customAllowed);
+            $filtered = array_values(array_unique(array_intersect($rawOrder, $validKeys)));
             if (!empty($filtered)) {
                 $validated['section_order'] = $filtered;
             }
@@ -707,17 +907,23 @@ class PortalController extends Controller
     public function storePage(Request $request)
     {
         $site = Auth::user()->site;
+        if (!$site) {
+            abort(404);
+        }
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:100',
+            'slug' => 'nullable|string|max:120',
             'content' => 'required|string',
-            'meta_description' => 'nullable|string|max:255',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'seo_keywords' => 'nullable|string|max:500',
         ]);
 
-        $slug = Str::slug($validated['slug'] ?? $validated['title']);
+        $rawSlug = trim((string) ($validated['slug'] ?? '')) !== '' ? $validated['slug'] : $validated['title'];
+        $slug = Str::slug($rawSlug);
         if (empty($slug)) {
-            $slug = 'page-' . rand(100, 999);
+            $slug = 'page-' . substr(md5($validated['title'] . microtime(true)), 0, 6);
         }
 
         $finalSlug = $slug;
@@ -730,9 +936,13 @@ class PortalController extends Controller
         $site->pages()->create([
             'title' => $validated['title'],
             'slug' => $finalSlug,
+            'meta_title' => $validated['meta_title'] ?? null,
             'content' => $validated['content'],
             'meta_description' => $validated['meta_description'] ?? null,
+            'seo_keywords' => $validated['seo_keywords'] ?? null,
             'is_published' => $request->has('is_published') ? $request->boolean('is_published') : true,
+            'show_in_nav' => $request->has('has_page_placement') ? $request->boolean('show_in_nav') : $request->boolean('show_in_nav', true),
+            'show_in_footer' => $request->has('has_page_placement') ? $request->boolean('show_in_footer') : $request->boolean('show_in_footer', true),
         ]);
 
         return redirect()->route('tenant.dashboard')->with('success', 'تمت إضافة الصفحة التعريفية بنجاح!')->with('active_tab', 'pages');
@@ -750,12 +960,15 @@ class PortalController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:100',
+            'slug' => 'nullable|string|max:120',
             'content' => 'required|string',
-            'meta_description' => 'nullable|string|max:255',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'seo_keywords' => 'nullable|string|max:500',
         ]);
 
-        $slug = Str::slug($validated['slug'] ?? $validated['title']);
+        $rawSlug = trim((string) ($validated['slug'] ?? '')) !== '' ? $validated['slug'] : $validated['title'];
+        $slug = Str::slug($rawSlug);
         if (empty($slug)) {
             $slug = $page->slug;
         }
@@ -770,9 +983,13 @@ class PortalController extends Controller
         $page->update([
             'title' => $validated['title'],
             'slug' => $finalSlug,
+            'meta_title' => $validated['meta_title'] ?? null,
             'content' => $validated['content'],
             'meta_description' => $validated['meta_description'] ?? null,
+            'seo_keywords' => $validated['seo_keywords'] ?? null,
             'is_published' => $request->boolean('is_published'),
+            'show_in_nav' => $request->boolean('show_in_nav', $page->show_in_nav ?? true),
+            'show_in_footer' => $request->boolean('show_in_footer', $page->show_in_footer ?? true),
         ]);
 
         return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث الصفحة التعريفية بنجاح!')->with('active_tab', 'pages');
@@ -886,6 +1103,129 @@ class PortalController extends Controller
         }
         $lead->delete();
         return back()->with('success', 'تم حذف الطلب.')->with('active_tab', 'leads');
+    }
+
+    /**
+     * Export Smart Cart Orders to CSV (Excel Compatible UTF-8 BOM)
+     */
+    public function exportOrders()
+    {
+        $site = Auth::user()->site;
+        if (!$site) abort(404);
+
+        $orders = $site->orders()->latest()->get();
+        $fileName = 'orders_' . $site->slug . '_' . date('Y-m-d') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $safeCell = static function ($value): string {
+            $str = (string) ($value ?? '');
+            return preg_match('/^[=+\-@\t\r]/', $str) ? ("'" . $str) : $str;
+        };
+
+        $callback = function () use ($orders, $safeCell) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, ['رقم الطلب', 'العميل', 'الجوال', 'العنوان', 'المنتجات', 'المجموع الفرعي', 'الخصم', 'التوصيل', 'الإجمالي النهائي', 'العملة', 'الكوبون', 'المصدر (UTM)', 'الحالة', 'التاريخ']);
+
+            foreach ($orders as $order) {
+                fputcsv($handle, [
+                    $safeCell($order->order_number),
+                    $safeCell($order->customer_name ?? '-'),
+                    $safeCell($order->customer_phone ?? '-'),
+                    $safeCell($order->customer_address ?? '-'),
+                    $safeCell($order->items_summary),
+                    $order->subtotal,
+                    $order->discount_amount,
+                    $order->delivery_fee,
+                    $order->total,
+                    $safeCell($order->currency ?? 'ر.س'),
+                    $safeCell($order->coupon_code ?? '-'),
+                    $safeCell($order->utm_source ?: 'direct'),
+                    $safeCell($order->status_label),
+                    $order->created_at ? $order->created_at->format('Y-m-d H:i') : '-',
+                ]);
+            }
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Update Smart Cart Order Status
+     */
+    public function updateOrderStatus(Request $request, Order $order)
+    {
+        $site = Auth::user()->site;
+        if (!$site || $order->site_id !== $site->id) {
+            abort(403, 'غير مصرح لك بتعديل هذا الطلب.');
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
+        ]);
+
+        $order->update(['status' => $validated['status']]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            $rawStats = $site->orders()
+                ->reorder()
+                ->selectRaw('status, COUNT(*) as total_count, COALESCE(SUM(total), 0) as total_sum')
+                ->groupBy('status')
+                ->get()
+                ->keyBy('status');
+
+            $newCount = (int) ($rawStats->get('new')->total_count ?? 0);
+            $cancelledCount = (int) ($rawStats->get('cancelled')->total_count ?? 0);
+            $allCount = (int) $rawStats->sum('total_count');
+            $revenue = round((float) $rawStats->toBase()->filter(fn ($row, $status) => $status !== 'cancelled')->sum('total_sum'), 2);
+            $activeCount = max(0, $allCount - $cancelledCount);
+            $avgValue = $activeCount > 0 ? round($revenue / $activeCount, 2) : 0.0;
+
+            return response()->json([
+                'success' => true,
+                'status' => $order->status,
+                'status_label' => $order->status_label,
+                'status_badge_class' => $order->status_badge_class,
+                'new_orders_count' => $newCount,
+                'orders_revenue' => $revenue,
+                'avg_order_value' => $avgValue,
+                'currency' => $site->effective_commerce['currency'] ?? 'ر.س',
+                'status_counts' => [
+                    'all' => $allCount,
+                    'new' => $newCount,
+                    'confirmed' => (int) ($rawStats->get('confirmed')->total_count ?? 0),
+                    'preparing' => (int) ($rawStats->get('preparing')->total_count ?? 0),
+                    'delivered' => (int) ($rawStats->get('delivered')->total_count ?? 0),
+                    'cancelled' => (int) ($rawStats->get('cancelled')->total_count ?? 0),
+                ],
+                'message' => 'تم تحديث حالة الطلب بنجاح.',
+            ]);
+        }
+
+        return back()->with('success', 'تم تحديث حالة الطلب.')->with('active_tab', 'orders');
+    }
+
+    /**
+     * Delete Smart Cart Order
+     */
+    public function destroyOrder(Order $order)
+    {
+        $site = Auth::user()->site;
+        if (!$site || $order->site_id !== $site->id) {
+            abort(403, 'غير مصرح لك بحذف هذا الطلب.');
+        }
+
+        $order->delete();
+        return back()->with('success', 'تم حذف الطلب.')->with('active_tab', 'orders');
     }
 
     /**

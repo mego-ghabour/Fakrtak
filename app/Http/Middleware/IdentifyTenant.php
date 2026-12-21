@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\Site;
 use App\Services\ThemeManager;
@@ -22,12 +23,15 @@ class IdentifyTenant
         $isPlatformRoot = in_array($cleanHost, [$mainDomain, 'localhost', '127.0.0.1'], true);
         $tenant = null;
 
-        // 1. Check Custom Domain match (e.g. www.clientdomain.com or clientdomain.com)
+        // 1. Check Custom Domain match (cached by host to handle high traffic cleanly)
         if (!$isPlatformRoot && !str_ends_with($host, '.' . $mainDomain) && !str_ends_with($host, '.localhost')) {
-            $tenant = Site::where('custom_domain', $host)
-                ->orWhere('custom_domain', $cleanHost)
-                ->orWhere('custom_domain', 'www.' . $cleanHost)
-                ->first();
+            $tenantId = Cache::remember("tenant_host:{$cleanHost}", 120, function () use ($host, $cleanHost) {
+                return Site::where('custom_domain', $host)
+                    ->orWhere('custom_domain', $cleanHost)
+                    ->orWhere('custom_domain', 'www.' . $cleanHost)
+                    ->value('id');
+            });
+            $tenant = $tenantId ? Site::find($tenantId) : null;
         }
 
         // 2. Check Subdomain match (e.g. "dr-noura.localhost" or "dr-noura.fakrtak.com")
@@ -47,9 +51,12 @@ class IdentifyTenant
 
             $ignored = ['www', 'localhost', '127', 'admin', 'app', 'mail', 'api', 'fakrtak', 'fekrty'];
             if ($subdomain && !str_contains($subdomain, '.') && !in_array($subdomain, $ignored, true)) {
-                $tenant = Site::where('subdomain', $subdomain)
-                    ->orWhere('slug', $subdomain)
-                    ->first();
+                $tenantId = Cache::remember("tenant_sub:{$subdomain}", 120, function () use ($subdomain) {
+                    return Site::where('subdomain', $subdomain)
+                        ->orWhere('slug', $subdomain)
+                        ->value('id');
+                });
+                $tenant = $tenantId ? Site::find($tenantId) : null;
             }
         }
 

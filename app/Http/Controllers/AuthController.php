@@ -13,9 +13,56 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+    protected const RESERVED_SUBDOMAINS = [
+        'www', 'admin', 'app', 'api', 'mail', 'localhost', '127', 'fakrtak', 'fekrty', 'refak', 'dashboard', 'login', 'register',
+    ];
+
+    /**
+     * Real-time availability check for site subdomain / slug
+     */
+    public function checkSubdomain(Request $request)
+    {
+        $raw = (string) $request->query('subdomain', '');
+        $normalized = Str::slug($raw);
+
+        if (mb_strlen($normalized) < 2) {
+            return response()->json([
+                'available' => false,
+                'normalized' => $normalized,
+                'message' => 'أدخل حرفين إنجليزيين على الأقل.',
+            ]);
+        }
+
+        if (in_array($normalized, self::RESERVED_SUBDOMAINS, true)) {
+            return response()->json([
+                'available' => false,
+                'normalized' => $normalized,
+                'message' => 'هذا الرابط محجوز للنظام، يرجى اختيار رابط آخر.',
+                'suggestion' => $normalized . '-store',
+            ]);
+        }
+
+        $exists = Site::where('subdomain', $normalized)->orWhere('slug', $normalized)->exists();
+        if ($exists) {
+            $candidate = $normalized . '-' . rand(10, 99);
+            return response()->json([
+                'available' => false,
+                'normalized' => $normalized,
+                'message' => 'الرابط مستخدم بالفعل.',
+                'suggestion' => $candidate,
+            ]);
+        }
+
+        return response()->json([
+            'available' => true,
+            'normalized' => $normalized,
+            'message' => 'الرابط متاح للحجز الفوري ✓',
+        ]);
+    }
     /**
      * Show login form
      */
@@ -40,6 +87,14 @@ class AuthController extends Controller
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
+            if (Auth::user()->is_active === false) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors([
+                    'email' => 'تم تعطيل هذا الحساب مؤقتاً، يرجى التواصل مع الدعم الفني.',
+                ])->onlyInput('email');
+            }
             $request->session()->regenerate();
             return $this->redirectUser(Auth::user());
         }
@@ -84,9 +139,18 @@ class AuthController extends Controller
             'business_type' => 'nullable|string|max:50',
             'theme' => 'nullable|string|max:50',
             'custom_activity_name' => 'nullable|string|max:255',
-            'subdomain' => 'nullable|string|min:2|max:80|unique:sites,subdomain|unique:sites,slug',
+            'subdomain' => [
+                'nullable',
+                'string',
+                'min:2',
+                'max:80',
+                Rule::notIn(self::RESERVED_SUBDOMAINS),
+                'unique:sites,subdomain',
+                'unique:sites,slug',
+            ],
         ], [
             'subdomain.unique' => 'عذراً، رابط الموقع المختار مستخدم بالفعل. يرجى اختيار رابط آخر.',
+            'subdomain.not_in' => 'عذراً، هذا الرابط محجوز للنظام. يرجى اختيار رابط آخر.',
             'subdomain.min' => 'يجب أن يحتوي رابط الموقع على حرفين إنجليزيين على الأقل.',
         ]);
 
@@ -117,12 +181,15 @@ class AuthController extends Controller
 
             $businessName = trim($request->input('business_name') ?: ($customActivity ?: $user->name . ' للأعمال'));
             $slugBase = !empty($validated['subdomain']) ? $validated['subdomain'] : Str::slug($businessName);
-            if (empty($slugBase)) {
-                $slugBase = 'store-' . rand(100, 9999);
+            if (empty($slugBase) || in_array($slugBase, self::RESERVED_SUBDOMAINS, true)) {
+                $slugBase = 'store-' . Str::lower(Str::random(5));
             }
             if (empty($validated['subdomain'])) {
+                $attempt = 0;
+                $originalBase = $slugBase;
                 while (Site::where('slug', $slugBase)->orWhere('subdomain', $slugBase)->exists()) {
-                    $slugBase = 'store-' . rand(100, 99999);
+                    $attempt++;
+                    $slugBase = $originalBase . '-' . ($attempt < 4 ? rand(10, 99) : Str::lower(Str::random(4)));
                 }
             }
 

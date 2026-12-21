@@ -445,6 +445,12 @@
             </section>
             @endif
             @break
+
+        @default
+            @if(str_starts_with($sectionName, 'custom:'))
+                @include('themes.partials.custom_section', ['sectionKey' => $sectionName])
+            @endif
+            @break
     @endswitch
 @endforeach
 
@@ -489,9 +495,15 @@
         <div id="cartItemsContainer" class="space-y-3 max-h-60 overflow-y-auto pr-1"></div>
 
         <div class="space-y-3 border-t border-[#382920] pt-4 text-right">
-            <div>
-                <label class="block text-xs font-semibold text-[#e6dcd0] mb-1">اسمك الكريم (اختياري)</label>
-                <input type="text" id="cartCustomerName" placeholder="مثال: فهد الدوسري" class="w-full text-sm bg-[#18110c] border border-[#4a372c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-semibold text-[#e6dcd0] mb-1">اسمك الكريم (اختياري)</label>
+                    <input type="text" id="cartCustomerName" placeholder="مثال: فهد الدوسري" class="w-full text-sm bg-[#18110c] border border-[#4a372c] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#e6dcd0] mb-1">رقم الجوال (اختياري)</label>
+                    <input type="text" id="cartCustomerPhone" placeholder="05xxxxxxxx" class="w-full text-sm bg-[#18110c] border border-[#4a372c] rounded-xl px-3.5 py-2.5 text-white font-mono dir-ltr text-left focus:outline-none focus:border-amber-400">
+                </div>
             </div>
             <div>
                 <label class="block text-xs font-semibold text-[#e6dcd0] mb-1">عنوان التوصيل أو رقم الطاولة (اختياري)</label>
@@ -611,6 +623,7 @@
         if (cart.length === 0) return;
 
         const name = document.getElementById('cartCustomerName')?.value?.trim();
+        const phone = document.getElementById('cartCustomerPhone')?.value?.trim();
         const address = document.getElementById('cartDeliveryAddress')?.value?.trim();
         const totalPrice = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
 
@@ -623,9 +636,26 @@
         message += "----------------\n";
         message += "*الإجمالي الكلي:* " + totalPrice.toFixed(0) + " ر.س\n";
         if (name) message += "*الاسم:* " + name + "\n";
+        if (phone) message += "*الجوال:* " + phone + "\n";
         if (address) message += "*العنوان / الطاولة:* " + address + "\n";
         message += "----------------\n";
         message += "يرجى تأكيد الاستلام ووقت التجهيز المتوقع.";
+
+        fetch("{{ route('sites.orders.store', $site->slug) }}", {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                items: cart.map(i => ({ id: i.id, qty: i.qty })),
+                customer_name: name || null,
+                customer_phone: phone || null,
+                customer_address: address || null
+            })
+        }).catch(function() {});
 
         if (typeof recordWhatsappClick === 'function') {
             recordWhatsappClick();

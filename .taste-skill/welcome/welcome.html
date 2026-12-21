@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>منصة رفاق | أطلق موقع نشاطك التجاري واستقبل طلبات الواتساب مباشرة</title>
+    <meta name="description" content="منصة رفاق (Rifaq WaaS): أطلق موقع نشاطك التجاري في 5 دقائق مع 11 قالباً متخصصاً وربط مباشر بواتساب، باشتراك دائم لمرة واحدة فقط.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --ground: #f7f9fc;
+            --surface: #ffffff;
+            --raised: #eff4f9;
+            --tint-50: #eef6fc;
+            --tint-100: #dceefb;
+            --navy: #0f2537;
+            --navy-deep: #0b1c2a;
+            --navy-card: #153147;
+            --ink: #0f2537;
+            --muted: #4a6070;
+            --faint: #526575;
+            --accent: #1f6fa8;
+            --accent-dark: #175785;
+            --accent-ink: #0f3d5e;
+            --border: #e3e9f0;
+            --rule: #eff3f8;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: clip;
+        }
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: var(--ground);
+            color: var(--ink);
+            font-size: 16px;
+            line-height: 1.65;
+            overflow-x: clip;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        ::selection { background-color: var(--navy); color: #ffffff; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 5-step cohesive typographic scale (no text under 13px outside data-ui) */
+        .t-display { font-size: clamp(28px, 3.8vw, 44px); line-height: 1.24; letter-spacing: -0.02em; }
+        .t-heading { font-size: clamp(22px, 2.3vw, 32px); line-height: 1.26; letter-spacing: -0.015em; }
+        .t-subhead { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.38; }
+        .t-body    { font-size: 16px; line-height: 1.65; }
+        .t-small   { font-size: 14px; line-height: 1.55; }
+
+        .btn-primary {
+            background-color: var(--navy);
+            color: #ffffff;
+            transition: background-color 180ms ease, transform 140ms var(--ease-out);
+        }
+        .btn-primary:hover { background-color: var(--accent); transform: translateY(-1px); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: #ffffff;
+            transition: background-color 180ms ease, transform 140ms var(--ease-out);
+        }
+        .btn-accent:hover { background-color: var(--accent-dark); transform: translateY(-1px); }
+        .btn-accent:active { transform: scale(0.98); }
+
+        .btn-surface {
+            background-color: var(--surface);
+            color: var(--navy);
+            border: 1px solid #cfd9e3;
+            transition: background-color 180ms ease, border-color 180ms ease, transform 140ms var(--ease-out);
+        }
+        .btn-surface:hover { background-color: var(--tint-50); border-color: var(--accent); transform: translateY(-1px); }
+
+        /* Signature Move: Shutter Reveal + Masked 2-Line Headline */
+        .hero-line-clip {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 0.1em;
+        }
+        .hero-line-inner {
+            display: inline-block;
+            animation: maskedLineRise 780ms var(--ease-expo) both;
+        }
+        .hero-line-inner.delay-2 {
+            animation-delay: 100ms;
+        }
+        @keyframes maskedLineRise {
+            from { opacity: 0; transform: translateY(105%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-fade-in {
+            animation: fadeSlideUp 650ms var(--ease-out) 160ms both;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shutter-frame {
+            animation: shutterReveal 950ms var(--ease-expo) 120ms both;
+        }
+        @keyframes shutterReveal {
+            from { clip-path: inset(0 0 100% 0 round 16px); transform: scale(1.03); }
+            to { clip-path: inset(0 0 0% 0 round 16px); transform: scale(1); }
+        }
+
+        .reveal-item {
+            transition: transform 500ms var(--ease-out), border-color 200ms ease, background-color 200ms ease;
+        }
+        .reveal-item.will-settle {
+            transform: translateY(12px);
+        }
+        .reveal-item.is-visible {
+            transform: translateY(0);
+        }
+
+        .card-lift {
+            transition: transform 200ms var(--ease-out), border-color 200ms ease;
+        }
+        .card-lift:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-line-inner, .hero-fade-in, .shutter-frame, .reveal-item, .card-lift {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+                clip-path: none !important;
+                opacity: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 1. Solid Crisp Top Navigation Bar (Open Plane Header matching Rifaq Dashboards) -->
+    <header class="bg-white sticky top-0 z-40 border-b border-[#e3e9f0]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label="منصة رفاق الرئيسية">
+                <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="24" height="24" rx="6" fill="#0f2537"/>
+                    <rect x="6.5" y="7" width="10" height="3.2" rx="1.2" fill="#ffffff"/>
+                    <rect x="6.5" y="12.4" width="15" height="3.2" rx="1.2" fill="#1f6fa8"/>
+                    <rect x="6.5" y="17.8" width="7" height="3.2" rx="1.2" fill="#ffffff"/>
+                </svg>
+                <span class="flex flex-col">
+                    <span class="text-[19px] sm:text-[21px] font-bold text-[#0f2537] leading-none">رفاق</span>
+                    <span class="hidden sm:block text-[13px] font-medium text-[#526575] leading-none mt-1">بناء المواقع وطلبات واتساب</span>
+                </span>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-7 text-[15px] font-semibold text-[#0f2537]" aria-label="التنقل الرئيسي">
+                <a href="#capabilities" class="hover:text-[#1f6fa8] transition">المميزات</a>
+                <a href="#workflow" class="hover:text-[#1f6fa8] transition">كيف يعمل؟</a>
+                <a href="#themes" class="hover:text-[#1f6fa8] transition">القوالب الحية الـ 11</a>
+                <a href="#pricing" class="hover:text-[#1f6fa8] transition">الاشتراك الدائم</a>
+                <a href="#faq" class="hover:text-[#1f6fa8] transition">الأسئلة الشائعة</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                                    <a href="http://localhost/login" class="btn-surface inline-flex items-center text-[13.5px] sm:text-[14px] font-semibold px-3.5 py-2 sm:px-4 rounded-lg whitespace-nowrap">
+                        دخول التاجر
+                    </a>
+                    <a href="http://localhost/register" class="hidden sm:inline-flex btn-primary items-center gap-2 font-semibold text-[14px] px-5 py-2 rounded-lg whitespace-nowrap">
+                        <span>أطلق موقعك الآن</span>
+                        <i class="fa-solid fa-arrow-left text-[12px]"></i>
+                    </a>
+                                <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="فتح القائمة" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#f7f9fc] text-[#0f2537] hover:bg-[#eef6fc] border border-[#cfd9e3] transition">
+                    <i class="fa-solid fa-bars text-sm" id="mobileMenuIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Collapsible Navigation Drawer -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-[#e3e9f0] bg-white px-4 py-4 space-y-3 shadow-lg">
+            <nav class="grid grid-cols-2 gap-2 text-[14px] font-semibold text-[#0f2537]">
+                <a href="#capabilities" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-[#f7f9fc] hover:bg-[#eef6fc] flex items-center justify-between">
+                    <span>المميزات</span>
+                    <i class="fa-solid fa-chevron-left text-[11px] text-[#526575]"></i>
+                </a>
+                <a href="#workflow" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-[#f7f9fc] hover:bg-[#eef6fc] flex items-center justify-between">
+                    <span>كيف يعمل؟</span>
+                    <i class="fa-solid fa-chevron-left text-[11px] text-[#526575]"></i>
+                </a>
+                <a href="#themes" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-[#f7f9fc] hover:bg-[#eef6fc] flex items-center justify-between">
+                    <span>القوالب الـ 11</span>
+                    <i class="fa-solid fa-chevron-left text-[11px] text-[#526575]"></i>
+                </a>
+                <a href="#pricing" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-[#f7f9fc] hover:bg-[#eef6fc] flex items-center justify-between">
+                    <span>الاشتراك الدائم</span>
+                    <i class="fa-solid fa-chevron-left text-[11px] text-[#526575]"></i>
+                </a>
+                <a href="#faq" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-lg bg-[#f7f9fc] hover:bg-[#eef6fc] col-span-2 flex items-center justify-between">
+                    <span>الأسئلة الشائعة</span>
+                    <i class="fa-solid fa-chevron-left text-[11px] text-[#526575]"></i>
+                </a>
+            </nav>
+                            <div class="pt-1">
+                    <a href="http://localhost/register" class="btn-primary block w-full text-center font-semibold text-[14px] py-3 rounded-lg">أطلق موقعك الآن في 5 دقائق</a>
+                </div>
+                    </div>
+    </header>
+
+    <!-- 2. Hero Section: Type Statement + Interactive Rifaq Product Board (data-ui) -->
+    <section class="bg-white border-b border-[#e3e9f0] pt-8 pb-12 sm:py-14 lg:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Right Column: Headline + Value + Dual CTAs + Unified Metrics Strip -->
+                <div class="lg:col-span-6 space-y-5 sm:space-y-6 text-right">
+                    <h1 class="t-display font-bold text-[#0f2537]">
+                        <span class="hero-line-clip"><span class="hero-line-inner">أطلق موقع نشاطك</span></span>
+                        <span class="hero-line-clip"><span class="hero-line-inner delay-2 text-[#1f6fa8]">بطلبات واتساب مباشرة</span></span>
+                    </h1>
+
+                    <p class="hero-fade-in t-body text-[#4a6070] max-w-xl">
+                        منصة رفاق تمنح منشأتك موقعاً متكاملاً خلال 5 دقائق عبر 11 قالباً جاهزاً ومحرر مرئي مباشر، باشتراك دائم لمرة واحدة فقط بدون باقات أو رسوم شهرية.
+                    </p>
+
+                    <div class="hero-fade-in grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 pt-1">
+                        <a href="http://localhost/register" class="btn-primary inline-flex items-center justify-center gap-2 font-semibold text-[14px] sm:text-[15px] px-4 sm:px-7 py-3 rounded-lg whitespace-nowrap">
+                            <i class="fa-solid fa-rocket text-[13px]"></i>
+                            <span>أطلق موقعك الآن</span>
+                        </a>
+                        <a href="#themes" class="btn-surface inline-flex items-center justify-center gap-2 font-semibold text-[14px] sm:text-[15px] px-4 sm:px-6 py-3 rounded-lg whitespace-nowrap">
+                            <i class="fa-solid fa-layer-group text-[13px] text-[#1f6fa8]"></i>
+                            <span>القوالب الحية الـ 11</span>
+                        </a>
+                    </div>
+
+                    <!-- Divided Metric Strip matching Rifaq Dashboards -->
+                    <div class="hero-fade-in bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl overflow-hidden grid grid-cols-3 divide-x divide-x-reverse divide-[#e3e9f0]">
+                        <div class="p-3 sm:p-4 text-center sm:text-right">
+                            <span class="block text-[18px] sm:text-[22px] font-bold text-[#0f2537] tabular-nums leading-tight">11 قالباً</span>
+                            <span class="block text-[13px] font-medium text-[#526575] mt-0.5">متخصصاً وجاهزاً</span>
+                        </div>
+                        <div class="p-3 sm:p-4 text-center sm:text-right">
+                            <span class="block text-[18px] sm:text-[22px] font-bold text-[#1f6fa8] tabular-nums leading-tight">5 دقائق</span>
+                            <span class="block text-[13px] font-medium text-[#526575] mt-0.5">زمن الإطلاق</span>
+                        </div>
+                        <div class="p-3 sm:p-4 text-center sm:text-right">
+                            <span class="block text-[18px] sm:text-[22px] font-bold text-[#0f2537] leading-tight">مرة واحدة</span>
+                            <span class="block text-[13px] font-medium text-[#526575] mt-0.5">اشتراك دائم شامل</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Left Column: Live Rifaq App & Storefront Product UI Fragment (data-ui) -->
+                <div class="lg:col-span-6">
+                                        <div data-ui class="shutter-frame bg-[#f7f9fc] border border-[#e3e9f0] rounded-2xl p-3 sm:p-4 space-y-3">
+                        <!-- Mini Browser Top Chrome -->
+                        <div class="bg-white border border-[#e3e9f0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#1f6fa8] shrink-0"></span>
+                                <span class="text-[13px] font-bold text-[#0f2537] truncate">لوحة التاجر &middot; متجر المذاق الأصيل</span>
+                            </div>
+                            <span class="text-[12px] font-semibold px-2.5 py-0.5 rounded-md bg-[#eef6fc] text-[#1f6fa8] border border-[#dceefb] shrink-0">
+                                rifaq.app/site/store
+                            </span>
+                        </div>
+
+                        <!-- Mini Open-Plane Analytics + Store Preview Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <!-- Live Storefront Card -->
+                            <div class="sm:col-span-7 bg-white border border-[#e3e9f0] rounded-xl p-4 space-y-3">
+                                <div class="flex items-center justify-between border-b border-[#eff3f8] pb-2.5">
+                                    <div>
+                                        <span class="text-[13px] font-bold text-[#0f2537] block">واجهة الطلبات الحية</span>
+                                        <span class="text-[12px] text-[#526575]">ربط مباشر برقم واتساب المنشأة</span>
+                                    </div>
+                                    <span class="text-[12px] font-semibold px-2 py-0.5 rounded bg-[#dcfae5] text-[#04250e]">نشط</span>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <div class="p-2.5 rounded-lg bg-[#f7f9fc] border border-[#eff3f8] flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <span class="block text-[13px] font-semibold text-[#0f2537] truncate">صينية مشويات مشكلة</span>
+                                            <span class="block text-[12px] text-[#526575] tabular-nums">179 ر.س &middot; طلب فوري</span>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[#0f2537] text-white shrink-0 inline-flex items-center gap-1">
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                            <span>اطلب</span>
+                                        </span>
+                                    </div>
+                                    <div class="p-2.5 rounded-lg bg-[#f7f9fc] border border-[#eff3f8] flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <span class="block text-[13px] font-semibold text-[#0f2537] truncate">باقة الاستشارة الشاملة</span>
+                                            <span class="block text-[12px] text-[#526575] tabular-nums">450 ر.س &middot; حجز موعد</span>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[#1f6fa8] text-white shrink-0 inline-flex items-center gap-1">
+                                            <i class="fa-regular fa-calendar-check"></i>
+                                            <span>احجز</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mini Live Metrics & Pulse Bars Card -->
+                            <div class="sm:col-span-5 bg-white border border-[#e3e9f0] rounded-xl p-4 flex flex-col justify-between gap-3">
+                                <div>
+                                    <span class="text-[12px] font-medium text-[#526575] block">ملخص الأداء الأسبوعي</span>
+                                    <span class="text-[22px] font-bold text-[#0f2537] tabular-nums leading-tight mt-0.5 block">1,284 زيارة</span>
+                                    <span class="text-[12px] font-semibold text-[#1f6fa8] tabular-nums">94 طلب واتساب مباشر</span>
+                                </div>
+
+                                <!-- Simple 7-bar SVG Pulse -->
+                                <svg viewBox="0 0 180 62" class="w-full h-14 overflow-visible" role="img" aria-label="رسم بياني لنمو زيارات المتجر">
+                                    <line x1="0" y1="54" x2="180" y2="54" stroke="#e3e9f0" stroke-width="1"/>
+                                    <rect x="6" y="34" width="16" height="20" rx="2" fill="#dceefb"/>
+                                    <rect x="31" y="26" width="16" height="28" rx="2" fill="#dceefb"/>
+                                    <rect x="56" y="30" width="16" height="24" rx="2" fill="#dceefb"/>
+                                    <rect x="81" y="18" width="16" height="36" rx="2" fill="#9bc7ea"/>
+                                    <rect x="106" y="22" width="16" height="32" rx="2" fill="#9bc7ea"/>
+                                    <rect x="131" y="12" width="16" height="42" rx="2" fill="#1f6fa8"/>
+                                    <rect x="156" y="6" width="16" height="48" rx="2" fill="#0f2537"/>
+                                </svg>
+
+                                <div class="pt-2 border-t border-[#eff3f8] flex items-center justify-between text-[12px] text-[#4a6070]">
+                                    <span>جاهزية المتجر</span>
+                                    <span class="font-bold text-[#1f6fa8] tabular-nums">100%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accent Ladder Strip: Quick Edit & Domain Active -->
+                        <div class="bg-[#eef6fc] border border-[#dceefb] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                            <span class="font-semibold text-[#0f3d5e] flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[#1f6fa8]"></i>
+                                <span>المحرر المرئي المباشر + رمز QR جاهز للطباعة</span>
+                            </span>
+                            <span class="text-[12px] font-bold text-[#1f6fa8] bg-white px-2.5 py-0.5 rounded-md border border-[#dceefb]">تعديل فوري بدون كود</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Business Sectors Board -->
+    <section class="bg-[#f7f9fc] py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div class="space-y-1.5">
+                    <h2 class="t-heading font-bold text-[#0f2537]">قطاعات تجارية جاهزة للعمل</h2>
+                    <p class="t-body text-[#4a6070]">اختر قطاع نشاطك التجاري ليبدأ موقعك بمنتجات وأقسام وتصميم جاهز فوراً.</p>
+                </div>
+                <a href="http://localhost/register" class="t-small font-semibold text-[#1f6fa8] hover:text-[#0f2537] inline-flex items-center gap-1.5 shrink-0 transition">
+                    <span>عرض جميع الأنشطة في التسجيل</span>
+                    <i class="fa-solid fa-arrow-left text-[12px]"></i>
+                </a>
+            </div>
+
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                                    <a href="http://localhost/register?theme=restaurant" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-utensils text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">مطاعم وكافيهات</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">منيو، سلة واتساب</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=realestate" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-city text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">عقارات ومشاريع</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">وحدات، طلب معاينة</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=law" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-scale-balanced text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">محاماة واستشارات</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">قضايا، حجز استشارة</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=beauty" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">صالونات وتجميل</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">جلسات، مواعيد مسبقة</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=medical" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-stethoscope text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">عيادات طبية</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">تخصصات، حجز كشف</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=fitness" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-dumbbell text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">أندية رياضية</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">عضويات، تدريب خاص</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=corporate" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-briefcase text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">شركات ومقاولات</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">مشاريع، عروض أسعار</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=tech" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-code text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">تقنية وبرمجيات</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">أنظمة، باقات تقنية</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=portfolio" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-palette text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">مصورين ومستقلين</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">أعمال، تعاقد مباشر</span>
+                        </span>
+                    </a>
+                                    <a href="http://localhost/register?theme=services" class="reveal-item card-lift bg-white border border-[#e3e9f0] rounded-xl p-3.5 sm:p-4 flex items-center gap-3 group">
+                        <i class="fa-solid fa-screwdriver-wrench text-lg text-[#1f6fa8] shrink-0"></i>
+                        <span class="min-w-0">
+                            <span class="block text-[13.5px] sm:text-[14px] leading-snug font-bold text-[#0f2537] group-hover:text-[#1f6fa8] transition truncate">خدمات وصيانة</span>
+                            <span class="block text-[13px] text-[#526575] mt-0.5 truncate">طوارئ، تسعير واضح</span>
+                        </span>
+                    </a>
+                            </div>
+        </div>
+    </section>
+
+    <!-- 4. Dark Navy Capabilities Matrix (#0f2537 — Clean Unified Contrast Band) -->
+    <section id="capabilities" class="bg-[#0f2537] text-white py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <!-- Right Intro Column -->
+                <div class="lg:col-span-4 space-y-5 text-right">
+                    <h2 class="t-heading font-bold text-white">أدوات تشغيل موقعك ومبيعاتك</h2>
+                    <p class="t-body text-[#d3e2ee]">
+                        منصة موحدة تجمع السرعة، التصميم الاحترافي، واستقبال الطلبات في مكان واحد بدون تشتيت أو أدوات متفرقة.
+                    </p>
+                    <div class="bg-[#153147] border border-[#234866] rounded-xl p-5 sm:p-6 space-y-4">
+                        <span class="block t-subhead font-bold text-[#dceefb]">جاهز خلال دقائق</span>
+                        <p class="t-small text-[#d3e2ee]">سجّل منشأتك وفعّل جميع هذه الأدوات مباشرة من لوحة تحكم عربية واحدة.</p>
+                        <a href="http://localhost/register" class="btn-accent w-full inline-flex items-center justify-center gap-2 font-semibold t-small px-6 py-3 rounded-lg">
+                            <span>ابدأ ببناء موقعك الآن</span>
+                            <i class="fa-solid fa-arrow-left text-[12px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Left Capabilities List (Clean single-column hairline divider across all viewports) -->
+                
+                <div class="lg:col-span-8 bg-white text-[#0f2537] rounded-2xl overflow-hidden border border-[#e3e9f0] divide-y divide-[#e3e9f0]">
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">المبيعات</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">طلبات واتساب مباشرة</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">زر طلب لكل منتج أو خدمة يفتح محادثة واتساب جاهزة باسم الصنف وسعره.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">التصميم</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">محرر مرئي مباشر</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">عدّل النصوص والألوان والأقسام وشاهد التغيير على موقعك مباشرة بدون مبرمج.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">القطاعات</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">11 قالباً متخصصاً</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">بدّل بين قوالب المطاعم، العيادات، العقارات، الشركات، وثيم ساجد بضغطة زر واحدة.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">النطاقات</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">نطاق مخصص وشهادة SSL</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">رابط فوري على المنصة أو ربط دومينك الخاص بأمان كامل وتفعيل تلقائي.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">الإعلانات</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">ربط بيكسلات التتبع</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">ربط مباشر مع Meta و TikTok و Snapchat و Google Analytics لقياس الحملات.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">العملاء</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">سجل طلبات وحجوزات</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">استقبل استفسارات النماذج وحجوزات المواعيد مع إمكانية التصدير إلى Excel.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">الترويج</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">رمز QR وشريط عروض</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">باركود جاهز للطباعة على الطاولات والفواتير مع شريط إعلانات علوي متحكم به.</p>
+                        </div>
+                                            <div class="reveal-item px-4 py-4 sm:px-6 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-baseline text-right bg-white">
+                            <span class="md:col-span-2 text-[13px] font-bold text-[#1f6fa8]">المحتوى</span>
+                            <h3 class="md:col-span-4 text-[16px] sm:text-[17px] font-bold text-[#0f2537]">صفحات تعريفية غير محدودة</h3>
+                            <p class="md:col-span-6 text-[14px] sm:text-[15px] leading-relaxed text-[#4a6070]">أنشئ صفحات مخصصة مثل سياسة الخصوصية أو من نحن أو تفاصيل البرامج بسهولة.</p>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Workflow Board (Stages as clean cohesive tiles + live data-ui slices) -->
+    <section id="workflow" class="bg-white border-b border-[#e3e9f0] py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-12 sm:space-y-16">
+            <div class="space-y-2 text-right">
+                <h2 class="t-heading font-bold text-[#0f2537]">من القطاع إلى استقبال الطلبات</h2>
+                <p class="t-body text-[#4a6070]">تجربة عمل واضحة تنقل نشاطك من الفكرة إلى موقع منشور في خطوات مترابطة.</p>
+            </div>
+
+            <!-- Row 1: Catalog + WhatsApp Cart Flow -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-6 space-y-4 sm:space-y-5 text-right">
+                    <h3 class="t-heading font-bold text-[#0f2537]">كتالوج منتجات بطلب واتساب فوري</h3>
+                    <p class="t-body text-[#4a6070]">
+                        اعرض أصنافك وخدماتك بالصور والأسعار والعروض المخفضة مع تصنيفات سريعة، ليرسل الزائر طلبه مباشرة إلى رقم الواتساب الخاص بمنشأتك.
+                    </p>
+                    <ul class="space-y-2.5 text-[15px] sm:text-[16px] font-medium text-[#0f2537]">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>سلة طلبات مجمعة للمطاعم والمتاجر في رسالة واحدة</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>إخفاء أو إظهار أي منتج أو قسم بضغطة زر واحدة</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>تتبع تلقائي لعدد الزيارات ونقرات الطلب عبر لوحة التحكم</span></li>
+                    </ul>
+                    <div class="pt-1">
+                        <a href="http://localhost/register" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 font-semibold t-small px-6 py-3 rounded-lg">
+                            <span>أنشئ كتالوجك الآن</span>
+                            <i class="fa-solid fa-arrow-left text-[12px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Dense 2x2 Board Tiles (Color contrast + Real UI state) -->
+                <div data-ui class="lg:col-span-6 grid grid-cols-2 gap-3">
+                    <div class="bg-[#0f2537] text-white rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-brands fa-whatsapp text-2xl text-[#dceefb]"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">تحويل فوري</span>
+                            <span class="block text-[13px] text-[#d3e2ee] mt-1 leading-snug">رسالة طلب منسقة بالصنف والسعر</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#eef6fc] border border-[#dceefb] text-[#0f2537] rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <span class="text-[13px] font-bold text-[#1f6fa8]">سلة العملاء</span>
+                        <div class="space-y-1">
+                            <span class="block text-[16px] font-bold">3 أصناف مختارة</span>
+                            <span class="block text-[13px] text-[#4a6070] tabular-nums">الإجمالي: 245 ر.س</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f7f9fc] border border-[#e3e9f0] text-[#0f2537] rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-solid fa-boxes-stacked text-2xl text-[#1f6fa8]"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">أصناف غير محدودة</span>
+                            <span class="block text-[13px] text-[#4a6070] mt-1 leading-snug">تصنيفات مرنة وشارات عروض مميزة</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#1f6fa8] text-white rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-solid fa-chart-line text-2xl text-white"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">قياس التحويلات</span>
+                            <span class="block text-[13px] text-[#eef6fc] mt-1 leading-snug">تقرير يومي ومؤشرات أداء باللوحة</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Visual Editor & Control -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div data-ui class="lg:col-span-6 order-2 lg:order-1 grid grid-cols-2 gap-3">
+                    <div class="bg-[#153147] text-white rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-solid fa-sliders text-2xl text-[#dceefb]"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">تحكم كامل بالأقسام</span>
+                            <span class="block text-[13px] text-[#d3e2ee] mt-1 leading-snug">إعادة ترتيب وإظهار أو إخفاء أي قسم</span>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-[#e3e9f0] text-[#0f2537] rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <span class="text-[13px] font-semibold text-[#1f6fa8]">الهوية والخطوط</span>
+                        <div class="flex items-center gap-2 pt-2">
+                            <span class="w-6 h-6 rounded-md bg-[#0f2537] inline-block"></span>
+                            <span class="w-6 h-6 rounded-md bg-[#1f6fa8] inline-block"></span>
+                            <span class="w-6 h-6 rounded-md bg-[#dceefb] inline-block border border-[#cfd9e3]"></span>
+                        </div>
+                        <span class="block text-[13px] text-[#4a6070] mt-2">تخصيص الشعار والألوان والخطوط</span>
+                    </div>
+                    <div class="bg-[#eef6fc] border border-[#dceefb] text-[#0f3d5e] rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-solid fa-eye text-2xl text-[#1f6fa8]"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">معاينة حية فورية</span>
+                            <span class="block text-[13px] text-[#4a6070] mt-1 leading-snug">شاهد تعديلاتك لحظياً قبل الحفظ</span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f7f9fc] border border-[#e3e9f0] text-[#0f2537] rounded-xl p-5 flex flex-col justify-between min-h-[144px]">
+                        <i class="fa-solid fa-qrcode text-2xl text-[#0f2537]"></i>
+                        <div>
+                            <span class="block text-[18px] font-bold">ملصق QR جاهز</span>
+                            <span class="block text-[13px] text-[#4a6070] mt-1 leading-snug">تحميل PNG وطباعة للطاولات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 order-1 lg:order-2 space-y-4 sm:space-y-5 text-right">
+                    <h3 class="t-heading font-bold text-[#0f2537]">لوحة تحكم ومحرر مرئي بدون كود</h3>
+                    <p class="t-body text-[#4a6070]">
+                        أدر كل تفاصيل موقعك من جوالك أو حاسوبك؛ غيّر النصوص الترحيبية، حدّث أوقات الدوام، وارفع شعارك وصور معرض الأعمال في لحظات.
+                    </p>
+                    <ul class="space-y-2.5 text-[15px] sm:text-[16px] font-medium text-[#0f2537]">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>تخصيص الهيدر والفوتر وروابط التواصل الاجتماعي</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>حفظ فوري للتعديلات من اللوحة مع إشعار ذكي للتغييرات</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>خريطة الموقع ونماذج حجز المواعيد والطلبات</span></li>
+                    </ul>
+                    <div class="pt-1">
+                        <a href="http://localhost/register" class="btn-accent w-full sm:w-auto inline-flex items-center justify-center gap-2 font-semibold t-small px-6 py-3 rounded-lg">
+                            <span>جرّب المحرر بنفسك</span>
+                            <i class="fa-solid fa-arrow-left text-[12px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Interactive 11-Themes Showcase (The Live Thing: Interactive Live Storefront Preview Frame) -->
+    <section id="themes" class="bg-[#0f2537] text-white py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-7 sm:space-y-10">
+            <div class="space-y-2 text-right">
+                <h2 class="t-heading font-bold text-white">القوالب الحية الـ 11 للمنصة</h2>
+                <p class="t-body text-[#d3e2ee]">اختر أي قطاع أو قالب لمعاينة مواصفاته وتصميم واجهته، أو افتح النموذج الحي وأطلق موقعك به مباشرة.</p>
+            </div>
+
+            
+            <!-- Interactive Theme Selector Pills -->
+            <div class="flex overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap items-center justify-start gap-2 snap-x" id="themePillsContainer">
+                                    <button type="button"
+                            onclick="selectThemeTab('restaurant')"
+                            id="pill-restaurant"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#1f6fa8] text-white">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>مطاعم وكافيهات</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('medical')"
+                            id="pill-medical"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-stethoscope"></i>
+                        <span>عيادات طبية</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('law')"
+                            id="pill-law"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>مكاتب محاماة</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('services')"
+                            id="pill-services"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-wrench"></i>
+                        <span>صيانة وخدمات</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('realestate')"
+                            id="pill-realestate"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-city"></i>
+                        <span>عقارات ومشاريع</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('fitness')"
+                            id="pill-fitness"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-dumbbell"></i>
+                        <span>أندية رياضية</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('beauty')"
+                            id="pill-beauty"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-spa"></i>
+                        <span>صالونات وتجميل</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('corporate')"
+                            id="pill-corporate"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>شركات ومؤسسات</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('tech')"
+                            id="pill-tech"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-code"></i>
+                        <span>تقنية وبرمجيات</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('portfolio')"
+                            id="pill-portfolio"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-palette"></i>
+                        <span>مستقلين ومصممين</span>
+                    </button>
+                                    <button type="button"
+                            onclick="selectThemeTab('sajed')"
+                            id="pill-sajed"
+                            class="theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]">
+                        <i class="fa-solid fa-award"></i>
+                        <span>ساجد بريميوم</span>
+                    </button>
+                            </div>
+
+            <!-- Interactive Preview Panel -->
+            <div class="bg-white text-[#0f2537] rounded-2xl p-5 sm:p-8 lg:p-10 border border-[#e3e9f0]">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+                    <div class="lg:col-span-6 order-2 lg:order-1 space-y-4 sm:space-y-5 text-right">
+                        <h3 id="themeTitle" class="t-heading font-bold text-[#0f2537]">
+                            ثيم المطاعم والكافيهات الذكي
+                        </h3>
+
+                        <p id="themeDesc" class="t-body text-[#4a6070]">
+                            قائمة طعام رقمية تفاعلية تعرض الوجبات والمشروبات مع صورها وأسعارها، مع زر طلب فوري يحول العميل لمحادثة واتساب مجهزة بتفاصيل الصنف.
+                        </p>
+
+                        <div class="p-3.5 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0] t-small text-[#0f2537]">
+                            <span class="text-[#4a6070] font-semibold">القطاع والأنشطة:</span>
+                            <span id="themeSuitable" class="font-bold mr-1">المطاعم والمشويات، الكافيهات، الحلويات والتموين</span>
+                        </div>
+
+                        <div class="space-y-2 t-small font-medium text-[#0f2537]" id="themeFeatures">
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>كتالوج وجبات وأطباق مصورة مع أسعار واضحة</span></div>
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>طلب مباشر بالواتساب وتحديد عنوان التوصيل</span></div>
+                            <div class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>نموذج حجز طاولات واستقبال المناسبات</span></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 pt-1">
+                            <a id="themeLaunchBtn" href="http://localhost/register?theme=restaurant" class="btn-accent inline-flex items-center justify-center gap-2 font-semibold text-[14px] px-4 sm:px-6 py-3 rounded-lg whitespace-nowrap">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>أطلق بهذا القالب</span>
+                            </a>
+                            <a id="themeDemoLink" href="/site/restaurant-demo" target="_blank" class="btn-primary inline-flex items-center justify-center gap-2 font-semibold text-[14px] px-4 sm:px-5 py-3 rounded-lg whitespace-nowrap">
+                                <span>معاينة حية</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[12px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Live UI Mockup Frame (Updates cleanly with each selected theme!) -->
+                    <div class="lg:col-span-6 order-1 lg:order-2">
+                        <div data-ui class="bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl p-3 sm:p-4 space-y-3">
+                            <div class="bg-white border border-[#e3e9f0] rounded-lg px-3 py-2 flex items-center justify-between text-[12px] text-[#526575]">
+                                <span id="previewUrlBar" class="font-semibold text-[#0f2537] dir-ltr">/site/restaurant-demo</span>
+                                <span class="px-2 py-0.5 rounded bg-[#eef6fc] text-[#1f6fa8] font-semibold">نموذج حي</span>
+                            </div>
+                            <div id="previewHeaderBand" class="rounded-xl p-5 text-white transition-colors duration-200" style="background-color: #0f2537;">
+                                <span id="previewStoreBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded bg-white/15 mb-2">القالب المختار</span>
+                                <h4 id="previewHeroHeading" class="text-[19px] font-bold leading-snug">مذاق أصيل وطلب فوري عبر واتساب</h4>
+                                <p id="previewHeroSub" class="text-[13px] text-white/85 mt-1">قائمة مصورة بتصنيفات سريعة وتأكيد مباشر</p>
+                            </div>
+                            <div id="previewItemsGrid" class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-white border border-[#e3e9f0] rounded-lg p-3 space-y-1.5">
+                                    <span class="block text-[13px] font-bold text-[#0f2537] truncate">طبق المشويات الملكي</span>
+                                    <span class="block text-[12px] text-[#526575] tabular-nums">145 ر.س &middot; متاح</span>
+                                </div>
+                                <div class="bg-white border border-[#e3e9f0] rounded-lg p-3 space-y-1.5">
+                                    <span class="block text-[13px] font-bold text-[#0f2537] truncate">وجبة العائلة المميزة</span>
+                                    <span class="block text-[12px] text-[#526575] tabular-nums">220 ر.س &middot; الأكثر طلباً</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Featured Live Demos Strip (Clean Surface Cards) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="/site/restaurant-demo" target="_blank" class="card-lift bg-white border border-[#e3e9f0] text-[#0f2537] rounded-xl p-4 sm:p-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-utensils text-lg text-[#1f6fa8] shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-[15px] font-bold text-[#0f2537] truncate">نموذج المطاعم والكافيهات</span>
+                            <span class="block text-[13px] text-[#4a6070] truncate">منيو مصور وسلة واتساب</span>
+                        </div>
+                    </div>
+                    <span class="text-[13px] font-semibold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                </a>
+
+                <a href="/site/medical-demo" target="_blank" class="card-lift bg-white border border-[#e3e9f0] text-[#0f2537] rounded-xl p-4 sm:p-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-stethoscope text-lg text-[#1f6fa8] shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-[15px] font-bold text-[#0f2537] truncate">نموذج العيادات الطبية</span>
+                            <span class="block text-[13px] text-[#4a6070] truncate">تخصصات وحجز مواعيد كشف</span>
+                        </div>
+                    </div>
+                    <span class="text-[13px] font-semibold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                </a>
+
+                <a href="/site/sajed-demo" target="_blank" class="card-lift bg-white border border-[#e3e9f0] text-[#0f2537] rounded-xl p-4 sm:p-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="fa-solid fa-award text-lg text-[#1f6fa8] shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-[15px] font-bold text-[#0f2537] truncate">نموذج ساجد بريميوم</span>
+                            <span class="block text-[13px] text-[#4a6070] truncate">واجهة شركات وهيدر متعدد</span>
+                        </div>
+                    </div>
+                    <span class="text-[13px] font-semibold text-[#1f6fa8] shrink-0">معاينة &larr;</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Comparison Table (Mobile Cards + Desktop Table) -->
+    <section id="comparison" class="bg-white border-b border-[#e3e9f0] py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
+            <div class="space-y-2 text-right">
+                <h2 class="t-heading font-bold text-[#0f2537]">رفاق مقارنة بالتطوير التقليدي</h2>
+                <p class="t-body text-[#4a6070]">اختصر أسابيع الانتظار والتكاليف التأسيسية المرتفعة واحصل على موقع يعمل فوراً.</p>
+            </div>
+
+            
+            <!-- Mobile Unified Comparison Sheet -->
+            <div class="md:hidden rounded-2xl overflow-hidden border border-[#e3e9f0] bg-white divide-y divide-[#eff3f8]">
+                <div class="bg-[#0f2537] text-white px-4 py-3 flex items-center justify-between text-[13px] font-bold">
+                    <span>منصة رفاق</span>
+                    <span class="text-[#dceefb] font-medium">مقابل الوكالات</span>
+                </div>
+                                    <div class="p-4 space-y-2">
+                        <span class="block text-[13px] font-bold text-[#4a6070]">وقت الإطلاق الفعلي</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-[#eef6fc] border border-[#dceefb]">
+                                <span class="block text-[13px] font-bold text-[#1f6fa8] mb-0.5">رفاق</span>
+                                <span class="block text-[13px] font-semibold leading-snug text-[#0f2537]">5 دقائق فقط</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0]">
+                                <span class="block text-[13px] font-semibold text-[#526575] mb-0.5">التقليدي</span>
+                                <span class="block text-[13px] leading-snug text-[#4a6070]">من 4 إلى 8 أسابيع</span>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="p-4 space-y-2">
+                        <span class="block text-[13px] font-bold text-[#4a6070]">نظام الاشتراك والتكلفة</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-[#eef6fc] border border-[#dceefb]">
+                                <span class="block text-[13px] font-bold text-[#1f6fa8] mb-0.5">رفاق</span>
+                                <span class="block text-[13px] font-semibold leading-snug text-[#0f2537]">اشتراك دائم لمرة واحدة فقط (بدون رسوم شهرية)</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0]">
+                                <span class="block text-[13px] font-semibold text-[#526575] mb-0.5">التقليدي</span>
+                                <span class="block text-[13px] leading-snug text-[#4a6070]">من 5,000 إلى 25,000 ر.س مع صيانة دورية</span>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="p-4 space-y-2">
+                        <span class="block text-[13px] font-bold text-[#4a6070]">تعديل المنتجات والمحتوى</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-[#eef6fc] border border-[#dceefb]">
+                                <span class="block text-[13px] font-bold text-[#1f6fa8] mb-0.5">رفاق</span>
+                                <span class="block text-[13px] font-semibold leading-snug text-[#0f2537]">لوحة تحكم فورية وسهلة من جوالك</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0]">
+                                <span class="block text-[13px] font-semibold text-[#526575] mb-0.5">التقليدي</span>
+                                <span class="block text-[13px] leading-snug text-[#4a6070]">فتح تذاكر دعم وانتظار المبرمج</span>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="p-4 space-y-2">
+                        <span class="block text-[13px] font-bold text-[#4a6070]">نظام الطلب المباشر عبر واتساب</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-[#eef6fc] border border-[#dceefb]">
+                                <span class="block text-[13px] font-bold text-[#1f6fa8] mb-0.5">رفاق</span>
+                                <span class="block text-[13px] font-semibold leading-snug text-[#0f2537]">مدمج ومجهز تلقائياً لكل صنف</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0]">
+                                <span class="block text-[13px] font-semibold text-[#526575] mb-0.5">التقليدي</span>
+                                <span class="block text-[13px] leading-snug text-[#4a6070]">يتطلب ربطاً إضافياً وتكلفة مستقلة</span>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="p-4 space-y-2">
+                        <span class="block text-[13px] font-bold text-[#4a6070]">الاستضافة السحابية وشهادة SSL</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-[#eef6fc] border border-[#dceefb]">
+                                <span class="block text-[13px] font-bold text-[#1f6fa8] mb-0.5">رفاق</span>
+                                <span class="block text-[13px] font-semibold leading-snug text-[#0f2537]">مشمولة ومفعلة تلقائياً</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f7f9fc] border border-[#e3e9f0]">
+                                <span class="block text-[13px] font-semibold text-[#526575] mb-0.5">التقليدي</span>
+                                <span class="block text-[13px] leading-snug text-[#4a6070]">رسوم خوادم واستضافة سنوية منفصلة</span>
+                            </div>
+                        </div>
+                    </div>
+                            </div>
+
+            <!-- Desktop Comparison Table -->
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#e3e9f0] bg-white">
+                <table class="w-full text-right t-body border-collapse">
+                    <thead>
+                        <tr class="bg-[#0f2537] text-white">
+                            <th class="p-5 font-bold">المعيار والميزة</th>
+                            <th class="p-5 font-bold bg-[#1f6fa8] text-white">منصة رفاق</th>
+                            <th class="p-5 font-semibold text-[#d3e2ee]">الشركات ووكالات البرمجة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#eff3f8]">
+                                                    <tr class="bg-white">
+                                <td class="p-5 font-bold text-[#0f2537]">وقت الإطلاق الفعلي</td>
+                                <td class="p-5 font-bold text-[#0f2537]">5 دقائق فقط</td>
+                                <td class="p-5 text-[#4a6070]">من 4 إلى 8 أسابيع</td>
+                            </tr>
+                                                    <tr class="bg-[#f7f9fc]">
+                                <td class="p-5 font-bold text-[#0f2537]">نظام الاشتراك والتكلفة</td>
+                                <td class="p-5 font-bold text-[#1f6fa8]">اشتراك دائم لمرة واحدة فقط (بدون رسوم شهرية)</td>
+                                <td class="p-5 text-[#4a6070]">من 5,000 إلى 25,000 ر.س مع صيانة دورية</td>
+                            </tr>
+                                                    <tr class="bg-white">
+                                <td class="p-5 font-bold text-[#0f2537]">تعديل المنتجات والمحتوى</td>
+                                <td class="p-5 font-bold text-[#0f2537]">لوحة تحكم فورية وسهلة من جوالك</td>
+                                <td class="p-5 text-[#4a6070]">فتح تذاكر دعم وانتظار المبرمج</td>
+                            </tr>
+                                                    <tr class="bg-[#f7f9fc]">
+                                <td class="p-5 font-bold text-[#0f2537]">نظام الطلب المباشر عبر واتساب</td>
+                                <td class="p-5 font-bold text-[#0f2537]">مدمج ومجهز تلقائياً لكل صنف</td>
+                                <td class="p-5 text-[#4a6070]">يتطلب ربطاً إضافياً وتكلفة مستقلة</td>
+                            </tr>
+                                                    <tr class="bg-white">
+                                <td class="p-5 font-bold text-[#0f2537]">الاستضافة السحابية وشهادة SSL</td>
+                                <td class="p-5 font-bold text-[#0f2537]">مشمولة ومفعلة تلقائياً</td>
+                                <td class="p-5 text-[#4a6070]">رسوم خوادم واستضافة سنوية منفصلة</td>
+                            </tr>
+                                            </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Unified One-Time Subscription Section -->
+    <section id="pricing" class="bg-[#f7f9fc] py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
+            <div class="space-y-2 text-right">
+                <h2 class="t-heading font-bold text-[#0f2537]">اشتراك دائم لمرة واحدة</h2>
+                <p class="t-body text-[#4a6070]">اشتراك لمرة واحدة فقط، بدون باقات معقدة أو رسوم شهرية متكررة.</p>
+            </div>
+
+            <div class="bg-[#0f2537] text-white rounded-2xl p-6 sm:p-10 lg:p-12 space-y-7">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <h3 class="t-heading font-bold text-white">دفع لمرة واحدة / تواصل للتفعيل</h3>
+                        <p class="t-body text-[#d3e2ee] max-w-xl">
+                            النظام الشامل الموحد يمنحك تفعيلاً دائماً مع كافة القوالب والخصائص بدون قيود على المنتجات أو عدد الزيارات.
+                        </p>
+                    </div>
+                    <div class="w-full md:w-auto shrink-0">
+                        <a href="http://localhost/register" class="btn-accent w-full md:w-auto inline-flex items-center justify-center gap-2 font-semibold text-[15px] px-7 py-3.5 rounded-lg text-center">
+                            <span>أطلق موقعك الآن وتواصل للتفعيل</span>
+                            <i class="fa-solid fa-arrow-left text-[12px] shrink-0"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-[#153147] border border-[#234866] rounded-xl p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-[#dceefb] shrink-0 text-sm"></i>
+                        <span class="text-[13.5px] sm:text-[14px] font-medium leading-snug">جميع القوالب الـ 11 متاحة</span>
+                    </div>
+                    <div class="bg-[#153147] border border-[#234866] rounded-xl p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-[#dceefb] shrink-0 text-sm"></i>
+                        <span class="text-[13.5px] sm:text-[14px] font-medium leading-snug">منتجات وخدمات غير محدودة</span>
+                    </div>
+                    <div class="bg-[#153147] border border-[#234866] rounded-xl p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-[#dceefb] shrink-0 text-sm"></i>
+                        <span class="text-[13.5px] sm:text-[14px] font-medium leading-snug">ربط نطاق مخصص مع SSL</span>
+                    </div>
+                    <div class="bg-[#153147] border border-[#234866] rounded-xl p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-[#dceefb] shrink-0 text-sm"></i>
+                        <span class="text-[13.5px] sm:text-[14px] font-medium leading-snug">بيكسلات الإعلانات ورمز QR</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Open FAQ Section -->
+    <section id="faq" class="bg-white border-y border-[#e3e9f0] py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6 sm:space-y-10">
+            <div class="space-y-2 text-right">
+                <h2 class="t-heading font-bold text-[#0f2537]">الأسئلة الشائعة حول المنصة</h2>
+                <p class="t-body text-[#4a6070]">إجابات واضحة ومباشرة عن طريقة الإطلاق، ربط النطاق، ونظام الاشتراك.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <details open class="reveal-item group bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl p-5 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[18px] font-bold text-[#0f2537]">
+                        <span>هل أحتاج إلى مبرمج لإدارة الموقع؟</span>
+                        <i class="fa-solid fa-chevron-down text-[13px] text-[#526575] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#4a6070] pt-3">
+                        إطلاقاً. المنصة صُممت لأصحاب الأنشطة التجارية؛ يمكنك تعديل النصوص، تغيير الأسعار، إضافة المنتجات، وضبط الألوان من لوحة تحكم عربية سهلة عبر جوالك.
+                    </p>
+                </details>
+
+                <details class="reveal-item group bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl p-5 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[18px] font-bold text-[#0f2537]">
+                        <span>كيف تصلني طلبات الزوار؟</span>
+                        <i class="fa-solid fa-chevron-down text-[13px] text-[#526575] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#4a6070] pt-3">
+                        عند نقر العميل على أي صنف أو خدمة تُفتح له محادثة واتساب معك تلقائياً تحتوي على اسم الطلب وسعره، كما تُحفظ رسائل النماذج والمواعيد في لوحة التحكم.
+                    </p>
+                </details>
+
+                <details class="reveal-item group bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl p-5 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[18px] font-bold text-[#0f2537]">
+                        <span>هل يمكنني ربط دوميني الخاص؟</span>
+                        <i class="fa-solid fa-chevron-down text-[13px] text-[#526575] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#4a6070] pt-3">
+                        نعم، يمكنك استخدام الرابط المباشر على المنصة أو ربط أي نطاق مخصص تمتلكه من تبويب الإعدادات مع تفعيل شهادة الأمان SSL تلقائياً.
+                    </p>
+                </details>
+
+                <details class="reveal-item group bg-[#f7f9fc] border border-[#e3e9f0] rounded-xl p-5 sm:p-6">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-3 text-[16px] sm:text-[18px] font-bold text-[#0f2537]">
+                        <span>هل يوجد اشتراك شهري أو باقات؟</span>
+                        <i class="fa-solid fa-chevron-down text-[13px] text-[#526575] transition group-open:rotate-180 shrink-0"></i>
+                    </summary>
+                    <p class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#4a6070] pt-3">
+                        لا، يتم الاشتراك حالياً لمرة واحدة فقط وبنظام موحد يشمل جميع المميزات بدون أي باقات مقيدة أو رسوم شهرية متكررة، ويمكنك التواصل لإتمام التفعيل الدائم.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. Action CTA Tile -->
+    <section class="bg-[#f7f9fc] py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="bg-[#eef6fc] border border-[#dceefb] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-2.5 text-right max-w-2xl">
+                    <h2 class="t-heading font-bold text-[#0f2537]">جاهز لإطلاق موقع نشاطك اليوم؟</h2>
+                    <p class="t-body text-[#4a6070]">
+                        سجّل بيانات منشأتك في خطوة واحدة، اختر القالب المناسب لقطاعك، واحصل على رابطك المباشر لاستقبال طلبات العملاء خلال دقائق.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 shrink-0">
+                    <a href="http://localhost/register" class="btn-primary inline-flex items-center justify-center gap-2 font-semibold text-[14px] sm:text-[15px] px-5 sm:px-7 py-3 rounded-lg whitespace-nowrap">
+                        <i class="fa-solid fa-rocket text-[13px]"></i>
+                        <span>أطلق موقعك الآن</span>
+                    </a>
+                    <a href="http://localhost/login" class="btn-surface inline-flex items-center justify-center gap-2 font-semibold text-[14px] sm:text-[15px] px-5 sm:px-6 py-3 rounded-lg whitespace-nowrap">
+                        <span>دخول التاجر</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Deep Navy Footer (#0f2537) -->
+    <footer class="bg-[#0f2537] text-white py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-8 sm:space-y-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                <div class="md:col-span-5 space-y-3 text-right">
+                    <div class="flex items-center gap-2.5">
+                        <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                            <rect x="2" y="2" width="24" height="24" rx="6" fill="#153147"/>
+                            <rect x="6.5" y="7" width="10" height="3.2" rx="1.2" fill="#ffffff"/>
+                            <rect x="6.5" y="12.4" width="15" height="3.2" rx="1.2" fill="#1f6fa8"/>
+                            <rect x="6.5" y="17.8" width="7" height="3.2" rx="1.2" fill="#ffffff"/>
+                        </svg>
+                        <span class="t-subhead font-bold">منصة رفاق</span>
+                    </div>
+                    <p class="t-small text-[#d3e2ee] max-w-sm">
+                        منصة متكاملة لإطلاق مواقع الأنشطة التجارية وربطها مباشرة بطلبات الواتساب في دقائق وبنظام اشتراك دائم لمرة واحدة.
+                    </p>
+                </div>
+
+                <div class="md:col-span-7 grid grid-cols-2 gap-6 sm:gap-8">
+                    <div class="space-y-3 text-right">
+                        <h4 class="t-small font-bold text-[#dceefb]">روابط سريعة</h4>
+                        <ul class="space-y-2 t-small text-[#d3e2ee]">
+                            <li><a href="#capabilities" class="hover:text-white transition">مميزات المنصة</a></li>
+                            <li><a href="#themes" class="hover:text-white transition">القوالب الحية الـ 11</a></li>
+                            <li><a href="#pricing" class="hover:text-white transition">نظام الاشتراك الدائم</a></li>
+                            <li><a href="#faq" class="hover:text-white transition">الأسئلة الشائعة</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="space-y-3 text-right">
+                        <h4 class="t-small font-bold text-[#dceefb]">ابدأ الآن</h4>
+                        <ul class="space-y-2 t-small text-[#d3e2ee]">
+                            <li><a href="http://localhost/register" class="hover:text-white transition">إنشاء موقع جديد</a></li>
+                            <li><a href="http://localhost/login" class="hover:text-white transition">تسجيل دخول التاجر</a></li>
+                            <li><a href="/site/restaurant-demo" target="_blank" class="hover:text-white transition">معاينة قالب المطاعم</a></li>
+                            <li><a href="/site/sajed-demo" target="_blank" class="hover:text-white transition">معاينة قالب ساجد بريميوم</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#0b1c2a] border border-[#153147] rounded-xl px-4 sm:px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-right t-small text-[#d3e2ee]">
+                <span>جميع الحقوق محفوظة &copy; 2026 منصة رفاق</span>
+                <span>نظام إطلاق المواقع السريعة والطلب عبر واتساب</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const themesData = {
+            restaurant: {
+                title: 'ثيم المطاعم والكافيهات الذكي',
+                suitable: 'المطاعم والمشويات، الكافيهات، الحلويات والتموين',
+                desc: 'قائمة طعام رقمية تفاعلية تعرض الوجبات والمشروبات مع صورها وأسعارها، مع زر طلب فوري يحول العميل لمحادثة واتساب مجهزة بتفاصيل الصنف.',
+                features: [
+                    'كتالوج وجبات وأطباق مصورة مع أسعار واضحة',
+                    'طلب مباشر بالواتساب وتحديد عنوان التوصيل',
+                    'نموذج حجز طاولات واستقبال المناسبات'
+                ],
+                color: '#0f2537',
+                hero: 'مذاق أصيل وطلب فوري عبر واتساب',
+                sub: 'قائمة مصورة بتصنيفات سريعة وتأكيد مباشر',
+                cards: [
+                    { name: 'طبق المشويات الملكي', meta: '145 ر.س · متاح' },
+                    { name: 'وجبة العائلة المميزة', meta: '220 ر.س · الأكثر طلباً' }
+                ],
+                demo: '/site/restaurant-demo'
+            },
+            medical: {
+                title: 'ثيم العيادات والمراكز الطبية التخصصية',
+                suitable: 'العيادات الطبية، الأسنان والجلدية، المختبرات والتأهيل',
+                desc: 'تصميم عيادات نظيف وموثوق يركز على تخصصات الأطباء، مع نظام حجز كشف طبي فوري وتأكيد المواعيد عبر واتساب.',
+                features: [
+                    'عرض تخصصات الأطباء والكوادر الاستشارية',
+                    'عروض الكشف والفحوصات الطبية مع الأسعار',
+                    'نموذج حجز استشارة ومواعيد كشف سريع'
+                ],
+                color: '#0f5c54',
+                hero: 'رعاية طبية تخصصية وحجز مواعيد فوري',
+                sub: 'نخبة الاستشاريين وأحدث التقنيات التشخيصية',
+                cards: [
+                    { name: 'كشف واستشارة تخصصية', meta: '200 ر.س · موعد مؤكد' },
+                    { name: 'باقة الفحص الشامل', meta: '480 ر.س · نتائج سريعة' }
+                ],
+                demo: '/site/medical-demo'
+            },
+            law: {
+                title: 'ثيم مكاتب المحاماة والاستشارات القانونية',
+                suitable: 'مكاتب المحاماة، الاستشارات المالية والإدارية، المكاتب التنفيذية',
+                desc: 'مظهر مهيب ووقور يعكس الخبرة والهيبة القضائية، مع استعراض مجالات الترافع وطلب استشارة قانونية بسرية تامة.',
+                features: [
+                    'مجالات الترافع والقضايا التجارية والعمالية',
+                    'عروض الاستشارات والعقود السنوية للمنشآت',
+                    'طلب موعد استشارة قانونية سرية ومباشرة'
+                ],
+                color: '#1b2b3b',
+                hero: 'خبرة قانونية متخصصة لحماية أعمالك',
+                sub: 'تمثيل قضائي واستشارات عقود بسرية تامة',
+                cards: [
+                    { name: 'استشارة قانونية للشركات', meta: '400 ر.س · جلسة خاصة' },
+                    { name: 'صياغة ومراجعة العقود', meta: 'حسب الاتفاق · التزام كامل' }
+                ],
+                demo: '/site/law-demo'
+            },
+            services: {
+                title: 'ثيم الصيانة والخدمات المنزلية والفنيين',
+                suitable: 'الصيانة المنزلية والتشغيل، التكييف والسباكة، التنظيف والنقل',
+                desc: 'واجهة واضحة تركز على الاتصال الفوري وطلب الفنيين السريع لحالات الطوارئ مع تسعير شفاف وضمان معتمد.',
+                features: [
+                    'زر اتصال طوارئ سريع وطلب فني في أقل من 30 دقيقة',
+                    'خدمات الصيانة والتركيبات المعتمدة بأسعار شفافة',
+                    'ضمان الأعمال ومراجعات العملاء الحقيقية'
+                ],
+                color: '#1f6fa8',
+                hero: 'فنيون معتمدون يصلونك خلال 30 دقيقة',
+                sub: 'صيانة تكييف وسباكة وكهرباء بضمان الأعمال',
+                cards: [
+                    { name: 'صيانة وتنظيف مكيف سبلت', meta: '120 ر.س · ضمان شهر' },
+                    { name: 'فحص الأعطال الطارئة', meta: '85 ر.س · استجابة فورية' }
+                ],
+                demo: '/site/services-demo'
+            },
+            realestate: {
+                title: 'ثيم المكاتب والشركات العقارية',
+                suitable: 'التطوير والوساطة العقارية، إدارة الأملاك، الديكور والأثاث',
+                desc: 'معرض هندسي راقٍ لعرض الفلل والوحدات السكنية والتجارية، مع مواصفات كل عقار ونظام طلب معاينة ميدانية.',
+                features: [
+                    'بطاقات وحدات ومشاريع عقارية بمواصفات دقيقة',
+                    'حجز مواعيد معاينة ميدانية عبر واتساب',
+                    'توافق مع برامج التمويل العقاري والضمانات'
+                ],
+                color: '#0f3d5e',
+                hero: 'وحدات ومشاريع عقارية بمعايير هندسية',
+                sub: 'فلل وشقق سكنية وتجارية مع طلب معاينة فوري',
+                cards: [
+                    { name: 'فيلا مودرن بحي الياسمين', meta: '360 م² · معاينة ميدانية' },
+                    { name: 'شقة تمليك فاخرة', meta: '4 غرف · جاهزة للإفراغ' }
+                ],
+                demo: '/site/realestate-demo'
+            },
+            fitness: {
+                title: 'ثيم النوادي الرياضية واللياقة البدنية',
+                suitable: 'الأندية الرياضية، المدربين الشخصيين، الأكاديميات الرياضية',
+                desc: 'طاقة عالية ومظهر رياضي قوي يستعرض العضويات وحصص التدريب مع حجز حصة تجريبية.',
+                features: [
+                    'عرض العضويات وبرامج التدريب الخاص',
+                    'حجز حصة تجريبية عبر واتساب',
+                    'إبراز أجهزة النادي والمرافق والمدربين المعتمدين'
+                ],
+                color: '#143828',
+                hero: 'برامج تدريب متكاملة وعضويات مرنة',
+                sub: 'أجهزة حديثة ومتابعة أسبوعية مع مدربين معتمدين',
+                cards: [
+                    { name: 'اشتراك 3 أشهر شامل', meta: '890 ر.س · تقييم مجاني' },
+                    { name: 'جلسات التدريب الشخصي', meta: '12 حصة · برنامج غذائي' }
+                ],
+                demo: '/site/fitness-demo'
+            },
+            beauty: {
+                title: 'ثيم صالونات التجميل والسبا والعناية',
+                suitable: 'الصالونات ومراكز التجميل، السبا والعناية، العطور والأزياء',
+                desc: 'أجواء استرخاء فاخرة تعرض جلسات العناية بالبشرة والشعر والمكياج، مع حجز موعد مسبق بسهولة.',
+                features: [
+                    'قائمة جلسات العناية والمكياج والسبا بأسعارها',
+                    'طلب منتجات العناية الطبيعية المعتمدة بالواتساب',
+                    'حجز موعد مسبق لضمان الخصوصية والراحة'
+                ],
+                color: '#5c263a',
+                hero: 'جلسات عناية وسبا بأعلى درجات الخصوصية',
+                sub: 'حجز مواعيد مرن وعروض باقات العناية الشهرية',
+                cards: [
+                    { name: 'جلسة نضارة وعناية بالبشرة', meta: '290 ر.س · 60 دقيقة' },
+                    { name: 'باقة العناية المتكاملة', meta: '550 ر.س · حجز مسبق' }
+                ],
+                demo: '/site/beauty-demo'
+            },
+            corporate: {
+                title: 'ثيم الشركات والمؤسسات الرسمية',
+                suitable: 'الشركات والمؤسسات، الاستشارات والمقاولات، التجارة والتجزئة',
+                desc: 'هوية مؤسسية رسمية وموثوقة تعكس إنجازات الشركة، شركاء النجاح، والمشاريع المنجزة مع طلب عرض سعر.',
+                features: [
+                    'استعراض قطاعات الأعمال وخدمات الشركة',
+                    'طلب عروض أسعار رسمية للشركات',
+                    'عرض شركاء النجاح وسابقة الأعمال المعتمدة'
+                ],
+                color: '#0f2537',
+                hero: 'حلول مؤسسية متكاملة وإدارة مشاريع موثوقة',
+                sub: 'سابقة أعمال معتمدة ونموذج طلب عرض سعر رسمي',
+                cards: [
+                    { name: 'عقود التشغيل والمقاولات', meta: 'مشاريع كبرى · معايير ISO' },
+                    { name: 'التوريد والحلول المؤسسية', meta: 'عرض سعر خلال 24 ساعة' }
+                ],
+                demo: '/site/corporate-demo'
+            },
+            tech: {
+                title: 'ثيم الشركات التقنية والبرمجيات',
+                suitable: 'شركات البرمجيات، التطبيقات، الحلول السحابية والرقمية',
+                desc: 'طابع تقني دقيق مع استعراض مميزات التطبيق أو المنصة والربط مع أدوات المطورين وطلب العرض الحي.',
+                features: [
+                    'استعراض مزايا النظام ومقاييس الأداء الفني',
+                    'عرض الأنظمة السحابية وتكامل الـ API',
+                    'حجز جلسة عرض حي للمنصة'
+                ],
+                color: '#12263f',
+                hero: 'بنية تقنية سحابية قابلة للتوسع الفوري',
+                sub: 'تكامل برمجي ولوحات تحكم ذكية للفرق التقنية',
+                cards: [
+                    { name: 'نظام إدارة الموارد السحابي', meta: 'تفعيل فوري · دعم 24/7' },
+                    { name: 'تطوير تطبيقات الأعمال', meta: 'جلسة عرض حي مجانية' }
+                ],
+                demo: '/site/tech-demo'
+            },
+            portfolio: {
+                title: 'ثيم المستقلين والمصممين وصناع المحتوى',
+                suitable: 'المصورين واستوديوهات الإنتاج، المصممين، وكالات الإبداع',
+                desc: 'معرض بصري يركز على سابقة الأعمال ومشاريع الهوية والتصميم مع إمكانية التعاقد وبدء مشروع إبداعي جديد.',
+                features: [
+                    'معرض دراسات الحالة وأعمال الهوية البصرية',
+                    'عرض خدمات التصميم وطلب مشروع مخصص',
+                    'تواصل مرن وطلب مباشر عبر واتساب المصمم'
+                ],
+                color: '#253240',
+                hero: 'هويات بصرية واستوديو إنتاج إبداعي',
+                sub: 'معرض أعمال مختار وطلب تنفيذ مشروع مخصص',
+                cards: [
+                    { name: 'تصميم الهوية البصرية الكاملة', meta: 'تسليم خلال 10 أيام' },
+                    { name: 'باقة التصوير التجاري', meta: 'مخرجات احترافية كاملة' }
+                ],
+                demo: '/site/portfolio-demo'
+            },
+            sajed: {
+                title: 'ثيم ساجد بريميوم الاحترافي (Sajed)',
+                suitable: 'الشركات والمؤسسات، المتاجر، الاستشارات والمشاريع المتنوعة',
+                desc: 'واجهة تنفيذية راقية بهيدر مرن وفوتر متعدد الأعمدة مع شريط شركاء النجاح والعدّاد التنازلي وتحكم كامل بالروابط والشعار.',
+                features: [
+                    'هيدر وفوتر احترافي قابل للتخصيص بالكامل',
+                    'شريط شركاء النجاح التفاعلي وبانر العدّاد التنازلي',
+                    'عرض متجاوب للباقات والخدمات والتواصل المباشر'
+                ],
+                color: '#0f2537',
+                hero: 'واجهة تنفيذية راقية لقيادة نمو منشأتك',
+                sub: 'تحكم شامل بالروابط والعدّاد وشركاء النجاح',
+                cards: [
+                    { name: 'الباقة التنفيذية الشاملة', meta: '2,900 ر.س · حلول متكاملة' },
+                    { name: 'استشارات التحول الرقمي', meta: '1,800 ر.س · فريق متخصص' }
+                ],
+                demo: '/site/sajed-demo'
+            }
+        };
+
+        function toggleMobileMenu(forceState) {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('mobileMenuIcon');
+            const btn = document.getElementById('mobileMenuBtn');
+            if (!menu) return;
+
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldOpen);
+            if (icon) {
+                icon.className = shouldOpen ? 'fa-solid fa-xmark text-base' : 'fa-solid fa-bars text-base';
+            }
+            if (btn) {
+                btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            }
+        }
+
+        function selectThemeTab(themeKey) {
+            const data = themesData[themeKey];
+            if (!data) return;
+
+            document.querySelectorAll('.theme-pill').forEach(btn => {
+                btn.className = 'theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#153147] text-[#dceefb] hover:bg-[#1e4361]';
+            });
+            const activeBtn = document.getElementById('pill-' + themeKey);
+            if (activeBtn) {
+                activeBtn.className = 'theme-pill shrink-0 snap-start whitespace-nowrap px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg text-[14px] font-semibold transition flex items-center gap-2 cursor-pointer bg-[#1f6fa8] text-white';
+            }
+
+            document.getElementById('themeTitle').textContent = data.title;
+            document.getElementById('themeSuitable').textContent = data.suitable || '';
+            document.getElementById('themeDesc').textContent = data.desc;
+            document.getElementById('themeDemoLink').href = data.demo;
+            document.getElementById('themeLaunchBtn').href = "http://localhost/register?theme=" + themeKey;
+
+            const urlBar = document.getElementById('previewUrlBar');
+            const headerBand = document.getElementById('previewHeaderBand');
+            const heroHeading = document.getElementById('previewHeroHeading');
+            const heroSub = document.getElementById('previewHeroSub');
+            const itemsGrid = document.getElementById('previewItemsGrid');
+
+            if (urlBar) urlBar.textContent = data.demo;
+            if (headerBand) headerBand.style.backgroundColor = data.color;
+            if (heroHeading) heroHeading.textContent = data.hero;
+            if (heroSub) heroSub.textContent = data.sub;
+            if (itemsGrid && data.cards) {
+                itemsGrid.innerHTML = data.cards.map(c => `
+                    <div class="bg-white border border-[#e3e9f0] rounded-lg p-3 space-y-1.5">
+                        <span class="block text-[13px] font-bold text-[#0f2537] truncate">${c.name}</span>
+                        <span class="block text-[12px] text-[#526575] tabular-nums">${c.meta}</span>
+                    </div>
+                `).join('');
+            }
+
+            const featuresContainer = document.getElementById('themeFeatures');
+            featuresContainer.innerHTML = '';
+            data.features.forEach(f => {
+                const item = document.createElement('div');
+                item.className = 'flex items-start gap-2.5';
+                item.innerHTML = '<i class="fa-solid fa-circle-check text-[#1f6fa8] mt-1 shrink-0"></i><span>' + f + '</span>';
+                featuresContainer.appendChild(item);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const items = document.querySelectorAll('.reveal-item');
+            if ('IntersectionObserver' in window) {
+                items.forEach(el => el.classList.add('will-settle'));
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            entry.target.classList.remove('will-settle');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.05 });
+                items.forEach((el, idx) => {
+                    el.style.transitionDelay = ((idx % 4) * 50) + 'ms';
+                    obs.observe(el);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

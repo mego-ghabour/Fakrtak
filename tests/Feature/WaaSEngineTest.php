@@ -25,14 +25,16 @@ class WaaSEngineTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('منصة فكرتي');
-        $response->assertSee('القوالب الحية الـ 11');
-        $response->assertSee('دفع لمرة واحدة / تواصل للتفعيل');
-        $response->assertSee('اشتراك لمرة واحدة فقط');
-        $response->assertDontSee('ر.س / شهرياً');
-        $response->assertDontSee('باقة الانطلاق');
-        $response->assertDontSee('باقة المنشآت');
-        $response->assertDontSee('14 يوماً');
+        $response->assertSee('منصة رفاق');
+        $response->assertSee('موقعك يستحق');
+        $response->assertSee('اكتشف المزيد');
+        $response->assertSee('احجز استشارة مجانية');
+        $response->assertSee('<link rel="canonical"', false);
+
+        $oldResponse = $this->get('/home-old');
+        $oldResponse->assertStatus(200);
+        $oldResponse->assertSee('منصة فكرتي');
+        $oldResponse->assertSee('noindex, nofollow', false);
     }
 
     public function test_all_10_themes_render_successfully(): void
@@ -598,5 +600,489 @@ class WaaSEngineTest extends TestCase
         $publicRes->assertSee('https://instagram.com/sajedbrand');
         // Ensure generic layout social bar is NOT duplicated below Sajed footer
         $publicRes->assertDontSee('تابعنا عبر منصات التواصل:');
+    }
+
+    public function test_tenant_can_create_custom_policy_pages_with_seo_and_render_across_themes(): void
+    {
+        $user = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $user->site;
+        $site->update(['theme' => 'restaurant']);
+
+        $storeRes = $this->actingAs($user)->post(route('tenant.pages.store'), [
+            'title' => 'سياسة الاستبدال والاسترجاع',
+            'slug' => 'refund-policy',
+            'content' => 'يحق للعميل استرجاع أو استبدال الطلبات خلال 7 أيام وفق الشروط المعتمدة.',
+            'meta_title' => 'سياسة الاستبدال والاسترجاع - رواد الأعمال',
+            'meta_description' => 'تفاصيل وضوابط الاستبدال والاسترجاع لعملاء موقعنا.',
+            'seo_keywords' => 'سياسة الاسترجاع، الاستبدال، ضمان العملاء',
+            'is_published' => 1,
+            'has_page_placement' => 1,
+            'show_in_footer' => 1,
+            'show_in_nav' => 1,
+        ]);
+
+        $storeRes->assertRedirect(route('tenant.dashboard'));
+
+        $page = $site->pages()->where('slug', 'refund-policy')->first();
+        $this->assertNotNull($page);
+        $this->assertEquals('سياسة الاستبدال والاسترجاع - رواد الأعمال', $page->meta_title);
+        $this->assertTrue($page->show_in_footer);
+
+        // Non-corporate/non-sajed theme (restaurant) must now display custom policy page link
+        $siteRes = $this->get('/site/' . $site->slug);
+        $siteRes->assertStatus(200);
+        $siteRes->assertSee('سياسة الاستبدال والاسترجاع');
+        $siteRes->assertSee($page->url, false);
+
+        // Dedicated custom page renders with page-specific SEO meta tags & Schema
+        $pageRes = $this->get('/site/' . $site->slug . '/p/refund-policy');
+        $pageRes->assertStatus(200);
+        $pageRes->assertSee('<title>سياسة الاستبدال والاسترجاع - رواد الأعمال</title>', false);
+        $pageRes->assertSee('تفاصيل وضوابط الاستبدال والاسترجاع لعملاء موقعنا.');
+        $pageRes->assertSee('BreadcrumbList', false);
+        $pageRes->assertSee('<link rel="canonical" href="' . $page->url . '">', false);
+    }
+
+    public function test_site_and_platform_seo_settings_sitemaps_and_robots_work(): void
+    {
+        $user = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $user->site;
+
+        // Save SEO settings via tenant portal (including full meta tag input for GSC)
+        $res = $this->actingAs($user)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'subdomain' => $site->subdomain,
+            'theme' => $site->theme,
+            'has_seo_settings' => 1,
+            'og_title' => 'رواد الأعمال | حلول وخدمات احترافية',
+            'og_description' => 'وصف مخصص لمحركات البحث جوجل يوضح جميع الخدمات والمزايا بشكل احترافي.',
+            'seo_keywords' => 'خدمات شركات، رواد الأعمال، حلول رقمية',
+            'google_site_verification' => '<meta name="google-site-verification" content="abc_GSC_12345" />',
+            'seo_indexable' => 1,
+        ]);
+        $res->assertStatus(200)->assertJson(['success' => true]);
+
+        $site->refresh();
+        $this->assertEquals('abc_GSC_12345', $site->google_site_verification);
+
+        $publicSite = $this->get('/site/' . $site->slug);
+        $publicSite->assertStatus(200);
+        $publicSite->assertSee('name="google-site-verification" content="abc_GSC_12345"', false);
+        $publicSite->assertSee('name="keywords" content="خدمات شركات، رواد الأعمال، حلول رقمية"', false);
+        $publicSite->assertSee('index, follow', false);
+        $publicSite->assertSee('/site/' . $site->slug . '/sitemap.xml', false);
+
+        // Site dedicated sitemap & robots
+        $siteSitemap = $this->get('/site/' . $site->slug . '/sitemap.xml');
+        $siteSitemap->assertStatus(200);
+        $siteSitemap->assertSee($site->public_url, false);
+
+        $siteRobots = $this->get('/site/' . $site->slug . '/robots.txt');
+        $siteRobots->assertStatus(200);
+        $siteRobots->assertSee('Allow: /');
+
+        // Turn off indexing -> noindex & Disallow
+        $this->actingAs($user)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'subdomain' => $site->subdomain,
+            'theme' => $site->theme,
+            'has_seo_settings' => 1,
+        ])->assertStatus(200);
+
+        $this->get('/site/' . $site->slug)->assertSee('noindex, nofollow', false);
+        $this->get('/site/' . $site->slug . '/robots.txt')->assertSee('Disallow: /');
+
+        // Main platform welcome & register SEO, while /home-old is noindex (tested as public guest)
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->get('/')->assertStatus(200)->assertSee('<link rel="canonical"', false)->assertSee('FAQPage', false);
+        $this->get('/register')->assertStatus(200)->assertSee('<link rel="canonical"', false);
+        $this->get('/home-old')->assertStatus(200)->assertSee('noindex, nofollow', false);
+
+        // AI Crawler llms.txt endpoints (platform + per-site)
+        $this->get('/llms.txt')->assertStatus(200)->assertSee('# Refak | منصة رفاق');
+        $this->get('/site/' . $site->slug . '/llms.txt')->assertStatus(200)->assertSee($site->business_name);
+
+        // Storefront automatically includes FAQPage JSON-LD when FAQs exist
+        $publicSite = $this->get('/site/' . $site->slug);
+        $publicSite->assertStatus(200)->assertSee('FAQPage', false);
+    }
+
+    public function test_universal_cart_coupons_and_delivery_settings_save_and_render(): void
+    {
+        $user = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $user->site;
+        $site->update(['theme' => 'sajed']);
+
+        $res = $this->actingAs($user)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'subdomain' => $site->subdomain,
+            'theme' => 'sajed',
+            'has_commerce_settings' => 1,
+            'commerce_cart_enabled' => 1,
+            'commerce_delivery_fee' => 20,
+            'commerce_free_delivery_over' => 250,
+            'commerce_currency' => 'ر.س',
+            'coupon_codes' => ['welcome15', 'vip50'],
+            'coupon_types' => ['percent', 'fixed'],
+            'coupon_values' => [15, 50],
+            'coupon_actives' => [1, 1],
+        ]);
+        $res->assertStatus(200)->assertJson(['success' => true]);
+
+        $site->refresh();
+        $commerce = $site->effective_commerce;
+        $this->assertTrue($commerce['cart_enabled']);
+        $this->assertEquals(20.0, $commerce['delivery_fee']);
+        $this->assertEquals(250.0, $commerce['free_delivery_over']);
+        $this->assertCount(2, $commerce['coupons']);
+        $this->assertEquals('WELCOME15', $commerce['coupons'][0]['code']);
+
+        // Storefront for sajed renders Universal Cart Drawer + Coupons
+        $storeRes = $this->get('/site/' . $site->slug);
+        $storeRes->assertStatus(200);
+        $storeRes->assertSee('refakUniversalCartBar', false);
+        $storeRes->assertSee('refakUniversalCartModal', false);
+        $storeRes->assertSee('WELCOME15', false);
+        $storeRes->assertSee('checkoutUniversalCartWhatsapp', false);
+    }
+
+    public function test_check_subdomain_api_and_admin_launch_validation_and_sanitization(): void
+    {
+        $existing = Site::first();
+        $this->assertNotNull($existing);
+
+        // 1. Live subdomain availability API
+        $this->getJson(route('api.check-subdomain', ['subdomain' => 'brand-new-99']))
+            ->assertStatus(200)
+            ->assertJson(['available' => true, 'normalized' => 'brand-new-99']);
+
+        $this->getJson(route('api.check-subdomain', ['subdomain' => $existing->subdomain]))
+            ->assertStatus(200)
+            ->assertJson(['available' => false]);
+
+        $this->getJson(route('api.check-subdomain', ['subdomain' => 'admin']))
+            ->assertStatus(200)
+            ->assertJson(['available' => false]);
+
+        // 2. Admin /admin/sites/create 3-step wizard renders cleanly with validation & preview
+        $admin = User::firstOrCreate(
+            ['email' => 'admin_launch_test@fekrty.com'],
+            ['name' => 'Admin Launch', 'password' => bcrypt('password'), 'role' => 'super_admin']
+        );
+
+        $createRes = $this->actingAs($admin)->get(route('sites.create'));
+        $createRes->assertStatus(200)
+            ->assertSee('adminLaunchForm', false)
+            ->assertSee('check-subdomain', false);
+
+        // 3. SiteController::store rejects reserved subdomain & sanitizes unsafe URLs
+        $reservedRes = $this->actingAs($admin)->post(route('sites.store'), [
+            'business_name' => 'موقع محجوز',
+            'subdomain' => 'admin',
+            'theme' => 'corporate',
+        ]);
+        $reservedRes->assertSessionHasErrors('subdomain');
+
+        $okRes = $this->actingAs($admin)->post(route('sites.store'), [
+            'business_name' => 'متجر الأفق الجديد',
+            'subdomain' => 'horizon-new-store',
+            'theme' => 'corporate',
+            'cta_url' => 'javascript:alert(1)',
+            'hero_image' => 'javascript:alert(2)',
+        ]);
+        $okRes->assertRedirect(route('sites.index'));
+
+        $created = Site::where('subdomain', 'horizon-new-store')->first();
+        $this->assertNotNull($created);
+        $this->assertNull($created->cta_url);
+        $this->assertNull($created->hero_image);
+        $this->assertTrue($created->is_published);
+        $this->assertEquals('active', $created->subscription_status);
+    }
+
+    public function test_phase1_admin_show_stat_date_fix_update_sanitization_and_disabled_user_session_guard(): void
+    {
+        $admin = User::firstOrCreate(
+            ['email' => 'admin_phase1@fekrty.com'],
+            ['name' => 'Admin Phase 1', 'password' => bcrypt('password'), 'role' => 'super_admin', 'is_active' => true]
+        );
+        $tenantUser = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $tenantUser->site;
+
+        // Seed a daily stat row and hit /admin/sites/{site} (regression test for 'date' vs 'stat_date')
+        \App\Models\SiteDailyStat::record($site->id, 'views');
+        $showRes = $this->actingAs($admin)->get(route('admin.sites.show', $site->id));
+        $showRes->assertStatus(200)->assertSee($site->business_name);
+
+        // Admin users directory and site edit page render cleanly
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertStatus(200)->assertSee('التجار والمستخدمون');
+        $this->actingAs($admin)->get(route('sites.edit', $site->id))->assertStatus(200);
+
+        // SiteController::update rejects reserved slug & sanitizes javascript: URLs
+        $this->actingAs($admin)->put(route('sites.update', $site->id), [
+            'business_name' => $site->business_name,
+            'slug' => 'admin',
+            'theme' => $site->theme,
+        ])->assertSessionHasErrors('slug');
+
+        $this->actingAs($admin)->put(route('sites.update', $site->id), [
+            'business_name' => $site->business_name,
+            'slug' => $site->slug,
+            'subdomain' => $site->subdomain,
+            'theme' => $site->theme,
+            'cta_url' => 'javascript:alert(1)',
+            'social_instagram' => 'instagram.com/updated_safe',
+        ])->assertRedirect(route('sites.index'));
+
+        $site->refresh();
+        $this->assertNull($site->cta_url);
+        $this->assertEquals('https://instagram.com/updated_safe', $site->social_links['instagram'] ?? null);
+
+        // Active session is immediately revoked if account is disabled
+        $this->actingAs($tenantUser)->get(route('tenant.dashboard'))->assertStatus(200);
+        $tenantUser->update(['is_active' => false]);
+        $this->actingAs($tenantUser)->get(route('tenant.dashboard'))->assertRedirect(route('login'));
+
+        // Refak-unified auth views render cleanly
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->get(route('login'))->assertStatus(200)->assertSee('REFAK');
+        $this->get(route('password.request'))->assertStatus(200)->assertSee('REFAK');
+        $this->get(route('password.reset', 'sample-token'))->assertStatus(200)->assertSee('REFAK');
+    }
+
+    public function test_phase2_smart_cart_orders_and_utm_traffic_sources_analytics(): void
+    {
+        $tenantUser = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $otherUser = User::firstOrCreate(
+            ['email' => 'other_phase2@fekrty.com'],
+            ['name' => 'Other Merchant', 'password' => bcrypt('password'), 'role' => 'tenant_owner', 'is_active' => true]
+        );
+        $site = $tenantUser->site;
+        $site->update([
+            'theme' => 'corporate',
+            'is_published' => true,
+            'subscription_status' => 'active',
+            'custom_fields' => array_merge($site->custom_fields ?? [], [
+                'commerce' => [
+                    'cart_enabled' => true,
+                    'delivery_fee' => 15,
+                    'free_delivery_over' => 300,
+                    'currency' => 'ر.س',
+                    'coupons' => [
+                        ['code' => 'REFAK20', 'type' => 'percent', 'value' => 20, 'active' => true],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $product = $site->availableProducts()->firstOrFail();
+        $product->update(['price' => 140, 'sale_price' => 100]);
+
+        // 1. Landing via UTM campaign normalizes 'ig' -> 'instagram' and stores session attribution
+        $visitRes = $this->get('/site/' . $site->slug . '?utm_source=ig&utm_campaign=ramadan_2026');
+        $visitRes->assertStatus(200);
+
+        $trafficRow = \App\Models\SiteTrafficSource::where('site_id', $site->id)
+            ->where('source', 'instagram')
+            ->where('campaign', 'ramadan_2026')
+            ->first();
+        $this->assertNotNull($trafficRow);
+        $this->assertEquals(1, $trafficRow->visits);
+
+        // 2. Submitting a Smart Cart order calculates authoritative total on server and attributes UTM source
+        $orderRes = $this->postJson(route('sites.orders.store', $site->slug), [
+            'items' => [['id' => $product->id, 'qty' => 2]],
+            'coupon_code' => 'refak20',
+            'customer_name' => 'أحمد التميمي',
+            'customer_phone' => '0551234567',
+            'customer_address' => 'الرياض - حي الملقا',
+        ]);
+
+        // Expected: subtotal = 200, 20% discount = 40, after = 160 (< 300 free threshold) + delivery 15 = 175
+        $orderRes->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('subtotal', 200)
+            ->assertJsonPath('discount_amount', 40)
+            ->assertJsonPath('delivery_fee', 15)
+            ->assertJsonPath('total', 175);
+
+        $order = \App\Models\Order::findOrFail($orderRes->json('order_id'));
+        $this->assertEquals('instagram', $order->utm_source);
+        $this->assertEquals('ramadan_2026', $order->utm_campaign);
+        $this->assertEquals('REFAK20', $order->coupon_code);
+
+        // 3. Lead submission also captures UTM attribution
+        $this->post(route('sites.contact', $site->slug), [
+            'name' => 'نورة القحطاني',
+            'phone' => '0509988776',
+            'service' => 'استشارة مبيعات',
+        ])->assertRedirect();
+
+        $trafficRow->refresh();
+        $this->assertEquals(1, $trafficRow->orders_count);
+        $this->assertEquals(1, $trafficRow->leads_count);
+        $this->assertEquals(175.0, (float) $trafficRow->revenue);
+
+        // 4. Dashboard Overview & Orders Tab + Tenant Isolation + CSV Export
+        $this->actingAs($tenantUser)->get(route('tenant.dashboard', ['order_status' => 'new']))
+            ->assertStatus(200)
+            ->assertSee($order->order_number)
+            ->assertSee('مصادر الزيارات والحملات (UTM)')
+            ->assertSee('ramadan_2026');
+
+        // Other tenant cannot mutate or delete this order
+        $this->actingAs($otherUser)
+            ->postJson(route('tenant.orders.status', $order->id), ['status' => 'confirmed'])
+            ->assertStatus(403);
+        $this->actingAs($otherUser)
+            ->delete(route('tenant.orders.destroy', $order->id))
+            ->assertStatus(403);
+
+        // Owner updates order status via AJAX and gets accurate non-cancelled revenue
+        $this->actingAs($tenantUser)
+            ->postJson(route('tenant.orders.status', $order->id), ['status' => 'confirmed'])
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('status', 'confirmed')
+            ->assertJsonPath('new_orders_count', 0)
+            ->assertJsonPath('orders_revenue', 175);
+
+        // Dashboard renders computed revenue (not 0)
+        $this->actingAs($tenantUser)->get(route('tenant.dashboard', ['order_status' => 'confirmed']))
+            ->assertStatus(200)
+            ->assertSee('175');
+
+        // Owner exports CSV orders cleanly
+        $exportRes = $this->actingAs($tenantUser)->get(route('tenant.orders.export'));
+        $exportRes->assertStatus(200);
+        $this->assertStringContainsString($order->order_number, $exportRes->streamedContent());
+
+        // Owner deletes order
+        $this->actingAs($tenantUser)->delete(route('tenant.orders.destroy', $order->id))->assertRedirect();
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+
+        // Suspended site rejects guest order submission
+        \Illuminate\Support\Facades\Auth::logout();
+        $site->update(['subscription_status' => 'suspended']);
+        $this->postJson(route('sites.orders.store', $site->slug), [
+            'items' => [['id' => $product->id, 'qty' => 1]],
+        ])->assertStatus(403);
+    }
+
+    public function test_visual_editor_can_add_reorder_and_remove_custom_and_standard_sections(): void
+    {
+        $tenantUser = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $tenantUser->site;
+        $site->update(['is_published' => true, 'subscription_status' => 'active']);
+
+        // 1. Visual Editor renders new Studio tabs & Section Library modal
+        $this->actingAs($tenantUser)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('إضافة قسم جديد للموقع')
+            ->assertSee('مكتبة الأقسام الجاهزة والمخصصة');
+
+        // 2. Add custom banner & video sections alongside reordered section_order + hidden partners toggle
+        $saveRes = $this->actingAs($tenantUser)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'theme' => 'sajed',
+            'has_section_toggles' => 1,
+            'toggle_about' => 1,
+            'toggle_services' => 1,
+            'has_custom_sections' => 1,
+            'section_order' => ['hero', 'custom:sec_promo_1', 'custom:sec_video_2', 'about', 'products'],
+            'custom_sections' => [
+                'sec_promo_1' => [
+                    'id' => 'sec_promo_1',
+                    'type' => 'banner',
+                    'visible' => 1,
+                    'badge' => 'باقة جديدة',
+                    'title' => 'عرض افتتاحي حصري لنشاطك',
+                    'content' => 'احصل على متجرك متكاملاً خلال دقائق.',
+                    'button_text' => 'تواصل الآن',
+                    'button_url' => 'javascript:alert(99)',
+                    'theme_style' => 'brand',
+                ],
+                'sec_video_2' => [
+                    'id' => 'sec_video_2',
+                    'type' => 'video',
+                    'visible' => 1,
+                    'title' => 'فيديو تعريفي للعلامة',
+                    'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                    'theme_style' => 'light',
+                ],
+            ],
+        ]);
+
+        $saveRes->assertStatus(200)->assertJsonPath('success', true);
+
+        $site->refresh();
+        $ordered = $site->getOrderedSections();
+        $this->assertEquals(['hero', 'custom:sec_promo_1', 'custom:sec_video_2', 'about', 'products'], array_slice($ordered, 0, 5));
+        $this->assertFalse($site->isSectionVisible('partners'));
+
+        // XSS guard on custom section button_url
+        $promo = $site->getCustomSectionByKey('custom:sec_promo_1');
+        $this->assertNotNull($promo);
+        $this->assertSame('', $promo['button_url']);
+        $video = $site->getCustomSectionByKey('custom:sec_video_2');
+        $this->assertSame('https://www.youtube.com/embed/dQw4w9WgXcQ', $video['video_embed_url']);
+
+        // 3. Public theme ('sajed') and another theme ('corporate') both render custom sections cleanly
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('عرض افتتاحي حصري لنشاطك')
+            ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ')
+            ->assertDontSee('javascript:alert(99)');
+
+        $site->update(['theme' => 'corporate']);
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('عرض افتتاحي حصري لنشاطك')
+            ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ');
+
+        // 4. Removing all custom sections via editor empties custom_sections cleanly
+        $this->actingAs($tenantUser)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'theme' => 'sajed',
+            'has_custom_sections' => 1,
+            'section_order' => ['hero', 'about', 'products'],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $site->refresh();
+        $this->assertCount(0, $site->custom_sections);
+
+        // 5. Studio enhancements: Auto-save, Fullscreen, Dropzones, Inline lists & Preview Click-to-Edit overlay
+        $this->actingAs($tenantUser)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('حفظ تلقائي')
+            ->assertSee('ملء الشاشة')
+            ->assertSee('refak-dropzone')
+            ->assertSee('faq_questions')
+            ->assertSee('stats_values')
+            ->assertSee('services_titles')
+            ->assertSee('process_titles')
+            ->assertSee('testimonials_names');
+
+        // Preview overlay only renders for authorized owner/admin when ?preview=1
+        $this->actingAs($tenantUser)->get('/site/' . $site->slug . '?preview=1')
+            ->assertStatus(200)
+            ->assertSee('refakPreviewEditPill');
+
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->get('/site/' . $site->slug . '?preview=1')
+            ->assertStatus(200)
+            ->assertDontSee('refakPreviewEditPill');
+
+        // Inline empty stats/faq clear cleanly via stats_present/faq_present
+        $this->actingAs($tenantUser)->postJson(route('tenant.site.update'), [
+            'business_name' => $site->business_name,
+            'has_extra_sections_content' => 1,
+            'stats_present' => 1,
+            'faq_present' => 1,
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $site->refresh();
+        $this->assertSame([], $site->custom_fields['stats'] ?? null);
+        $this->assertSame([], $site->custom_fields['faqs'] ?? null);
     }
 }

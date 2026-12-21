@@ -516,4 +516,189 @@ class SecurityAndRegressionTest extends TestCase
             ->assertStatus(200)
             ->assertSee('استشارة مخصصة 1');
     }
+
+    public function test_admin_store_control_room_controls_and_clone(): void
+    {
+        $admin = User::create([
+            'name' => 'أدمن المنصة',
+            'email' => 'superadmin@test.sa',
+            'password' => Hash::make('secret123'),
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        [$owner1, $site] = $this->createTenant('owner1@test.sa', 'control-shop', [
+            'views_count' => 42,
+        ]);
+        [$owner2] = $this->createTenant('owner2@test.sa', 'other-shop');
+
+        Product::create([
+            'site_id' => $site->id,
+            'name' => 'منتج للنسخ',
+            'price' => 150,
+            'is_available' => true,
+        ]);
+        Page::create([
+            'site_id' => $site->id,
+            'title' => 'سياسة الاسترجاع',
+            'slug' => 'return-policy',
+            'content' => '<p>نص السياسة</p>',
+            'is_published' => true,
+        ]);
+
+        // Tenant cannot access admin store control room
+        $this->actingAs($owner1)
+            ->get(route('admin.sites.show', $site->id))
+            ->assertStatus(403);
+
+        // Super admin accesses control room
+        $this->actingAs($admin)
+            ->get(route('admin.sites.show', $site->id))
+            ->assertStatus(200)
+            ->assertSee('الضوابط الإدارية والصلاحيات الأمنية')
+            ->assertSee($site->business_name);
+
+        // Update owner, permissions, admin notes, suspension
+        $this->actingAs($admin)
+            ->post(route('admin.sites.controls', $site->id), [
+                'user_id' => $owner2->id,
+                'subscription_status' => 'suspended',
+                'suspension_reason' => 'مراجعة إدارية',
+                'is_published' => '1',
+                'allow_custom_css' => '1',
+                'allow_custom_js' => '1',
+                'hide_platform_branding' => '1',
+                'admin_notes' => 'ملاحظة سرية للإدارة فقط',
+            ])
+            ->assertRedirect(route('admin.sites.show', $site->id));
+
+        $site->refresh();
+        $this->assertSame($owner2->id, $site->user_id);
+        $this->assertSame('suspended', $site->subscription_status);
+        $this->assertSame('مراجعة إدارية', $site->suspension_reason);
+        $this->assertTrue((bool) $site->allow_custom_css);
+        $this->assertTrue((bool) $site->allow_custom_js);
+        $this->assertTrue((bool) $site->hide_platform_branding);
+        $this->assertSame('ملاحظة سرية للإدارة فقط', $site->admin_notes);
+
+        // Clone site copies products & pages and resets views_count
+        $this->actingAs($admin)
+            ->post(route('admin.sites.clone', $site->id))
+            ->assertRedirect();
+
+        $clone = Site::where('slug', 'control-shop-copy')->first();
+        $this->assertNotNull($clone);
+        $this->assertSame(0, (int) $clone->views_count);
+        $this->assertDatabaseHas('products', ['site_id' => $clone->id, 'name' => 'منتج للنسخ']);
+        $this->assertDatabaseHas('pages', ['site_id' => $clone->id, 'slug' => 'return-policy']);
+    }
+
+    public function test_admin_users_directory_status_toggle_and_impersonation(): void
+    {
+        $admin = User::create([
+            'name' => 'أدمن الدعم',
+            'email' => 'supportadmin@test.sa',
+            'password' => Hash::make('secret123'),
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        // Admin views directory & creates new merchant
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertStatus(200)
+            ->assertSee('إدارة التجار والمستخدمين');
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'تاجر جديد',
+                'email' => 'newmerchant@test.sa',
+                'phone' => '0550001122',
+                'password' => 'secret123',
+                'role' => 'tenant_owner',
+            ])
+            ->assertRedirect();
+
+        $merchant = User::where('email', 'newmerchant@test.sa')->firstOrFail();
+        $this->assertTrue((bool) $merchant->is_active);
+
+        // Disable merchant -> cannot login
+        $this->actingAs($admin)
+            ->post(route('admin.users.toggle-status', $merchant->id))
+            ->assertRedirect();
+        $this->assertFalse((bool) $merchant->fresh()->is_active);
+
+        $this->post('/logout');
+        $this->post('/login', [
+            'email' => 'newmerchant@test.sa',
+            'password' => 'secret123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Non-admin or un-impersonated user cannot leave impersonation
+        $this->actingAs($admin)
+            ->post(route('impersonate.leave'))
+            ->assertStatus(403);
+
+        // Re-enable merchant & impersonate
+        $this->actingAs($admin)
+            ->post(route('admin.users.toggle-status', $merchant->id))
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.impersonate', $merchant->id))
+            ->assertRedirect(route('tenant.dashboard'));
+
+        $this->assertAuthenticatedAs($merchant);
+        $this->assertSame($admin->id, session('impersonator_admin_id'));
+
+        $this->get(route('tenant.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('العودة إلى لوحة الإدارة');
+
+        // Leave impersonation restores super admin session
+        $this->post(route('impersonate.leave'))
+            ->assertRedirect(route('sites.index'));
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNull(session('impersonator_admin_id'));
+    }
+
+    public function test_suspended_and_page_view_fixes(): void
+    {
+        [, $suspendedSite] = $this->createTenant('s1@test.sa', 'suspended-shop', [
+            'subscription_status' => 'suspended',
+            'suspension_reason' => 'متوقف للصيانة',
+        ]);
+        [$otherUser] = $this->createTenant('s2@test.sa', 'other-shop-2');
+
+        // Guest sees login prompt
+        $this->get(route('sites.show', $suspendedSite->slug))
+            ->assertStatus(200)
+            ->assertSee('سجل دخولك الآن');
+
+        // Authenticated non-owner user sees dashboard link instead of login prompt
+        $this->actingAs($otherUser)
+            ->get(route('sites.show', $suspendedSite->slug))
+            ->assertStatus(200)
+            ->assertDontSee('سجل دخولك الآن')
+            ->assertSee('العودة إلى لوحة التحكم');
+
+        // Custom page uses bg-primary fallback & section links
+        [, $activeSite] = $this->createTenant('s3@test.sa', 'active-shop');
+        $page = Page::create([
+            'site_id' => $activeSite->id,
+            'title' => 'من نحن التفصيلي',
+            'slug' => 'about-us',
+            'content' => '<p>تفاصيل الشركة</p>',
+            'is_published' => true,
+        ]);
+
+        $this->get(route('sites.page', [$activeSite->slug, $page->slug]))
+            ->assertStatus(200)
+            ->assertSee('bg-primary', false)
+            ->assertSee('#about')
+            ->assertSee('#products')
+            ->assertSee('#contact');
+    }
 }

@@ -9,7 +9,7 @@
         
         <!-- Header -->
         <div style="background-color: #0f172a; padding: 24px 32px; color: #ffffff;">
-            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: bold;">منصة فكرتي &bull; إشعار فوري</div>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: bold;">منصة رفاق &bull; إشعار فوري</div>
             <h1 style="font-size: 20px; font-weight: bold; margin: 6px 0 0 0; color: #ffffff;">طلب عميل جديد لموقعك!</h1>
             <p style="font-size: 13px; color: #cbd5e1; margin: 4px 0 0 0;">{{ $site->business_name }}</p>
         </div>
@@ -73,7 +73,7 @@
 
         <!-- Footer -->
         <div style="background: #f1f5f9; padding: 16px 32px; font-size: 11px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0;">
-            تم إرسال هذا الإشعار تلقائياً لأنك المالك المسجل لموقع <strong>{{ $site->business_name }}</strong> عبر منصة فكرتي WaaS.
+            تم إرسال هذا الإشعار تلقائياً لأنك المالك المسجل لموقع <strong>{{ $site->business_name }}</strong> عبر منصة رفاق WaaS.
         </div>
     </div>
 </body>

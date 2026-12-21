@@ -376,6 +376,12 @@
             </section>
             @endif
             @break
+
+        @default
+            @if(str_starts_with($sectionName, 'custom:'))
+                @include('themes.partials.custom_section', ['sectionKey' => $sectionName])
+            @endif
+            @break
     @endswitch
 @endforeach
 

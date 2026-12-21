@@ -1,340 +1,332 @@
 @extends('layouts.admin')
 
-@section('title', 'تعديل موقع ' . $site->business_name)
-@section('page_title', 'تعديل الموقع')
+@section('title', 'تعديل الموقع: ' . $site->business_name)
+@section('page_title', 'تعديل بيانات الموقع: ' . $site->business_name)
+
+@section('breadcrumbs')
+    <a href="{{ route('sites.index') }}" class="hover:text-[#0f2537] transition">المواقع المنشأة</a>
+    <i class="fa-solid fa-chevron-left text-[9px] text-[#526575]"></i>
+    <a href="{{ route('admin.sites.show', $site->id) }}" class="hover:text-[#0f2537] transition truncate max-w-[160px]">{{ $site->business_name }}</a>
+    <i class="fa-solid fa-chevron-left text-[9px] text-[#526575]"></i>
+    <span class="text-[#0f2537] font-semibold">تعديل</span>
+@endsection
+
+@section('header_actions')
+    <a href="{{ route('admin.sites.show', $site->id) }}" class="inline-flex items-center gap-1.5 bg-[#EFE4FF]/65 hover:bg-[#EFE4FF] border border-[#E2CEFF] text-[#39176E] text-xs font-bold px-3.5 h-9 rounded-xl transition">
+        <i class="fa-solid fa-sliders text-[11px]"></i>
+        <span>غرفة تحكم المتجر</span>
+    </a>
+    <a href="{{ route('sites.show', $site->slug) }}" target="_blank" class="inline-flex items-center gap-1.5 bg-[#39176E] hover:bg-[#01003A] text-white text-xs font-bold px-3.5 h-9 rounded-xl transition">
+        <span>معاينة حية</span>
+        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+    </a>
+@endsection
 
 @section('content')
-<div class="max-w-5xl mx-auto space-y-6">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <a href="{{ route('sites.index') }}" class="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1 font-bold">
-                    <i class="fa-solid fa-arrow-right"></i> العودة للمواقع المنشأة
-                </a>
-            </div>
-            <h2 class="text-xl font-black text-slate-900">تعديل موقع: {{ $site->business_name }}</h2>
-            <p class="text-xs text-slate-500 mt-0.5">قم بتحديث النصوص، الألوان، أو تبديل الثيم وسيتم التحديث فوراً على الرابط المباشر.</p>
-        </div>
+@php
+    $currentThemeKey = old('theme', $site->theme);
+    $social = $site->social_links ?? [];
+@endphp
 
-        <div class="flex items-center gap-2">
-            <a href="{{ route('sites.show', $site->slug) }}" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-900 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> معاينة الموقع المباشر
-            </a>
-        </div>
+@if ($errors->any())
+    <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-900 px-5 py-4 rounded-2xl text-xs space-y-1" role="alert">
+        <strong class="block font-bold">يرجى مراجعة الأخطاء التالية:</strong>
+        <ul class="list-disc pr-5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
     </div>
+@endif
 
-    <form action="{{ route('sites.update', $site->id) }}" method="POST" enctype="multipart/form-data" id="editForm" class="space-y-6">
-        @csrf
-        @method('PUT')
+<form action="{{ route('sites.update', $site->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    @csrf
+    @method('PUT')
+    <input type="hidden" name="theme" id="selectedThemeInput" value="{{ $currentThemeKey }}">
+    <input type="hidden" name="has_social_links" value="1">
 
-        <!-- STEP 1: Select / Switch Theme -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">1</span>
-                    <h3 class="text-base font-bold text-slate-900">تغيير قالب وثيم التصميم (Design Theme)</h3>
-                </div>
-                <span class="text-xs text-slate-400">انقر على أي ستايل أو قالب لتطبيقه فوراً على نفس البيانات</span>
+    <!-- Section 1: Owner, Domain, Status & Theme -->
+    <section class="bg-white border border-[#e3e9f0] rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="pb-3 border-b border-[#eff3f8]">
+            <h2 class="text-sm font-bold text-[#0f2537]">الهوية، الملكية، والنطاقات</h2>
+            <p class="text-xs text-[#4a6070]">ربط التاجر، النطاق الفرعي والدومين الخاص، وحالة الاشتراك</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label for="business_name" class="block text-xs font-bold text-[#103040] mb-1.5">اسم النشاط التجاري *</label>
+                <input type="text" id="business_name" name="business_name" value="{{ old('business_name', $site->business_name) }}" required class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
             </div>
 
-            <input type="hidden" name="theme" id="selectedThemeInput" value="{{ old('theme', $site->theme) }}">
+            <div>
+                <label for="user_id" class="block text-xs font-bold text-[#103040] mb-1.5">المالك (حساب التاجر)</label>
+                <select id="user_id" name="user_id" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2.5 text-[#103040]">
+                    <option value="">بدون مالك محدد (تحت إدارة المنصة)</option>
+                    @foreach($users ?? [] as $u)
+                        <option value="{{ $u->id }}" {{ (string) old('user_id', $site->user_id) === (string) $u->id ? 'selected' : '' }}>
+                            {{ $u->name }} ({{ $u->email }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                @foreach($themes as $key => $theme)
+            <div>
+                <label for="business_type" class="block text-xs font-bold text-[#103040] mb-1.5">القطاع / النشاط</label>
+                <select id="business_type" name="business_type" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2.5 text-[#103040]">
+                    @foreach($activities as $aKey => $aVal)
+                        <option value="{{ $aKey }}" {{ old('business_type', $site->business_type) === $aKey ? 'selected' : '' }}>
+                            {{ $aVal['name'] ?? $aKey }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="slug" class="block text-xs font-bold text-[#103040] mb-1.5">المعرّف المختصر (Slug) *</label>
+                <input type="text" id="slug" name="slug" value="{{ old('slug', $site->slug) }}" required class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+
+            <div>
+                <label for="subdomain" class="block text-xs font-bold text-[#103040] mb-1.5">النطاق الفرعي (Subdomain)</label>
+                <input type="text" id="subdomain" name="subdomain" value="{{ old('subdomain', $site->subdomain) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+
+            <div>
+                <label for="custom_domain" class="block text-xs font-bold text-[#103040] mb-1.5">الدومين الخاص (Custom Domain)</label>
+                <input type="text" id="custom_domain" name="custom_domain" value="{{ old('custom_domain', $site->custom_domain) }}" placeholder="example.com" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+
+            <div>
+                <label for="subscription_status" class="block text-xs font-bold text-[#103040] mb-1.5">حالة التشغيل</label>
+                <select id="subscription_status" name="subscription_status" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2.5 text-[#103040]">
+                    <option value="active" {{ old('subscription_status', $site->subscription_status) === 'active' ? 'selected' : '' }}>نشط</option>
+                    <option value="suspended" {{ old('subscription_status', $site->subscription_status) === 'suspended' ? 'selected' : '' }}>مجمد</option>
+                    <option value="expired" {{ old('subscription_status', $site->subscription_status) === 'expired' ? 'selected' : '' }}>منتهي</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="plan" class="block text-xs font-bold text-[#103040] mb-1.5">الخطة المسجلة</label>
+                <select id="plan" name="plan" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2.5 text-[#103040]">
+                    <option value="lifetime" {{ old('plan', $site->plan) === 'lifetime' ? 'selected' : '' }}>مدى الحياة (Lifetime)</option>
+                    <option value="free" {{ old('plan', $site->plan) === 'free' ? 'selected' : '' }}>تجريبية (Free)</option>
+                    <option value="basic" {{ old('plan', $site->plan) === 'basic' ? 'selected' : '' }}>أساسية (Basic)</option>
+                    <option value="pro" {{ old('plan', $site->plan) === 'pro' ? 'selected' : '' }}>احترافية (Pro)</option>
+                    <option value="enterprise" {{ old('plan', $site->plan) === 'enterprise' ? 'selected' : '' }}>شركات (Enterprise)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="expires_at" class="block text-xs font-bold text-[#103040] mb-1.5">تاريخ انتهاء الصلاحية</label>
+                <input type="date" id="expires_at" name="expires_at" value="{{ old('expires_at', optional($site->expires_at)->format('Y-m-d')) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+
+            <div class="md:col-span-3">
+                <label for="suspension_reason" class="block text-xs font-bold text-[#103040] mb-1.5">سبب التجميد (إن وجد)</label>
+                <input type="text" id="suspension_reason" name="suspension_reason" value="{{ old('suspension_reason', $site->suspension_reason) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+        </div>
+
+        <!-- Theme Picker -->
+        <div class="pt-3 border-t border-[#e2e8f0]">
+            <label class="block text-xs font-bold text-[#103040] mb-2.5">قالب المتجر *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                @foreach($themes as $tKey => $theme)
                     @php
-                        $isSelected = (old('theme', $site->theme) === $key);
+                        $isSelected = $currentThemeKey === $tKey;
+                        $pColor = $theme['primary_color'] ?? '#103040';
+                        $sColor = $theme['secondary_color'] ?? '#1f6fa8';
                     @endphp
-                    <div onclick="selectTheme('{{ $key }}', '{{ $theme['primary_color'] }}', '{{ $theme['secondary_color'] }}')"
-                         id="theme-card-{{ $key }}"
-                         class="theme-card cursor-pointer rounded-xl p-3 border-2 transition relative flex flex-col justify-between text-right {{ $isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:border-slate-300 bg-white' }}">
-                        
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm" style="background-color: {{ $theme['primary_color'] }}">
-                                <i class="fa-solid {{ $theme['icon'] }}"></i>
-                            </span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
-                                {{ $theme['badge'] ?? $theme['category'] }}
-                            </span>
+                    <button type="button"
+                            id="theme-card-{{ $tKey }}"
+                            onclick="selectTheme('{{ $tKey }}', '{{ $pColor }}', '{{ $sColor }}')"
+                            class="theme-card text-right rounded-xl border p-3.5 transition {{ $isSelected ? 'border-[#103040] bg-[#e6ecf2]/60 ring-2 ring-[#103040]/15' : 'border-[#e2e8f0] bg-white hover:border-[#cbd5e1]' }}">
+                        <div class="h-1 w-full rounded-full mb-2.5" style="background-color: {{ $pColor }}"></div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#103040] truncate">{{ $theme['name'] }}</span>
+                            <span class="w-3 h-3 rounded-full shrink-0 border border-black/10" style="background-color: {{ $pColor }}"></span>
                         </div>
-
-                        <div>
-                            <h4 class="font-bold text-xs text-slate-900 leading-tight">{{ $theme['style_name'] ?? $theme['name'] }}</h4>
-                            <span class="text-[10px] text-slate-500 block mt-0.5">{{ $theme['category'] }}</span>
-                            @if(!empty($theme['suitable_label']))
-                                <p class="text-[10px] text-slate-600 mt-1.5 leading-relaxed">
-                                    <strong class="text-slate-800">مناسب لـ:</strong> {{ $theme['suitable_label'] }}
-                                </p>
-                            @endif
-                        </div>
-
-                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                            <span class="text-slate-400">اللون المقترح</span>
-                            <span class="w-3.5 h-3.5 rounded-full border border-slate-200" style="background-color: {{ $theme['primary_color'] }}"></span>
-                        </div>
-                    </div>
+                    </button>
                 @endforeach
             </div>
         </div>
+    </section>
 
-        <!-- STEP 2: Basic Info & Branding -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">2</span>
-                <h3 class="text-base font-bold text-slate-900">بيانات النشاط والهوية البصرية</h3>
+    <!-- Section 2: Hero, About, Colors & Assets -->
+    <section class="bg-white border border-[#e3e9f0] rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="pb-3 border-b border-[#eff3f8]">
+            <h2 class="text-sm font-bold text-[#0f2537]">المحتوى والألوان والملفات</h2>
+            <p class="text-xs text-[#4a6070]">نصوص الواجهة، من نحن، لوحة الألوان، والشعار</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="tagline" class="block text-xs font-bold text-[#103040] mb-1.5">الشعار اللفظي (Tagline)</label>
+                <input type="text" id="tagline" name="tagline" value="{{ old('tagline', $site->tagline) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم النشاط أو الشركة <span class="text-rose-500">*</span></label>
-                    <input type="text" name="business_name" id="business_name" value="{{ old('business_name', $site->business_name) }}" required
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">نوع ونشاط المتجر (Business Activity)</label>
-                    <select name="business_type" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none bg-white">
-                        @foreach($activities ?? [] as $aKey => $a)
-                            <option value="{{ $aKey }}" {{ old('business_type', $site->business_type ?? $site->theme) === $aKey ? 'selected' : '' }}>
-                                {{ $a['name'] }} &mdash; ({{ $a['category'] }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الرابط المخصص (Slug)</label>
-                    <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden focus-within:border-slate-500">
-                        <span class="bg-slate-100 text-slate-500 px-3 py-2.5 text-xs dir-ltr">/site/</span>
-                        <input type="text" name="slug" id="slug" value="{{ old('slug', $site->slug) }}" required
-                               class="w-full text-sm px-3 py-2.5 focus:outline-none text-left dir-ltr">
-                    </div>
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الشعار اللفظي أو السلوجان (Tagline)</label>
-                    <input type="text" name="tagline" id="tagline" value="{{ old('tagline', $site->tagline) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
-
-                <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-bold text-slate-700">رفع شعار الموقع (Logo)</label>
-                            @if($site->logo)
-                                <label class="inline-flex items-center gap-1 text-[11px] text-rose-600 font-bold cursor-pointer">
-                                    <input type="checkbox" name="remove_logo" value="1" class="rounded border-slate-300">
-                                    <span>حذف الشعار</span>
-                                </label>
-                            @endif
-                        </div>
-                        <input type="file" name="logo_file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200 cursor-pointer border border-slate-200 rounded-xl p-1">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">أو رابط شعار الموقع المباشر</label>
-                        <input type="text" name="logo" value="{{ old('logo', $site->logo) }}" placeholder="https://domain.com/logo.png" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none dir-ltr text-left">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اللون الرئيسي (Primary Color)</label>
-                    <div class="flex items-center gap-3">
-                        <input type="color" name="primary_color" id="primary_color" value="{{ old('primary_color', $site->primary_color ?? '#0f172a') }}"
-                               class="w-12 h-10 rounded-xl border border-slate-200 cursor-pointer p-0.5">
-                        <input type="text" id="primary_color_text" value="{{ old('primary_color', $site->primary_color ?? '#0f172a') }}"
-                               oninput="document.getElementById('primary_color').value = this.value"
-                               class="w-32 text-xs border border-slate-200 rounded-xl px-3 py-2 focus:outline-none">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اللون الثانوي (Secondary Color)</label>
-                    <div class="flex items-center gap-3">
-                        <input type="color" name="secondary_color" id="secondary_color" value="{{ old('secondary_color', $site->secondary_color ?? '#475569') }}"
-                               class="w-12 h-10 rounded-xl border border-slate-200 cursor-pointer p-0.5">
-                        <input type="text" id="secondary_color_text" value="{{ old('secondary_color', $site->secondary_color ?? '#475569') }}"
-                               oninput="document.getElementById('secondary_color').value = this.value"
-                               class="w-32 text-xs border border-slate-200 rounded-xl px-3 py-2 focus:outline-none">
-                    </div>
-                </div>
+            <div>
+                <label for="hero_badge" class="block text-xs font-bold text-[#103040] mb-1.5">شارة الترحيب (Badge)</label>
+                <input type="text" id="hero_badge" name="hero_badge" value="{{ old('hero_badge', $site->hero_badge) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+            <div class="md:col-span-2">
+                <label for="hero_description" class="block text-xs font-bold text-[#103040] mb-1.5">الوصف الترحيبي الرئيسي</label>
+                <textarea id="hero_description" name="hero_description" rows="2" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">{{ old('hero_description', $site->hero_description) }}</textarea>
+            </div>
+            <div>
+                <label for="cta_text" class="block text-xs font-bold text-[#103040] mb-1.5">نص زر الإجراء (CTA)</label>
+                <input type="text" id="cta_text" name="cta_text" value="{{ old('cta_text', $site->cta_text) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+            <div>
+                <label for="cta_url" class="block text-xs font-bold text-[#103040] mb-1.5">رابط زر الإجراء</label>
+                <input type="text" id="cta_url" name="cta_url" value="{{ old('cta_url', $site->cta_url) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+            <div>
+                <label for="about_title" class="block text-xs font-bold text-[#103040] mb-1.5">عنوان قسم من نحن</label>
+                <input type="text" id="about_title" name="about_title" value="{{ old('about_title', $site->about_title) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+            <div>
+                <label for="hero_image" class="block text-xs font-bold text-[#103040] mb-1.5">رابط صورة الواجهة</label>
+                <input type="text" id="hero_image" name="hero_image" value="{{ old('hero_image', $site->hero_image) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+            <div class="md:col-span-2">
+                <label for="about_text" class="block text-xs font-bold text-[#103040] mb-1.5">نص قسم من نحن</label>
+                <textarea id="about_text" name="about_text" rows="2" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">{{ old('about_text', $site->about_text) }}</textarea>
             </div>
         </div>
 
-        <!-- STEP 3: Hero Section & Content -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">3</span>
-                <h3 class="text-base font-bold text-slate-900">محتوى الواجهة الرئيسية (Hero Section)</h3>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الشارة الترويجية (Hero Badge)</label>
-                    <input type="text" name="hero_badge" id="hero_badge" value="{{ old('hero_badge', $site->hero_badge) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">نص زر الإجراء (CTA Button)</label>
-                    <input type="text" name="cta_text" id="cta_text" value="{{ old('cta_text', $site->cta_text) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الوصف الرئيسي في الواجهة</label>
-                    <textarea name="hero_description" id="hero_description" rows="2"
-                              class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">{{ old('hero_description', $site->hero_description) }}</textarea>
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة الواجهة</label>
-                    <input type="url" name="hero_image" id="hero_image" value="{{ old('hero_image', $site->hero_image) }}"
-                           placeholder="https://images.unsplash.com/..."
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none dir-ltr text-left">
-                </div>
-            </div>
-        </div>
-
-        <!-- STEP 4: Contact & Channels -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">4</span>
-                <h3 class="text-base font-bold text-slate-900">بيانات التواصل وقنوات الاتصال</h3>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> رقم الواتساب
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label for="logo_file" class="block text-xs font-bold text-[#103040] mb-1.5">تحديث الشعار (Logo)</label>
+                <input type="file" id="logo_file" name="logo_file" accept="image/*" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040]">
+                @if($site->logo)
+                    <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-[#b91c1c] font-semibold cursor-pointer">
+                        <input type="checkbox" name="remove_logo" value="1" class="rounded border-[#cbd5e1]">
+                        <span>إزالة الشعار الحالي</span>
                     </label>
-                    <input type="text" name="whatsapp" id="whatsapp" value="{{ old('whatsapp', $site->whatsapp) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none dir-ltr text-left tabular-nums">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">
-                        <i class="fa-solid fa-phone text-slate-700"></i> رقم الهاتف للاتصال
-                    </label>
-                    <input type="text" name="phone" id="phone" value="{{ old('phone', $site->phone) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none dir-ltr text-left tabular-nums">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
-                    <input type="email" name="email" id="email" value="{{ old('email', $site->email) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none dir-ltr text-left">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">العنوان</label>
-                    <input type="text" name="address" id="address" value="{{ old('address', $site->address) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ساعات العمل</label>
-                    <input type="text" name="working_hours" id="working_hours" value="{{ old('working_hours', $site->working_hours) }}"
-                           class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:border-slate-500 focus:outline-none">
-                </div>
+                @endif
             </div>
-
-            <div class="pt-4 border-t border-slate-100 space-y-3">
-                <input type="hidden" name="has_social_links" value="1">
-                <span class="block text-xs font-bold text-slate-700">حسابات التواصل الاجتماعي (Social Media)</span>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <input type="text" name="social_instagram" value="{{ $site->social_links['instagram'] ?? '' }}" placeholder="Instagram URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_twitter" value="{{ $site->social_links['twitter'] ?? '' }}" placeholder="X / Twitter URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_snapchat" value="{{ $site->social_links['snapchat'] ?? '' }}" placeholder="Snapchat URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_tiktok" value="{{ $site->social_links['tiktok'] ?? '' }}" placeholder="TikTok URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_facebook" value="{{ $site->social_links['facebook'] ?? '' }}" placeholder="Facebook URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_linkedin" value="{{ $site->social_links['linkedin'] ?? '' }}" placeholder="LinkedIn URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                    <input type="text" name="social_youtube" value="{{ $site->social_links['youtube'] ?? '' }}" placeholder="YouTube URL" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 dir-ltr text-left">
-                </div>
+            <div>
+                <label for="hero_image_file" class="block text-xs font-bold text-[#103040] mb-1.5">رفع صورة واجهة جديدة</label>
+                <input type="file" id="hero_image_file" name="hero_image_file" accept="image/*" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040]">
+            </div>
+            <div>
+                <label for="favicon_file" class="block text-xs font-bold text-[#103040] mb-1.5">أيقونة المتصفح (Favicon)</label>
+                <input type="file" id="favicon_file" name="favicon_file" accept="image/*" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040]">
             </div>
         </div>
 
-        <!-- STEP 5: Subscription & Paywall Engine (إدارة الاشتراكات والتجميد) -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label for="primary_color" class="block text-xs font-bold text-[#103040] mb-1.5">اللون الأساسي</label>
                 <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center">5</span>
-                    <h3 class="text-base font-bold text-slate-900">إدارة الاشتراك وحالة التفعيل (Subscription & Paywall Engine)</h3>
+                    <input type="color" id="primary_color" name="primary_color" value="{{ old('primary_color', $site->primary_color ?? '#103040') }}" class="h-9 w-12 rounded border border-[#cbd5e1] bg-white cursor-pointer">
+                    <input type="text" id="primary_color_text" value="{{ old('primary_color', $site->primary_color ?? '#103040') }}" readonly class="flex-1 text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040] dir-ltr font-mono">
                 </div>
-                @php $sub = $site->subscription_info; @endphp
-                <span class="text-xs font-bold px-2.5 py-1 rounded-md border {{ $sub['bg'] }}">
-                    الحالة الحالية: {{ $sub['label'] }}
-                </span>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">نظام الاشتراك</label>
-                    <input type="hidden" name="plan" value="{{ old('plan', $site->plan ?? 'lifetime') }}">
-                    <div class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 text-slate-800 font-bold flex items-center justify-between">
-                        <span>اشتراك دائم (مرة واحدة)</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">موحد</span>
-                    </div>
+            <div>
+                <label for="secondary_color" class="block text-xs font-bold text-[#103040] mb-1.5">اللون الثانوي</label>
+                <div class="flex items-center gap-2">
+                    <input type="color" id="secondary_color" name="secondary_color" value="{{ old('secondary_color', $site->secondary_color ?? '#1f6fa8') }}" class="h-9 w-12 rounded border border-[#cbd5e1] bg-white cursor-pointer">
+                    <input type="text" id="secondary_color_text" value="{{ old('secondary_color', $site->secondary_color ?? '#1f6fa8') }}" readonly class="flex-1 text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040] dir-ltr font-mono">
                 </div>
+            </div>
+            <div>
+                <label for="font_family" class="block text-xs font-bold text-[#103040] mb-1.5">خط الموقع</label>
+                <select id="font_family" name="font_family" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2.5 text-[#103040]">
+                    @foreach(['IBM Plex Sans Arabic', 'Cairo', 'Tajawal', 'Almarai'] as $font)
+                        <option value="{{ $font }}" {{ old('font_family', $site->font_family) === $font ? 'selected' : '' }}>{{ $font }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+    </section>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">حالة الموقع (Status)</label>
-                    <select name="subscription_status" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
-                        <option value="active" {{ old('subscription_status', $site->subscription_status) === 'active' ? 'selected' : '' }}>نشط ويعمل (Active)</option>
-                        <option value="suspended" {{ old('subscription_status', $site->subscription_status) === 'suspended' ? 'selected' : '' }}>موقوف ومجمد (Suspended)</option>
-                        <option value="expired" {{ old('subscription_status', $site->subscription_status) === 'expired' ? 'selected' : '' }}>منتهي الصلاحية (Expired)</option>
-                    </select>
-                </div>
+    <!-- Section 3: Contact & Social Links -->
+    <section class="bg-white border border-[#e3e9f0] rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="pb-3 border-b border-[#eff3f8]">
+            <h2 class="text-sm font-bold text-[#0f2537]">بيانات التواصل والشبكات الاجتماعية</h2>
+            <p class="text-xs text-[#4a6070]">أرقام التواصل، الخريطة، وحسابات التواصل الاجتماعي</p>
+        </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ انتهاء التفعيل (اختياري)</label>
-                    <input type="date" name="expires_at" value="{{ old('expires_at', $site->expires_at ? $site->expires_at->format('Y-m-d') : '') }}" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 bg-white dir-ltr text-right tabular-nums">
-                    <span class="text-[10px] text-slate-400 block mt-0.5">اتركه فارغاً للتفعيل الدائم (مدى الحياة).</span>
-                </div>
-
-                <div class="sm:col-span-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">رسالة التجميد للزوار (Suspension Reason)</label>
-                    <input type="text" name="suspension_reason" value="{{ old('suspension_reason', $site->suspension_reason) }}" placeholder="الموقع متوقف مؤقتاً لأعمال الصيانة والتحديث" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
-                    <span class="text-[10px] text-slate-400 block mt-0.5">تظهر هذه الرسالة في شاشة التوقف للزوار إذا تم تجميد الموقع.</span>
-                </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label for="phone" class="block text-xs font-bold text-[#103040] mb-1.5">رقم الهاتف</label>
+                <input type="text" id="phone" name="phone" value="{{ old('phone', $site->phone) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+            <div>
+                <label for="whatsapp" class="block text-xs font-bold text-[#103040] mb-1.5">رقم الواتساب</label>
+                <input type="text" id="whatsapp" name="whatsapp" value="{{ old('whatsapp', $site->whatsapp) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+            <div>
+                <label for="email" class="block text-xs font-bold text-[#103040] mb-1.5">البريد الإلكتروني</label>
+                <input type="email" id="email" name="email" value="{{ old('email', $site->email) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr text-right">
+            </div>
+            <div>
+                <label for="address" class="block text-xs font-bold text-[#103040] mb-1.5">العنوان</label>
+                <input type="text" id="address" name="address" value="{{ old('address', $site->address) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+            <div class="md:col-span-2">
+                <label for="working_hours" class="block text-xs font-bold text-[#103040] mb-1.5">ساعات العمل</label>
+                <input type="text" id="working_hours" name="working_hours" value="{{ old('working_hours', $site->working_hours) }}" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040]">
+            </div>
+            <div class="md:col-span-3">
+                <label for="map_iframe" class="block text-xs font-bold text-[#103040] mb-1.5">رابط/كود خريطة Google Maps</label>
+                <textarea id="map_iframe" name="map_iframe" rows="2" class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3.5 py-2.5 text-[#103040] dir-ltr">{{ old('map_iframe', $site->map_iframe) }}</textarea>
             </div>
         </div>
 
-        <!-- Submit Button Bar -->
-        <div class="sticky bottom-4 z-20 bg-white border border-slate-200 p-4 rounded-2xl flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2">
-                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
-                    <input type="checkbox" name="is_published" value="1" {{ $site->is_published ? 'checked' : '' }} class="w-4 h-4 rounded text-slate-900 border-slate-300">
-                    <span>الموقع مفعل ومنشور للعامة</span>
-                </label>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <a href="{{ route('sites.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
-                    إلغاء
-                </a>
-                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-8 py-3 rounded-xl transition">
-                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> حفظ التعديلات
-                </button>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#e2e8f0]">
+            @foreach([
+                'instagram' => 'Instagram',
+                'snapchat' => 'Snapchat',
+                'tiktok' => 'TikTok',
+                'twitter' => 'X / Twitter',
+                'facebook' => 'Facebook',
+                'linkedin' => 'LinkedIn',
+                'youtube' => 'YouTube',
+            ] as $sKey => $sLabel)
+                <div>
+                    <label class="block text-[11px] font-bold text-[#103040] mb-1">{{ $sLabel }}</label>
+                    <input type="text" name="social_{{ $sKey }}" value="{{ old('social_' . $sKey, $social[$sKey] ?? '') }}" placeholder="https://..." class="w-full text-xs bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-[#103040] dir-ltr text-right">
+                </div>
+            @endforeach
         </div>
-    </form>
-</div>
+    </section>
+
+    <!-- Submit Button Bar -->
+    <div class="sticky bottom-3 z-20 bg-white border border-[#E4EEF0] rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-[#01003A]">
+            <input type="checkbox" name="is_published" value="1" {{ $site->is_published ? 'checked' : '' }} class="w-4 h-4 rounded text-[#39176E] border-[#D4DFEC]">
+            <span>الموقع مفعل ومنشور للعامة</span>
+        </label>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{{ route('sites.index') }}" class="px-4 h-9 inline-flex items-center rounded-xl text-xs font-semibold text-[#51627A] hover:bg-[#F6F9FF] border border-[#D4DFEC] transition">
+                إلغاء
+            </a>
+            <button type="submit" class="inline-flex items-center gap-2 bg-[#FD6903] hover:bg-[#E55D00] text-white font-bold text-xs px-6 h-9 rounded-xl shadow-xs transition">
+                <i class="fa-solid fa-floppy-disk text-[11px]"></i>
+                <span>حفظ التعديلات</span>
+            </button>
+        </div>
+    </div>
+</form>
 @endsection
 
 @section('scripts')
 <script>
     function selectTheme(key, primary, secondary) {
         document.getElementById('selectedThemeInput').value = key;
-        
+
         document.querySelectorAll('.theme-card').forEach(el => {
-            el.classList.remove('border-slate-900', 'bg-slate-50');
-            el.classList.add('border-slate-200', 'bg-white');
+            el.classList.remove('border-[#103040]', 'bg-[#e6ecf2]/60', 'ring-2', 'ring-[#103040]/15');
+            el.classList.add('border-[#e2e8f0]', 'bg-white');
         });
 
         const activeCard = document.getElementById('theme-card-' + key);
         if (activeCard) {
-            activeCard.classList.remove('border-slate-200', 'bg-white');
-            activeCard.classList.add('border-slate-900', 'bg-slate-50');
+            activeCard.classList.remove('border-[#e2e8f0]', 'bg-white');
+            activeCard.classList.add('border-[#103040]', 'bg-[#e6ecf2]/60', 'ring-2', 'ring-[#103040]/15');
         }
 
         document.getElementById('primary_color').value = primary;

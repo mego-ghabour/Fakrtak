@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>{{ $site->business_name }} | الموقع متوقف مؤقتاً</title>
     <link rel="icon" type="image/png" href="{{ $site->favicon_url }}">
 
@@ -97,10 +98,17 @@
 
             <!-- Site Owner Notice -->
             <div class="mt-10 pt-6 border-t border-slate-800 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-                <span>هل أنت مالك هذا الموقع؟</span>
-                <a href="{{ route('login') }}" class="text-amber-400 hover:text-amber-300 font-bold transition underline">
-                    سجل دخولك الآن لمراجعة حالة الموقع وتفعيله &larr;
-                </a>
+                @auth
+                    <span>أنت مسجل الدخول حالياً — يمكنك إدارة حالة المتجر من لوحة التحكم.</span>
+                    <a href="{{ auth()->user()->isSuperAdmin() ? route('sites.index') : route('tenant.dashboard') }}" class="text-amber-400 hover:text-amber-300 font-bold transition underline">
+                        العودة إلى لوحة التحكم &larr;
+                    </a>
+                @else
+                    <span>هل أنت مالك هذا الموقع؟</span>
+                    <a href="{{ route('login') }}" class="text-amber-400 hover:text-amber-300 font-bold transition underline">
+                        سجل دخولك الآن لمراجعة حالة الموقع وتفعيله &larr;
+                    </a>
+                @endauth
             </div>
 
         </div>
@@ -109,7 +117,7 @@
     <!-- Footer -->
     <footer class="py-6 px-4 text-center border-t border-slate-900 relative z-10">
         <p class="text-xs text-slate-500">
-            مستضاف عبر منصة <span class="font-bold text-slate-400">فكرتي (Fekrty WaaS)</span> &bull; جميع الحقوق محفوظة &copy; {{ date('Y') }}
+            مستضاف عبر منصة <span class="font-bold text-slate-400">رفاق (Rifaq WaaS)</span> &bull; جميع الحقوق محفوظة &copy; {{ date('Y') }}
         </p>
     </footer>
 

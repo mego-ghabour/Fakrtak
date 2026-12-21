@@ -25,6 +25,10 @@ class Site extends Model
         'section_order' => 'array',
         'custom_fields' => 'array',
         'is_published' => 'boolean',
+        'seo_indexable' => 'boolean',
+        'allow_custom_css' => 'boolean',
+        'allow_custom_js' => 'boolean',
+        'hide_platform_branding' => 'boolean',
         'expires_at' => 'datetime',
         'views_count' => 'integer',
         'whatsapp_clicks' => 'integer',
@@ -32,7 +36,35 @@ class Site extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Site $site) {
+        $flushSiteCaches = static function (Site $site): void {
+            \Illuminate\Support\Facades\Cache::forget('platform_sitemap_xml');
+            $mainDomain = preg_replace('/^www\./', '', strtolower((string) config('app.main_domain', 'fakrtak.com')));
+            $domains = array_filter([
+                $site->custom_domain,
+                $site->getOriginal('custom_domain'),
+            ]);
+            foreach ($domains as $d) {
+                $clean = preg_replace('/^www\./', '', strtolower((string) $d));
+                \Illuminate\Support\Facades\Cache::forget("tenant_host:{$clean}");
+                \Illuminate\Support\Facades\Cache::forget("tenant_host:www.{$clean}");
+            }
+            $subs = array_filter([
+                $site->subdomain,
+                $site->slug,
+                $site->getOriginal('subdomain'),
+                $site->getOriginal('slug'),
+            ]);
+            foreach ($subs as $sub) {
+                $s = strtolower((string) $sub);
+                \Illuminate\Support\Facades\Cache::forget("tenant_sub:{$s}");
+                \Illuminate\Support\Facades\Cache::forget("tenant_host:{$s}.{$mainDomain}");
+            }
+        };
+
+        static::saved($flushSiteCaches);
+
+        static::deleting(function (Site $site) use ($flushSiteCaches) {
+            $flushSiteCaches($site);
             foreach (['logo', 'favicon', 'hero_image', 'about_image', 'og_image'] as $field) {
                 self::deleteLocalAsset($site->{$field});
             }
@@ -45,6 +77,15 @@ class Site extends Model
                 foreach ($partners as $partner) {
                     if (is_array($partner) && !empty($partner['logo'])) {
                         self::deleteLocalAsset((string) $partner['logo']);
+                    }
+                }
+            }
+
+            $customSections = $site->custom_fields['custom_sections'] ?? [];
+            if (is_array($customSections)) {
+                foreach ($customSections as $cs) {
+                    if (is_array($cs) && !empty($cs['image'])) {
+                        self::deleteLocalAsset((string) $cs['image']);
                     }
                 }
             }
@@ -91,11 +132,27 @@ class Site extends Model
     }
 
     /**
+     * Smart Cart Orders
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->latest();
+    }
+
+    /**
      * Daily aggregated analytics stats
      */
     public function dailyStats(): HasMany
     {
         return $this->hasMany(SiteDailyStat::class)->orderBy('date', 'asc');
+    }
+
+    /**
+     * Daily UTM & Referral Traffic Sources
+     */
+    public function trafficSources(): HasMany
+    {
+        return $this->hasMany(SiteTrafficSource::class)->orderBy('date', 'asc');
     }
 
     /**
@@ -295,24 +352,118 @@ class Site extends Model
     }
 
     /**
-     * Effective Section Order (ensuring all sections exist in the list)
+     * Effective Section Order (standard sections + any active custom:* sections)
      */
     public function getEffectiveSectionOrderAttribute(): array
     {
         $default = self::defaultSectionOrder();
+        $customKeys = array_map(
+            static fn ($sec) => 'custom:' . $sec['id'],
+            $this->custom_sections
+        );
+        $allowed = array_merge($default, $customKeys);
 
         if (empty($this->section_order) || !is_array($this->section_order)) {
-            return $default;
+            return array_values(array_unique(array_merge($default, $customKeys)));
         }
 
-        $order = array_values(array_intersect($this->section_order, $default));
-        foreach ($default as $sec) {
-            if (!in_array($sec, $order)) {
+        $order = array_values(array_intersect($this->section_order, $allowed));
+        foreach ($allowed as $sec) {
+            if (!in_array($sec, $order, true)) {
                 $order[] = $sec;
             }
         }
 
         return $order;
+    }
+
+    /**
+     * Get normalized custom dynamic sections created by the merchant in the Visual Editor
+     */
+    public function getCustomSectionsAttribute(): array
+    {
+        $raw = $this->custom_fields['custom_sections'] ?? [];
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($raw as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($item['id'] ?? ''));
+            if ($id === '') {
+                continue;
+            }
+            $type = in_array(($item['type'] ?? 'split'), ['split', 'banner', 'video', 'highlights'], true)
+                ? $item['type']
+                : 'split';
+
+            $bullets = [];
+            foreach ((array) ($item['bullets'] ?? []) as $b) {
+                $bStr = trim((string) $b);
+                if ($bStr !== '') {
+                    $bullets[] = $bStr;
+                }
+            }
+
+            $out[] = [
+                'id' => $id,
+                'type' => $type,
+                'visible' => array_key_exists('visible', $item) ? (bool) $item['visible'] : true,
+                'badge' => trim((string) ($item['badge'] ?? '')),
+                'title' => trim((string) ($item['title'] ?? '')),
+                'subtitle' => trim((string) ($item['subtitle'] ?? '')),
+                'content' => trim((string) ($item['content'] ?? '')),
+                'button_text' => trim((string) ($item['button_text'] ?? '')),
+                'button_url' => self::sanitizeNavUrl($item['button_url'] ?? '') ?? '',
+                'image' => trim((string) ($item['image'] ?? '')),
+                'image_url' => self::resolveImageUrl($item['image'] ?? null),
+                'video_url' => trim((string) ($item['video_url'] ?? '')),
+                'video_embed_url' => self::parseVideoEmbedUrl($item['video_url'] ?? ''),
+                'layout' => ($item['layout'] ?? 'image_left') === 'image_right' ? 'image_right' : 'image_left',
+                'theme_style' => in_array(($item['theme_style'] ?? 'light'), ['light', 'dark', 'brand'], true) ? $item['theme_style'] : 'light',
+                'bullets' => array_slice($bullets, 0, 4),
+            ];
+        }
+
+        return $out;
+    }
+
+    public function getCustomSectionByKey(string $sectionKey): ?array
+    {
+        if (!str_starts_with($sectionKey, 'custom:')) {
+            return null;
+        }
+        $targetId = substr($sectionKey, 7);
+        foreach ($this->custom_sections as $sec) {
+            if ($sec['id'] === $targetId) {
+                return $sec;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Parse YouTube or Vimeo link into a safe embed URL
+     */
+    public static function parseVideoEmbedUrl(?string $raw): ?string
+    {
+        $url = trim((string) $raw);
+        if ($url === '') {
+            return null;
+        }
+
+        if (preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $url, $m)) {
+            return 'https://www.youtube.com/embed/' . $m[1];
+        }
+
+        if (preg_match('#vimeo\.com/(?:video/)?(\d{6,12})#', $url, $m)) {
+            return 'https://player.vimeo.com/video/' . $m[1];
+        }
+
+        return null;
     }
 
     /**
@@ -538,7 +689,7 @@ class Site extends Model
         if (!empty($this->og_description)) {
             return $this->og_description;
         }
-        return $this->hero_description ?: ($this->about_text ?: ($this->tagline ?: 'موقع إلكتروني احترافي متكامل مدعوم من فكرتي'));
+        return $this->hero_description ?: ($this->about_text ?: ($this->tagline ?: 'موقع إلكتروني احترافي متكامل مدعوم من رفاق'));
     }
 
     /**
@@ -556,6 +707,105 @@ class Site extends Model
             return $this->logo_url;
         }
         return 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=630&fit=crop';
+    }
+
+    /**
+     * Effective SEO Keywords string
+     */
+    public function getEffectiveSeoKeywordsAttribute(): string
+    {
+        if (!empty($this->seo_keywords)) {
+            return $this->seo_keywords;
+        }
+
+        $parts = array_filter([
+            $this->business_name,
+            $this->tagline,
+            $this->address,
+        ]);
+
+        return implode('، ', $parts);
+    }
+
+    /**
+     * Whether search engines are allowed to index this site
+     */
+    public function isSeoIndexable(): bool
+    {
+        $flag = $this->seo_indexable === null ? true : (bool) $this->seo_indexable;
+
+        return $flag && $this->is_published && !$this->isSuspended();
+    }
+
+    /**
+     * Dynamic XML Sitemap URL for this site
+     */
+    public function getSitemapUrlAttribute(): string
+    {
+        if (!empty($this->custom_domain) || config('app.tenant_url_mode', 'path') === 'subdomain') {
+            return rtrim($this->public_url, '/') . '/sitemap.xml';
+        }
+
+        return url("/site/{$this->slug}/sitemap.xml");
+    }
+
+    /**
+     * Dynamic Robots.txt URL for this site
+     */
+    public function getRobotsUrlAttribute(): string
+    {
+        if (!empty($this->custom_domain) || config('app.tenant_url_mode', 'path') === 'subdomain') {
+            return rtrim($this->public_url, '/') . '/robots.txt';
+        }
+
+        return url("/site/{$this->slug}/robots.txt");
+    }
+
+    /**
+     * Dynamic llms.txt URL for AI search engines (ChatGPT / Perplexity)
+     */
+    public function getLlmsUrlAttribute(): string
+    {
+        if (!empty($this->custom_domain) || config('app.tenant_url_mode', 'path') === 'subdomain') {
+            return rtrim($this->public_url, '/') . '/llms.txt';
+        }
+
+        return url("/site/{$this->slug}/llms.txt");
+    }
+
+    /**
+     * Compute real-time SEO Health Score (0-100) and breakdown
+     *
+     * @return array{score: int, checks: array<string, bool>}
+     */
+    public function getSeoScoreAttribute(): array
+    {
+        $title = trim((string) $this->effective_og_title);
+        $desc = trim((string) $this->effective_og_description);
+        $titleLen = mb_strlen($title);
+        $descLen = mb_strlen($desc);
+        $hasPublishedPages = $this->relationLoaded('publishedPages')
+            ? $this->publishedPages->isNotEmpty()
+            : $this->publishedPages()->exists();
+
+        $checks = [
+            'title' => $titleLen >= 10 && $titleLen <= 75,
+            'description' => $descLen >= 40 && $descLen <= 200,
+            'keywords' => !empty(trim((string) $this->seo_keywords)),
+            'image' => !empty($this->og_image) || !empty($this->hero_image) || !empty($this->logo),
+            'favicon' => !empty($this->favicon) || !empty($this->logo),
+            'indexable' => $this->isSeoIndexable(),
+            'policies' => $hasPublishedPages,
+            'contact' => (!empty($this->whatsapp) || !empty($this->phone)),
+        ];
+
+        $passed = count(array_filter($checks));
+        $score = (int) round(($passed / count($checks)) * 100);
+
+        return [
+            'score' => $score,
+            'checks' => $checks,
+        ];
     }
 
     /**
@@ -1379,6 +1629,42 @@ class Site extends Model
             'title' => !empty($p['title']) ? $p['title'] : 'شركاء النجاح والعملاء',
             'subtitle' => !empty($p['subtitle']) ? $p['subtitle'] : 'نفخر بثقة نخبة من المؤسسات والعلامات التجارية التي شاركتنا مسيرة النمو والنجاح.',
             'items' => $items,
+        ];
+    }
+
+    /**
+     * Effective Commerce Settings (Smart WhatsApp Cart, Delivery Fee & Promo Coupons)
+     */
+    public function getEffectiveCommerceAttribute(): array
+    {
+        $c = is_array($this->custom_fields['commerce'] ?? null) ? $this->custom_fields['commerce'] : [];
+
+        $coupons = [];
+        foreach ((array) ($c['coupons'] ?? []) as $cp) {
+            if (!is_array($cp)) {
+                continue;
+            }
+            $code = strtoupper(trim((string) ($cp['code'] ?? '')));
+            $val = (float) ($cp['value'] ?? 0);
+            $type = ($cp['type'] ?? 'percent') === 'fixed' ? 'fixed' : 'percent';
+            if ($code !== '' && $val > 0) {
+                $coupons[] = [
+                    'code' => $code,
+                    'type' => $type,
+                    'value' => $type === 'percent' ? min(100, $val) : $val,
+                    'active' => array_key_exists('active', $cp) ? (bool) $cp['active'] : true,
+                ];
+            }
+        }
+
+        return [
+            'cart_enabled' => array_key_exists('cart_enabled', $c) ? (bool) $c['cart_enabled'] : true,
+            'delivery_fee' => max(0.0, (float) ($c['delivery_fee'] ?? 0)),
+            'free_delivery_over' => isset($c['free_delivery_over']) && $c['free_delivery_over'] !== '' && (float) $c['free_delivery_over'] > 0
+                ? (float) $c['free_delivery_over']
+                : null,
+            'currency' => !empty($c['currency']) ? (string) $c['currency'] : 'ر.س',
+            'coupons' => $coupons,
         ];
     }
 

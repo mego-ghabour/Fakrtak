@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Mail\NewLeadNotification;
 use App\Models\Lead;
+use App\Models\Order;
 use App\Models\Page;
 use App\Models\Site;
 use App\Models\SiteDailyStat;
+use App\Models\SiteTrafficSource;
+use App\Models\User;
 use App\Services\BusinessActivityManager;
 use App\Services\ThemeManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -53,15 +58,22 @@ class SiteController extends Controller
         $sites = $query->paginate(12)->withQueryString();
         $themes = ThemeManager::all();
         $activities = BusinessActivityManager::all();
-        $totalSites = Site::count();
-        $activeSites = Site::where('subscription_status', 'active')->count();
-        $suspendedSites = Site::whereIn('subscription_status', ['suspended', 'expired'])->count();
-        $totalViews = (int) Site::sum('views_count');
+
+        $expiringCutoff = now()->addDays(7);
+        $siteStats = Site::selectRaw("
+            COUNT(*) as total_sites,
+            SUM(CASE WHEN subscription_status = 'active' THEN 1 ELSE 0 END) as active_sites,
+            SUM(CASE WHEN subscription_status IN ('suspended', 'expired') THEN 1 ELSE 0 END) as suspended_sites,
+            COALESCE(SUM(views_count), 0) as total_views,
+            SUM(CASE WHEN subscription_status = 'active' AND expires_at IS NOT NULL AND expires_at <= ? THEN 1 ELSE 0 END) as expiring_sites
+        ", [$expiringCutoff])->first();
+
+        $totalSites = (int) ($siteStats->total_sites ?? 0);
+        $activeSites = (int) ($siteStats->active_sites ?? 0);
+        $suspendedSites = (int) ($siteStats->suspended_sites ?? 0);
+        $totalViews = (int) ($siteStats->total_views ?? 0);
+        $expiringSites = (int) ($siteStats->expiring_sites ?? 0);
         $totalLeads = Lead::count();
-        $expiringSites = Site::where('subscription_status', 'active')
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', now()->addDays(7))
-            ->count();
 
         // 7-Day Platform Activity Series
         $sevenDaysAgo = now()->subDays(6)->toDateString();
@@ -88,11 +100,17 @@ class SiteController extends Controller
         $views7d = array_sum(array_column($platformDailySeries, 'views'));
         $leads7d = array_sum(array_column($platformDailySeries, 'leads_count'));
 
+        $themeBreakdown = Site::selectRaw('theme, COUNT(*) as total')
+            ->groupBy('theme')
+            ->orderByDesc('total')
+            ->limit(4)
+            ->get();
+
         return view('dashboard.index', compact(
             'sites', 'themes', 'activities',
             'totalSites', 'activeSites', 'suspendedSites',
             'totalViews', 'totalLeads', 'expiringSites',
-            'platformDailySeries', 'views7d', 'leads7d'
+            'platformDailySeries', 'views7d', 'leads7d', 'themeBreakdown'
         ));
     }
 
@@ -103,10 +121,11 @@ class SiteController extends Controller
     {
         $themes = ThemeManager::all();
         $activities = BusinessActivityManager::all();
+        $users = User::orderBy('name')->get(['id', 'name', 'email', 'role']);
         $selectedActivity = $request->query('business_type', 'corporate');
         $selectedTheme = $request->query('theme', 'corporate');
 
-        return view('dashboard.create', compact('themes', 'activities', 'selectedActivity', 'selectedTheme'));
+        return view('dashboard.create', compact('themes', 'activities', 'users', 'selectedActivity', 'selectedTheme'));
     }
 
     /**
@@ -121,11 +140,14 @@ class SiteController extends Controller
             $request->merge(['subdomain' => Str::slug((string) $request->input('subdomain'))]);
         }
 
+        $reserved = ['www', 'admin', 'app', 'api', 'mail', 'localhost', '127', 'fakrtak', 'fekrty', 'refak', 'dashboard', 'login', 'register'];
+
         $validated = $request->validate([
+            'user_id' => 'nullable|exists:users,id',
             'business_name' => 'required|string|max:255',
             'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
-            'slug' => 'nullable|string|max:100|unique:sites,slug',
-            'subdomain' => 'nullable|string|max:100|unique:sites,subdomain',
+            'slug' => ['nullable', 'string', 'max:100', Rule::notIn($reserved), 'unique:sites,slug', 'unique:sites,subdomain'],
+            'subdomain' => ['nullable', 'string', 'max:100', Rule::notIn($reserved), 'unique:sites,subdomain', 'unique:sites,slug'],
             'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
             'tagline' => 'nullable|string|max:500',
             'hero_badge' => 'nullable|string|max:255',
@@ -149,51 +171,68 @@ class SiteController extends Controller
             'address' => 'nullable|string|max:255',
             'working_hours' => 'nullable|string|max:100',
             'map_iframe' => 'nullable|string',
+        ], [
+            'slug.unique' => 'هذا المعرّف (Slug) مستخدم بالفعل في موقع آخر.',
+            'subdomain.unique' => 'هذا النطاق الفرعي مستخدم بالفعل في موقع آخر.',
+            'slug.not_in' => 'هذا المعرّف محجوز للنظام، يرجى اختيار اسم آخر.',
+            'subdomain.not_in' => 'هذا النطاق الفرعي محجوز للنظام، يرجى اختيار اسم آخر.',
         ]);
 
-        if (empty($validated['slug'])) {
-            $baseSlug = Str::slug($validated['business_name']);
-            if (empty($baseSlug)) {
-                $baseSlug = 'site-' . rand(100, 9999);
+        if (array_key_exists('cta_url', $validated)) {
+            $validated['cta_url'] = Site::sanitizeNavUrl($validated['cta_url']);
+        }
+        foreach (['logo', 'hero_image', 'about_image'] as $imgField) {
+            if (!empty($validated[$imgField]) && preg_match('/^(javascript|data|vbscript):/i', trim((string) $validated[$imgField]))) {
+                $validated[$imgField] = null;
             }
-            $slug = $baseSlug;
-            $count = 1;
-            while (Site::where('slug', $slug)->exists()) {
-                $slug = "{$baseSlug}-{$count}";
-                $count++;
-            }
-            $validated['slug'] = $slug;
-        } else {
-            $validated['slug'] = Str::slug($validated['slug']);
         }
 
-        $validated['subdomain'] = $validated['subdomain'] ?? $validated['slug'];
+        if (empty($validated['slug']) && empty($validated['subdomain'])) {
+            $baseSlug = Str::slug($validated['business_name']);
+            if (empty($baseSlug) || in_array($baseSlug, $reserved, true)) {
+                $baseSlug = 'site-' . Str::lower(Str::random(5));
+            }
+            $slug = $baseSlug;
+            $attempt = 0;
+            while (Site::where('slug', $slug)->orWhere('subdomain', $slug)->exists()) {
+                $attempt++;
+                $slug = $baseSlug . '-' . ($attempt < 4 ? $attempt : Str::lower(Str::random(4)));
+            }
+            $validated['slug'] = $slug;
+            $validated['subdomain'] = $slug;
+        } else {
+            $chosen = Str::slug((string) (($validated['slug'] ?? null) ?: ($validated['subdomain'] ?? '')));
+            if (empty($chosen) || in_array($chosen, $reserved, true)) {
+                $chosen = 'site-' . Str::lower(Str::random(5));
+            }
+            $validated['slug'] = !empty($validated['slug']) ? Str::slug($validated['slug']) : $chosen;
+            $validated['subdomain'] = !empty($validated['subdomain']) ? Str::slug($validated['subdomain']) : $chosen;
+        }
 
         if ($request->boolean('remove_logo')) {
             $validated['logo'] = null;
         }
         if ($request->hasFile('logo_file')) {
-            $path = $request->file('logo_file')->store('uploads/logos', 'public');
-            $validated['logo'] = $path;
+            $validated['logo'] = $request->file('logo_file')->store('uploads/logos', 'public');
         }
-
         if ($request->hasFile('favicon_file')) {
-            $path = $request->file('favicon_file')->store('uploads/favicons', 'public');
-            $validated['favicon'] = $path;
+            $validated['favicon'] = $request->file('favicon_file')->store('uploads/favicons', 'public');
         }
-
         if ($request->hasFile('hero_image_file')) {
-            $path = $request->file('hero_image_file')->store('uploads/heroes', 'public');
-            $validated['hero_image'] = $path;
+            $validated['hero_image'] = $request->file('hero_image_file')->store('uploads/heroes', 'public');
         }
 
         $themeInfo = ThemeManager::get($validated['theme']);
         if (empty($validated['primary_color'])) {
-            $validated['primary_color'] = $themeInfo['primary_color'] ?? '#2563eb';
+            $validated['primary_color'] = $themeInfo['primary_color'] ?? '#39176E';
         }
         if (empty($validated['secondary_color'])) {
-            $validated['secondary_color'] = $themeInfo['secondary_color'] ?? '#0f172a';
+            $validated['secondary_color'] = $themeInfo['secondary_color'] ?? '#FD6903';
         }
+
+        $validated['is_published'] = true;
+        $validated['subscription_status'] = 'active';
+        $validated['plan'] = 'lifetime';
 
         // Parse Services
         $services = [];
@@ -202,11 +241,12 @@ class SiteController extends Controller
             $descs = (array) $request->input('services_descs', []);
             $prices = (array) $request->input('services_prices', []);
             foreach ($titles as $idx => $title) {
-                if (!empty(trim($title))) {
+                $cleanTitle = trim((string) $title);
+                if ($cleanTitle !== '') {
                     $services[] = [
-                        'title' => $title,
-                        'description' => $descs[$idx] ?? '',
-                        'price' => $prices[$idx] ?? '',
+                        'title' => $cleanTitle,
+                        'description' => trim((string) ($descs[$idx] ?? '')),
+                        'price' => trim((string) ($prices[$idx] ?? '')),
                         'icon' => 'fa-check-circle',
                     ];
                 }
@@ -214,7 +254,7 @@ class SiteController extends Controller
         }
         $validated['services'] = !empty($services) ? $services : null;
 
-        $site = Site::create($validated);
+        $site = DB::transaction(fn () => Site::create($validated));
 
         return redirect()->route('sites.index')->with('success', "تم إنشاء موقع \"{$site->business_name}\" بنجاح!");
     }
@@ -226,7 +266,8 @@ class SiteController extends Controller
     {
         $themes = ThemeManager::all();
         $activities = BusinessActivityManager::all();
-        return view('dashboard.edit', compact('site', 'themes', 'activities'));
+        $users = User::orderBy('name')->get(['id', 'name', 'email', 'role']);
+        return view('dashboard.edit', compact('site', 'themes', 'activities', 'users'));
     }
 
     /**
@@ -244,11 +285,24 @@ class SiteController extends Controller
             'subdomain' => $normalizedSubdomain,
         ]);
 
+        $reserved = ['www', 'admin', 'app', 'api', 'mail', 'localhost', '127', 'fakrtak', 'fekrty', 'refak', 'dashboard', 'login', 'register'];
+
         $validated = $request->validate([
+            'user_id' => 'nullable|exists:users,id',
             'business_name' => 'required|string|max:255',
             'business_type' => ['nullable', 'string', 'max:50', Rule::in(array_keys(BusinessActivityManager::all()))],
-            'slug' => 'required|string|max:100|unique:sites,slug,' . $site->id,
-            'subdomain' => 'nullable|string|max:100|unique:sites,subdomain,' . $site->id,
+            'slug' => [
+                'required', 'string', 'max:100',
+                Rule::notIn($reserved),
+                Rule::unique('sites', 'slug')->ignore($site->id),
+                Rule::unique('sites', 'subdomain')->ignore($site->id),
+            ],
+            'subdomain' => [
+                'nullable', 'string', 'max:100',
+                Rule::notIn($reserved),
+                Rule::unique('sites', 'subdomain')->ignore($site->id),
+                Rule::unique('sites', 'slug')->ignore($site->id),
+            ],
             'custom_domain' => 'nullable|string|max:255|unique:sites,custom_domain,' . $site->id,
             'theme' => ['required', 'string', Rule::in(array_keys(ThemeManager::all()))],
             'tagline' => 'nullable|string|max:500',
@@ -281,6 +335,15 @@ class SiteController extends Controller
         ]);
 
         $validated['is_published'] = $request->boolean('is_published', true);
+
+        if (array_key_exists('cta_url', $validated)) {
+            $validated['cta_url'] = Site::sanitizeNavUrl($validated['cta_url']);
+        }
+        foreach (['logo', 'hero_image', 'about_image'] as $imgField) {
+            if (!empty($validated[$imgField]) && preg_match('/^(javascript|data|vbscript):/i', trim((string) $validated[$imgField]))) {
+                $validated[$imgField] = null;
+            }
+        }
 
         if (!empty($validated['custom_domain'])) {
             $validated['custom_domain'] = strtolower(trim(preg_replace('#^https?://#', '', $validated['custom_domain'])));
@@ -331,14 +394,25 @@ class SiteController extends Controller
             'social_instagram', 'social_snapchat', 'social_tiktok',
             'social_twitter', 'social_facebook', 'social_linkedin', 'social_youtube',
         ])) {
+            $normalizeSocial = static function (string $val): string {
+                $val = trim($val);
+                if ($val === '' || preg_match('/^(javascript|data|vbscript):/i', $val)) {
+                    return '';
+                }
+                if (!preg_match('/^https?:\/\//i', $val)) {
+                    return 'https://' . ltrim($val, '/');
+                }
+                return $val;
+            };
+
             $validated['social_links'] = array_filter([
-                'instagram' => trim((string) $request->input('social_instagram', '')),
-                'snapchat' => trim((string) $request->input('social_snapchat', '')),
-                'tiktok' => trim((string) $request->input('social_tiktok', '')),
-                'twitter' => trim((string) $request->input('social_twitter', '')),
-                'facebook' => trim((string) $request->input('social_facebook', '')),
-                'linkedin' => trim((string) $request->input('social_linkedin', '')),
-                'youtube' => trim((string) $request->input('social_youtube', '')),
+                'instagram' => $normalizeSocial((string) $request->input('social_instagram', '')),
+                'snapchat' => $normalizeSocial((string) $request->input('social_snapchat', '')),
+                'tiktok' => $normalizeSocial((string) $request->input('social_tiktok', '')),
+                'twitter' => $normalizeSocial((string) $request->input('social_twitter', '')),
+                'facebook' => $normalizeSocial((string) $request->input('social_facebook', '')),
+                'linkedin' => $normalizeSocial((string) $request->input('social_linkedin', '')),
+                'youtube' => $normalizeSocial((string) $request->input('social_youtube', '')),
             ]);
         }
 
@@ -405,9 +479,158 @@ class SiteController extends Controller
     }
 
     /**
+     * Super Admin: Store Control Room
+     */
+    public function adminShow(Site $site)
+    {
+        $site->load([
+            'owner',
+            'products' => fn($q) => $q->latest()->take(15),
+            'leads' => fn($q) => $q->latest()->take(15),
+            'pages' => fn($q) => $q->latest(),
+        ])->loadCount(['products', 'leads', 'pages', 'orders']);
+
+        $users = User::orderBy('name')->get(['id', 'name', 'email', 'role', 'is_active']);
+        $themes = ThemeManager::all();
+        $activities = BusinessActivityManager::all();
+
+        $startDate = now()->subDays(6)->toDateString();
+        $statsMap = SiteDailyStat::where('site_id', $site->id)
+            ->where('date', '>=', $startDate)
+            ->get()
+            ->keyBy(fn($row) => $row->date instanceof \DateTimeInterface ? $row->date->format('Y-m-d') : substr((string) $row->date, 0, 10));
+
+        $dailySeries = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+            $row = $statsMap->get($date);
+            $dailySeries[] = [
+                'date' => $date,
+                'label' => now()->subDays($i)->format('m/d'),
+                'views' => (int) ($row->views ?? 0),
+                'leads' => (int) ($row->leads_count ?? 0),
+                'whatsapp' => (int) ($row->whatsapp_clicks ?? 0),
+            ];
+        }
+
+        $views7d = array_sum(array_column($dailySeries, 'views'));
+        $leads7d = array_sum(array_column($dailySeries, 'leads'));
+        $whatsapp7d = array_sum(array_column($dailySeries, 'whatsapp'));
+
+        $trafficSummary = SiteTrafficSource::where('site_id', $site->id)
+            ->where('date', '>=', now()->subDays(29)->toDateString())
+            ->selectRaw('source, SUM(visits) as total_visits, SUM(orders_count) as total_orders, SUM(leads_count) as total_leads, SUM(revenue) as total_revenue')
+            ->groupBy('source')
+            ->orderByDesc('total_visits')
+            ->limit(6)
+            ->get();
+
+        $ordersRevenue = (float) $site->orders()->where('status', '!=', 'cancelled')->sum('total');
+
+        return view('dashboard.show', compact(
+            'site',
+            'users',
+            'themes',
+            'activities',
+            'dailySeries',
+            'views7d',
+            'leads7d',
+            'whatsapp7d',
+            'trafficSummary',
+            'ordersRevenue'
+        ));
+    }
+
+    /**
+     * Super Admin: Update store permissions, owner assignment, status & internal notes
+     */
+    public function updateAdminControls(Request $request, Site $site)
+    {
+        $validated = $request->validate([
+            'user_id' => 'nullable|exists:users,id',
+            'subscription_status' => 'required|string|in:active,suspended,expired',
+            'suspension_reason' => 'nullable|string|max:255',
+            'admin_notes' => 'nullable|string|max:5000',
+        ]);
+
+        $status = $validated['subscription_status'];
+        $site->update([
+            'user_id' => $validated['user_id'] ?? null,
+            'subscription_status' => $status,
+            'suspension_reason' => $status === 'active' ? null : ($validated['suspension_reason'] ?? null),
+            'is_published' => $request->boolean('is_published'),
+            'allow_custom_css' => $request->boolean('allow_custom_css'),
+            'allow_custom_js' => $request->boolean('allow_custom_js'),
+            'hide_platform_branding' => $request->boolean('hide_platform_branding'),
+            'admin_notes' => $validated['admin_notes'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.sites.show', $site)
+            ->with('success', "تم تحديث إعدادات وضوابط متجر «{$site->business_name}» بنجاح.");
+    }
+
+    /**
+     * Super Admin: Clone an existing store with its products and pages
+     */
+    public function cloneSite(Site $site)
+    {
+        $baseSlug = Str::slug($site->slug . '-copy') ?: ('site-' . rand(100, 9999));
+        $slug = $baseSlug;
+        $counter = 1;
+        while (Site::where('slug', $slug)->orWhere('subdomain', $slug)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $clone = $site->replicate([
+            'views_count',
+            'whatsapp_clicks',
+            'custom_domain',
+            'admin_notes',
+        ]);
+        $clone->business_name = $site->business_name . ' (نسخة)';
+        $clone->slug = $slug;
+        $clone->subdomain = $slug;
+        $clone->custom_domain = null;
+        $clone->views_count = 0;
+        $clone->whatsapp_clicks = 0;
+        $clone->admin_notes = "تم استنساخ هذا المتجر من الموقع #{$site->id} ({$site->business_name}).";
+        $clone->save();
+
+        foreach ($site->products as $product) {
+            $clonedProduct = $product->replicate();
+            $clonedProduct->site_id = $clone->id;
+            $clonedProduct->save();
+        }
+
+        foreach ($site->pages as $page) {
+            $clonedPage = $page->replicate();
+            $clonedPage->site_id = $clone->id;
+            $clonedPage->save();
+        }
+
+        return redirect()
+            ->route('admin.sites.show', $clone)
+            ->with('success', "تم استنساخ متجر «{$site->business_name}» إلى «{$clone->business_name}» بنجاح!");
+    }
+
+    /**
+     * Super Admin: Impersonate the owner of a store for technical support
+     */
+    public function impersonateOwner(Request $request, Site $site)
+    {
+        if (!$site->owner) {
+            return back()->withErrors(['owner' => 'لا يوجد تاجر مرتبط بهذا المتجر حالياً؛ اربطه بمستخدم أولاً.']);
+        }
+
+        return app(AdminUserController::class)->impersonate($request, $site->owner);
+    }
+
+    /**
      * Public View of Client Site
      */
-    public function show($slug)
+    public function show(Request $request, $slug)
     {
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
         
@@ -416,11 +639,45 @@ class SiteController extends Controller
             return response()->view('themes.suspended', compact('site'));
         }
 
+        $attr = SiteTrafficSource::detectFromRequest($request);
+        $utmSessionKey = 'site_utm_' . $site->id;
+        if (!session()->has($utmSessionKey) || $attr['has_explicit_utm']) {
+            session()->put($utmSessionKey, [
+                'source' => $attr['source'],
+                'medium' => $attr['medium'],
+                'campaign' => $attr['campaign'],
+            ]);
+        }
+        $storedAttr = session()->get($utmSessionKey, $attr);
+
         $sessionKey = 'viewed_site_' . $site->id;
+        $utmTrackKey = 'utm_tracked_' . $site->id;
+        $utmSignature = ($storedAttr['source'] ?? 'direct') . '|' . ($storedAttr['campaign'] ?? '');
+
         if (!session()->has($sessionKey)) {
             $site->increment('views_count');
             $site->recordDailyStat('views');
             session()->put($sessionKey, true);
+
+            SiteTrafficSource::recordEvent(
+                $site->id,
+                $storedAttr['source'] ?? 'direct',
+                $storedAttr['campaign'] ?? '',
+                'visits',
+                0.0,
+                $storedAttr['medium'] ?? null
+            );
+            session()->put($utmTrackKey, $utmSignature);
+        } elseif ($attr['has_explicit_utm'] && session()->get($utmTrackKey) !== $utmSignature) {
+            SiteTrafficSource::recordEvent(
+                $site->id,
+                $attr['source'],
+                $attr['campaign'],
+                'visits',
+                0.0,
+                $attr['medium']
+            );
+            session()->put($utmTrackKey, $utmSignature);
         }
 
         $site->load(['availableProducts', 'publishedPages']);
@@ -443,7 +700,11 @@ class SiteController extends Controller
             return response()->view('themes.suspended', compact('site'));
         }
 
-        $page = $site->pages()->where('slug', $page_slug)->where('is_published', true)->firstOrFail();
+        $page = $site->pages()
+            ->where('slug', $page_slug)
+            ->when(!$canBypass, fn ($q) => $q->where('is_published', true))
+            ->firstOrFail();
+        $site->load('publishedPages');
         $allThemes = ThemeManager::all();
 
         return view('themes.page', compact('site', 'page', 'allThemes'));
@@ -478,6 +739,7 @@ class SiteController extends Controller
         ]);
 
         $service = !empty($validated['service']) ? $validated['service'] : ($validated['service_requested'] ?? null);
+        $utm = session()->get('site_utm_' . $site->id) ?? SiteTrafficSource::detectFromRequest($request);
 
         $lead = $site->leads()->create([
             'name' => $validated['name'],
@@ -488,9 +750,19 @@ class SiteController extends Controller
             'appointment_time' => $validated['appointment_time'] ?? null,
             'message' => $validated['message'] ?? null,
             'status' => 'new',
+            'utm_source' => $utm['source'] ?? 'direct',
+            'utm_campaign' => $utm['campaign'] ?? '',
         ]);
 
         $site->recordDailyStat('leads_count');
+        SiteTrafficSource::recordEvent(
+            $site->id,
+            $utm['source'] ?? 'direct',
+            $utm['campaign'] ?? '',
+            'leads_count',
+            0.0,
+            $utm['medium'] ?? null
+        );
 
         // Send Instant Email Notification to Merchant / Site Owner
         try {
@@ -503,6 +775,130 @@ class SiteController extends Controller
         }
 
         return back()->with('lead_success', "شكراً لك يا {$lead->name}! تم استلام طلبك بنجاح وسيتواصل معك فريق العمل قريباً.");
+    }
+
+    /**
+     * Store Smart Cart Order into Database (server-calculated prices, coupons & delivery + UTM attribution)
+     */
+    public function storeOrder(Request $request, $slug)
+    {
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
+        if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
+            return response()->json(['message' => 'هذا الموقع متوقف حالياً عن استقبال الطلبات.'], 403);
+        }
+
+        $validated = $request->validate([
+            'items' => 'required|array|min:1|max:50',
+            'items.*.id' => 'required|integer',
+            'items.*.qty' => 'required|integer|min:1|max:99',
+            'coupon_code' => 'nullable|string|max:50',
+            'customer_name' => 'nullable|string|max:150',
+            'customer_phone' => 'nullable|string|max:50',
+            'customer_address' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $requestedItems = collect($validated['items']);
+        $products = $site->availableProducts()
+            ->whereIn('id', $requestedItems->pluck('id')->unique()->all())
+            ->get()
+            ->keyBy('id');
+
+        $orderItems = [];
+        $subtotal = 0.0;
+        foreach ($requestedItems as $row) {
+            $product = $products->get((int) $row['id']);
+            if (!$product) {
+                continue;
+            }
+            $qty = max(1, min(99, (int) $row['qty']));
+            $unitPrice = max(0.0, (float) $product->effective_price);
+            $lineTotal = round($unitPrice * $qty, 2);
+            $subtotal += $lineTotal;
+            $orderItems[] = [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $unitPrice,
+                'qty' => $qty,
+                'line_total' => $lineTotal,
+            ];
+        }
+
+        if (empty($orderItems)) {
+            return response()->json(['message' => 'المنتجات المحددة غير متوفرة حالياً.'], 422);
+        }
+
+        $commerce = $site->effective_commerce;
+        $appliedCouponCode = null;
+        $discountAmount = 0.0;
+        $rawCoupon = strtoupper(trim((string) ($validated['coupon_code'] ?? '')));
+
+        if ($rawCoupon !== '' && $site->theme !== 'restaurant') {
+            foreach ($commerce['coupons'] as $cp) {
+                if (($cp['active'] ?? true) && $cp['code'] === $rawCoupon) {
+                    $appliedCouponCode = $cp['code'];
+                    if ($cp['type'] === 'percent') {
+                        $discountAmount = round($subtotal * ($cp['value'] / 100), 2);
+                    } else {
+                        $discountAmount = round(min($subtotal, (float) $cp['value']), 2);
+                    }
+                    break;
+                }
+            }
+        }
+
+        $afterDiscount = max(0.0, round($subtotal - $discountAmount, 2));
+        $deliveryFee = 0.0;
+        if ($site->theme !== 'restaurant' && $commerce['cart_enabled']) {
+            $freeOver = $commerce['free_delivery_over'];
+            $deliveryFee = ($freeOver !== null && $afterDiscount >= $freeOver)
+                ? 0.0
+                : (float) $commerce['delivery_fee'];
+        }
+
+        $total = round($afterDiscount + $deliveryFee, 2);
+        $utm = session()->get('site_utm_' . $site->id) ?? SiteTrafficSource::detectFromRequest($request);
+        $orderNumber = 'RFK-' . now()->format('ymd') . '-' . strtoupper(Str::random(4));
+
+        $order = $site->orders()->create([
+            'order_number' => $orderNumber,
+            'customer_name' => isset($validated['customer_name']) ? trim($validated['customer_name']) ?: null : null,
+            'customer_phone' => isset($validated['customer_phone']) ? trim($validated['customer_phone']) ?: null : null,
+            'customer_address' => isset($validated['customer_address']) ? trim($validated['customer_address']) ?: null : null,
+            'items' => $orderItems,
+            'subtotal' => round($subtotal, 2),
+            'discount_amount' => $discountAmount,
+            'delivery_fee' => round($deliveryFee, 2),
+            'total' => $total,
+            'currency' => $commerce['currency'] ?? 'ر.س',
+            'coupon_code' => $appliedCouponCode,
+            'utm_source' => $utm['source'] ?? 'direct',
+            'utm_campaign' => $utm['campaign'] ?? '',
+            'status' => 'new',
+            'notes' => isset($validated['notes']) ? trim($validated['notes']) ?: null : null,
+        ]);
+
+        SiteTrafficSource::recordEvent(
+            $site->id,
+            $utm['source'] ?? 'direct',
+            $utm['campaign'] ?? '',
+            'orders_count',
+            $total,
+            $utm['medium'] ?? null
+        );
+
+        return response()->json([
+            'success' => true,
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'subtotal' => $order->subtotal,
+            'discount_amount' => $order->discount_amount,
+            'delivery_fee' => $order->delivery_fee,
+            'total' => $order->total,
+            'currency' => $order->currency,
+        ], 201);
     }
 
     /**
@@ -549,54 +945,15 @@ class SiteController extends Controller
     }
 
     /**
-     * Dynamic sitemap.xml for SEO
+     * Build XML sitemap response from URL entries
      */
-    public function sitemap()
+    protected function buildSitemapResponse(array $urls)
     {
-        $tenant = app()->bound('currentTenant') ? app('currentTenant') : null;
-
-        if ($tenant) {
-            $urls = [
-                ['loc' => $tenant->public_url, 'lastmod' => $tenant->updated_at?->toAtomString() ?? now()->toAtomString(), 'priority' => '1.0'],
-            ];
-
-            foreach ($tenant->publishedPages as $page) {
-                $urls[] = [
-                    'loc' => $page->url,
-                    'lastmod' => $page->updated_at?->toAtomString() ?? now()->toAtomString(),
-                    'priority' => '0.8',
-                ];
-            }
-        } else {
-            // Main platform sitemap
-            $urls = [
-                ['loc' => url('/'), 'lastmod' => now()->toAtomString(), 'priority' => '1.0'],
-                ['loc' => route('login'), 'lastmod' => now()->toAtomString(), 'priority' => '0.7'],
-                ['loc' => route('register'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
-            ];
-
-            $publicSites = Site::where('is_published', true)
-                ->where('subscription_status', 'active')
-                ->where(function ($q) {
-                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })
-                ->latest()
-                ->take(500)
-                ->get();
-            foreach ($publicSites as $site) {
-                $urls[] = [
-                    'loc' => $site->public_url,
-                    'lastmod' => $site->updated_at?->toAtomString() ?? now()->toAtomString(),
-                    'priority' => '0.8',
-                ];
-            }
-        }
-
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($urls as $u) {
             $xml .= '<url>';
-            $xml .= '<loc>' . htmlspecialchars($u['loc']) . '</loc>';
+            $xml .= '<loc>' . htmlspecialchars($u['loc'], ENT_XML1 | ENT_COMPAT, 'UTF-8') . '</loc>';
             $xml .= '<lastmod>' . $u['lastmod'] . '</lastmod>';
             $xml .= '<priority>' . $u['priority'] . '</priority>';
             $xml .= '</url>';
@@ -607,16 +964,234 @@ class SiteController extends Controller
     }
 
     /**
+     * Collect SEO URLs for a specific tenant site
+     */
+    protected function collectSiteSitemapUrls(Site $site): array
+    {
+        if (!$site->isSeoIndexable()) {
+            return [];
+        }
+
+        $urls = [
+            [
+                'loc' => $site->public_url,
+                'lastmod' => $site->updated_at?->toAtomString() ?? now()->toAtomString(),
+                'priority' => '1.0',
+            ],
+        ];
+
+        foreach ($site->publishedPages()->get() as $page) {
+            $urls[] = [
+                'loc' => $page->url,
+                'lastmod' => $page->updated_at?->toAtomString() ?? now()->toAtomString(),
+                'priority' => '0.8',
+            ];
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Dynamic sitemap.xml for SEO (platform or active subdomain/custom-domain tenant)
+     */
+    public function sitemap()
+    {
+        $tenant = app()->bound('currentTenant') ? app('currentTenant') : null;
+
+        if ($tenant) {
+            return $this->buildSitemapResponse($this->collectSiteSitemapUrls($tenant));
+        }
+
+        $xml = Cache::remember('platform_sitemap_xml', 600, function () {
+            $urls = [
+                ['loc' => url('/'), 'lastmod' => now()->toAtomString(), 'priority' => '1.0'],
+                ['loc' => route('register'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
+                ['loc' => route('login'), 'lastmod' => now()->toAtomString(), 'priority' => '0.7'],
+            ];
+
+            $publicSites = Site::with('publishedPages')
+                ->where('is_published', true)
+                ->where('subscription_status', 'active')
+                ->where(function ($q) {
+                    $q->whereNull('seo_indexable')->orWhere('seo_indexable', true);
+                })
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->latest()
+                ->take(500)
+                ->get();
+
+            foreach ($publicSites as $site) {
+                foreach ($this->collectSiteSitemapUrls($site) as $entry) {
+                    $urls[] = $entry;
+                }
+            }
+
+            $out = '<?xml version="1.0" encoding="UTF-8"?>';
+            $out .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+            foreach ($urls as $u) {
+                $out .= '<url>';
+                $out .= '<loc>' . htmlspecialchars($u['loc'], ENT_XML1 | ENT_COMPAT, 'UTF-8') . '</loc>';
+                $out .= '<lastmod>' . $u['lastmod'] . '</lastmod>';
+                $out .= '<priority>' . $u['priority'] . '</priority>';
+                $out .= '</url>';
+            }
+            $out .= '</urlset>';
+
+            return $out;
+        });
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    /**
+     * Dedicated XML Sitemap for path-based subscriber site (/site/{slug}/sitemap.xml)
+     */
+    public function siteSitemap(string $slug)
+    {
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        return $this->buildSitemapResponse($this->collectSiteSitemapUrls($site));
+    }
+
+    /**
+     * Dedicated robots.txt for path-based subscriber site (/site/{slug}/robots.txt)
+     */
+    public function siteRobots(string $slug)
+    {
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        $content = "User-agent: *\n";
+        if ($site->isSeoIndexable()) {
+            $content .= "Allow: /\n";
+            $content .= "Sitemap: " . $site->sitemap_url . "\n";
+        } else {
+            $content .= "Disallow: /\n";
+        }
+
+        return response($content, 200, ['Content-Type' => 'text/plain']);
+    }
+
+    /**
      * Dynamic robots.txt
      */
     public function robots()
     {
+        $tenant = app()->bound('currentTenant') ? app('currentTenant') : null;
+
         $content = "User-agent: *\n";
+        if ($tenant && !$tenant->isSeoIndexable()) {
+            $content .= "Disallow: /\n";
+            return response($content, 200, ['Content-Type' => 'text/plain']);
+        }
+
         $content .= "Allow: /\n";
         $content .= "Disallow: /admin\n";
         $content .= "Disallow: /dashboard\n";
-        $content .= "Sitemap: " . url('/sitemap.xml') . "\n";
+        if (!$tenant) {
+            $content .= "Disallow: /home-old\n";
+        }
+        $content .= "Sitemap: " . ($tenant ? $tenant->sitemap_url : url('/sitemap.xml')) . "\n";
 
         return response($content, 200, ['Content-Type' => 'text/plain']);
+    }
+
+    /**
+     * Build clean Markdown llms.txt profile for a tenant site
+     */
+    protected function formatSiteLlmsMarkdown(Site $site): string
+    {
+        $lines = [
+            "# {$site->business_name}",
+            "",
+            "> {$site->effective_og_description}",
+            "",
+            "- Website: {$site->public_url}",
+            "- Category: {$site->business_type_name}",
+        ];
+
+        if (!empty($site->phone)) {
+            $lines[] = "- Phone: {$site->phone}";
+        }
+        if (!empty($site->whatsapp)) {
+            $lines[] = "- WhatsApp: {$site->whatsapp}";
+        }
+        if (!empty($site->address)) {
+            $lines[] = "- Address: {$site->address}";
+        }
+        if (!empty($site->working_hours)) {
+            $lines[] = "- Hours: {$site->working_hours}";
+        }
+
+        $products = $site->availableProducts()->take(25)->get();
+        if ($products->isNotEmpty()) {
+            $lines[] = "";
+            $lines[] = "## Products & Offerings";
+            foreach ($products as $prod) {
+                $price = number_format((float) ($prod->effective_price ?? $prod->price ?? 0), 0);
+                $lines[] = "- {$prod->name} ({$price} SAR)" . (!empty($prod->description) ? ": {$prod->description}" : '');
+            }
+        }
+
+        $pages = $site->publishedPages()->get();
+        if ($pages->isNotEmpty()) {
+            $lines[] = "";
+            $lines[] = "## Policies & Pages";
+            foreach ($pages as $pg) {
+                $lines[] = "- [{$pg->title}]({$pg->url})";
+            }
+        }
+
+        return implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * Dedicated /llms.txt for AI crawlers (Platform or Tenant Host)
+     */
+    public function llms()
+    {
+        $tenant = app()->bound('currentTenant') ? app('currentTenant') : null;
+        if ($tenant) {
+            return response($this->formatSiteLlmsMarkdown($tenant), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $lines = [
+            "# Refak | منصة رفاق",
+            "",
+            "> منصة عربية متكاملة لإنشاء وإطلاق المواقع التجارية والقوالب الجاهزة مع ربط الواتساب وتهيئة محركات البحث بدون برمجة.",
+            "",
+            "## Main Links",
+            "- [Home](" . url('/') . ")",
+            "- [Create Site](" . route('register') . ")",
+            "- [Sitemap](" . url('/sitemap.xml') . ")",
+            "",
+            "## Featured Published Sites",
+        ];
+
+        $publicSites = Site::where('is_published', true)
+            ->where('subscription_status', 'active')
+            ->where(function ($q) {
+                $q->whereNull('seo_indexable')->orWhere('seo_indexable', true);
+            })
+            ->latest()
+            ->take(50)
+            ->get();
+
+        foreach ($publicSites as $s) {
+            $lines[] = "- [{$s->business_name}]({$s->public_url}) — {$s->business_type_name}";
+        }
+
+        return response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /**
+     * Per-site /site/{slug}/llms.txt
+     */
+    public function siteLlms(string $slug)
+    {
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
+
+        return response($this->formatSiteLlmsMarkdown($site), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

@@ -1,5 +1,54 @@
 @extends('themes.layout')
 
+@section('seo_title', $page->effective_meta_title)
+@section('seo_description', $page->effective_meta_description)
+@section('seo_keywords', $page->seo_keywords ?: $site->effective_seo_keywords)
+@section('canonical_url', $page->url)
+@section('og_type', 'article')
+
+@section('json_ld')
+@php
+    $pageSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebPage',
+        'name' => $page->effective_meta_title,
+        'description' => $page->effective_meta_description,
+        'url' => $page->url,
+        'inLanguage' => 'ar',
+        'dateModified' => $page->updated_at?->toIso8601String(),
+        'isPartOf' => [
+            '@type' => 'WebSite',
+            'name' => $site->business_name,
+            'url' => $site->public_url,
+        ],
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'الرئيسية',
+                'item' => $site->public_url,
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => $page->title,
+                'item' => $page->url,
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">
+{!! json_encode($pageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+@endsection
+
 @section('content')
 <!-- Page Navbar -->
 <nav class="bg-white sticky top-0 z-30 border-b border-slate-200">
@@ -8,7 +57,7 @@
             @if($site->logo)
                 <img src="{{ $site->logo_url }}" alt="{{ $site->business_name }}" class="h-10 w-auto">
             @else
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg">
+                <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-lg">
                     {{ mb_substr($site->business_name, 0, 1) }}
                 </div>
             @endif
@@ -21,6 +70,15 @@
         </div>
 
         <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600 ml-2">
+                <a href="{{ $site->public_url }}#about" class="hover:text-primary transition">من نحن</a>
+                <a href="{{ $site->public_url }}#products" class="hover:text-primary transition">المنتجات والخدمات</a>
+                <a href="{{ $site->public_url }}#contact" class="hover:text-primary transition">تواصل معنا</a>
+                @foreach($site->publishedPages->where('show_in_nav', true)->take(3) as $navPage)
+                    <a href="{{ $navPage->url }}" class="{{ $navPage->id === $page->id ? 'text-primary font-bold' : 'hover:text-primary' }} transition">{{ $navPage->title }}</a>
+                @endforeach
+            </div>
+
             <a href="{{ $site->public_url }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl transition">
                 <i class="fa-solid fa-house text-[11px]"></i>
                 <span>العودة للرئيسية</span>
