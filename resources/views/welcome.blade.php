@@ -40,7 +40,7 @@
                 '@type' => 'Organization',
                 'name' => 'Refak | منصة رفاق',
                 'url' => url('/'),
-                'logo' => asset('images/refak/84ea0b3bcab415ac.png'),
+                'logo' => \App\Services\LandingAsset::refak('84ea0b3bcab415ac.png'),
             ],
             [
                 '@context' => 'https://schema.org',
@@ -282,7 +282,7 @@
         <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-[66px] sm:h-[76px] flex items-center justify-between gap-3 sm:gap-4">
             {{-- Brand Logo (Right in RTL) --}}
             <a href="#home" class="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="منصة رفاق الرئيسية">
-                <img src="{{ asset('images/refak/3e36cee1f19804f8.svg') }}" alt="" class="w-5 h-5 sm:w-6 sm:h-6">
+                <img src="{{ \App\Services\LandingAsset::refak('3e36cee1f19804f8.svg') }}" alt="" class="w-5 h-5 sm:w-6 sm:h-6">
                 <span class="font-bold text-[19px] sm:text-[22px] leading-[32px] text-[#01003a] tracking-tight">REFAK</span>
             </a>
 
@@ -358,7 +358,7 @@
                        class="cta-discover-btn bg-white h-[52px] sm:h-[56px] w-full max-w-[290px] sm:w-[255px] rounded-[34px] shadow-[0_2px_10px_rgba(0,0,0,0.11)] inline-flex items-center justify-between pr-3 pl-6">
                         <span class="cta-circle-fill"></span>
                         <span class="relative z-10 w-10 h-10 flex items-center justify-center mr-1">
-                            <img src="{{ asset('images/refak/93386c8208af17a1.svg') }}" alt="" class="w-4 h-4 -rotate-45">
+                            <img src="{{ \App\Services\LandingAsset::refak('93386c8208af17a1.svg') }}" alt="" class="w-4 h-4 -rotate-45">
                         </span>
                         <span class="cta-label relative z-10 font-semibold text-[16px] sm:text-[17px] leading-[17px] text-black mx-auto transition-colors">
                             اكتشف المزيد
@@ -368,7 +368,7 @@
                     {{-- Link [inline-flex]: اكتشف القوالب --}}
                     <a href="#themes"
                        class="h-[50px] sm:h-[56px] w-full max-w-[290px] sm:w-[217px] rounded-full border-[1.35px] border-[#39176e] text-[#39176e] hover:bg-[#39176e] hover:text-white transition duration-300 ease-out inline-flex items-center justify-center gap-3 font-bold text-[13px] leading-[30px] group">
-                        <img src="{{ asset('images/refak/c1032b5b9d3589aa.svg') }}" alt="" class="w-[21px] h-[21px] group-hover:brightness-0 group-hover:invert transition">
+                        <img src="{{ \App\Services\LandingAsset::refak('c1032b5b9d3589aa.svg') }}" alt="" class="w-[21px] h-[21px] group-hover:brightness-0 group-hover:invert transition">
                         <span>اكتشف القوالب</span>
                     </a>
                 </div>
@@ -379,28 +379,28 @@
                 <div class="relative w-full aspect-[870/685] max-w-[900px] mx-auto select-none" dir="ltr">
                     {{-- Devices (Laptop + Tablet + Phone) --}}
                     <div class="hero-mockup-anim absolute inset-[2%_6%] sm:inset-auto" style="left: 10.47%; top: 1.02%; width: 87.61%; height: 97.96%;">
-                        <img src="{{ asset('images/refak/84ea0b3bcab415ac.png') }}" alt="واجهات منصة رفاق على اللابتوب والتابلت والجوال" class="w-full h-full object-contain pointer-events-none">
+                        <img src="{{ \App\Services\LandingAsset::refak('84ea0b3bcab415ac.png') }}" alt="واجهات منصة رفاق على اللابتوب والتابلت والجوال" class="w-full h-full object-contain pointer-events-none">
                     </div>
 
                     {{-- Floating Pill 1: موقعك بدون برمجة --}}
                     <div class="hero-pill-1 hidden sm:inline-flex absolute backdrop-blur-[16px] bg-[#f38922]/75 rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.22)] items-center justify-between gap-2 pl-4 pr-0.5 py-0.5"
                          style="left: 69.89%; top: 27.74%; min-width: 26.66%; height: 6.8%;" dir="rtl">
                         <span class="font-bold text-white text-[10px] sm:text-xs xl:text-[13px] pr-3 whitespace-nowrap">موقعك بدون برمجة</span>
-                        <img src="{{ asset('images/refak/ce166c91f0098e14.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
+                        <img src="{{ \App\Services\LandingAsset::refak('ce166c91f0098e14.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
                     </div>
 
                     {{-- Floating Pill 2: قوالب احترافية جاهزة --}}
                     <div class="hero-pill-2 hidden sm:inline-flex absolute backdrop-blur-[16px] bg-[#f38922]/75 rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.22)] items-center justify-between gap-2 pl-4 pr-0.5 py-0.5"
                          style="left: 64.83%; top: 37.66%; min-width: 26.66%; height: 6.8%;" dir="rtl">
                         <span class="font-bold text-white text-[10px] sm:text-xs xl:text-[13px] pr-3 whitespace-nowrap">قوالب احترافية جاهزة</span>
-                        <img src="{{ asset('images/refak/bdd9d2cf96edfaff.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
+                        <img src="{{ \App\Services\LandingAsset::refak('bdd9d2cf96edfaff.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
                     </div>
 
                     {{-- Floating Pill 3: إدارة أعمالك بسهولة --}}
                     <div class="hero-pill-3 hidden sm:inline-flex absolute backdrop-blur-[16px] bg-[#f38922]/75 rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.22)] items-center justify-between gap-2 pl-4 pr-0.5 py-0.5"
                          style="left: 11.95%; top: 84.09%; min-width: 26.66%; height: 6.8%;" dir="rtl">
                         <span class="font-bold text-white text-[10px] sm:text-xs xl:text-[13px] pr-3 whitespace-nowrap">إدارة أعمالك بسهولة</span>
-                        <img src="{{ asset('images/refak/685687c5295db6c7.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
+                        <img src="{{ \App\Services\LandingAsset::refak('685687c5295db6c7.svg') }}" alt="" class="h-[100%] aspect-square shrink-0">
                     </div>
 
                     {{-- Floating Profit Card: أرباح متجرك الالكتروني --}}
@@ -416,7 +416,7 @@
                                     </p>
                                 </div>
                                 <div class="relative w-[62%] aspect-square flex items-center justify-center -mb-2">
-                                    <img src="{{ asset('images/refak/67eff58cc50d6ea1.svg') }}" alt="" class="w-[82%] h-auto">
+                                    <img src="{{ \App\Services\LandingAsset::refak('67eff58cc50d6ea1.svg') }}" alt="" class="w-[82%] h-auto">
                                     <span class="absolute font-extrabold text-[#132f44] text-xs sm:text-base xl:text-[20px] tracking-tight" style="top: 38%; left: 26%;">80%</span>
                                 </div>
                             </div>
@@ -424,7 +424,7 @@
                         {{-- Orange Trending Up Circle Badge --}}
                         <div class="absolute bg-[#f38922] rounded-full shadow-[0_18px_30px_-4px_rgba(0,0,0,0.42)] flex items-center justify-center"
                              style="left: 0; top: 0; width: 28.85%; aspect-ratio: 1 / 1;">
-                            <img src="{{ asset('images/refak/14d347f12fe2c1b7.svg') }}" alt="" class="w-[44%] h-[44%]">
+                            <img src="{{ \App\Services\LandingAsset::refak('14d347f12fe2c1b7.svg') }}" alt="" class="w-[44%] h-[44%]">
                         </div>
                     </div>
                 </div>
@@ -432,15 +432,15 @@
                 {{-- Mobile-only clean pill badges & growth highlight (preserving exact Figma hero highlights without edge clipping) --}}
                 <div class="sm:hidden flex flex-wrap items-center justify-center gap-2 pt-1">
                     <span class="inline-flex items-center gap-2 bg-[#f38922]/90 text-white font-bold text-xs px-3.5 py-1.5 rounded-full shadow-sm">
-                        <img src="{{ asset('images/refak/ce166c91f0098e14.svg') }}" alt="" class="w-5 h-5">
+                        <img src="{{ \App\Services\LandingAsset::refak('ce166c91f0098e14.svg') }}" alt="" class="w-5 h-5">
                         <span>موقعك بدون برمجة</span>
                     </span>
                     <span class="inline-flex items-center gap-2 bg-[#f38922]/90 text-white font-bold text-xs px-3.5 py-1.5 rounded-full shadow-sm">
-                        <img src="{{ asset('images/refak/bdd9d2cf96edfaff.svg') }}" alt="" class="w-5 h-5">
+                        <img src="{{ \App\Services\LandingAsset::refak('bdd9d2cf96edfaff.svg') }}" alt="" class="w-5 h-5">
                         <span>قوالب احترافية جاهزة</span>
                     </span>
                     <span class="inline-flex items-center gap-2 bg-[#f38922]/90 text-white font-bold text-xs px-3.5 py-1.5 rounded-full shadow-sm">
-                        <img src="{{ asset('images/refak/685687c5295db6c7.svg') }}" alt="" class="w-5 h-5">
+                        <img src="{{ \App\Services\LandingAsset::refak('685687c5295db6c7.svg') }}" alt="" class="w-5 h-5">
                         <span>إدارة أعمالك بسهولة</span>
                     </span>
                 </div>
@@ -462,7 +462,7 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#e4eef0]/20 lg:bg-transparent lg:divide-x lg:divide-x-reverse lg:divide-[#e4eef0]">
                 @foreach($trustItems as $item)
                     <div class="bg-[#39176e] flex items-center justify-center gap-2 sm:gap-3.5 py-3.5 sm:py-5 px-2 sm:px-4">
-                        <img src="{{ asset('images/refak/' . $item['icon']) }}" alt="" loading="lazy" decoding="async" class="w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0">
+                        <img src="{{ \App\Services\LandingAsset::refak($item['icon']) }}" alt="" loading="lazy" decoding="async" class="w-5 h-5 sm:w-[26px] sm:h-[26px] shrink-0">
                         <span class="font-semibold text-[#e4eef0] text-xs sm:text-[15px] leading-[24px] sm:leading-[27px] whitespace-nowrap">{{ $item['label'] }}</span>
                     </div>
                 @endforeach
@@ -527,7 +527,7 @@
                         <div class="w-[290px] sm:w-[460px] lg:w-[500px] h-[300px] sm:h-[409px] bg-[#f6f9ff] border-[0.3px] border-[#2e58ed] rounded-[18px] sm:rounded-[20px] overflow-hidden flex flex-col justify-between shrink-0 shadow-sm hover:shadow-xl transition" dir="rtl">
                             <div class="px-4 sm:px-8 pt-4 sm:pt-6 flex-1 overflow-hidden">
                                 <div class="w-full h-full rounded-t-[16px] sm:rounded-t-[20px] overflow-hidden bg-white shadow-sm">
-                                    <img src="{{ asset('images/refak/' . $card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
+                                    <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
                                 </div>
                             </div>
                             <div class="bg-[#39176e] border-t border-[#252f42] h-[76px] sm:h-[92px] px-4 sm:px-6 flex items-center justify-between shrink-0">
@@ -538,7 +538,7 @@
                                 <a href="{{ $card['href'] }}" target="_blank"
                                    class="inline-flex items-center gap-1.5 sm:gap-2 text-[#a8c5ff] hover:text-white font-bold text-[11px] sm:text-[10px] leading-[26px] px-2.5 sm:px-3 py-2 rounded-lg transition shrink-0">
                                     <span>معاينة</span>
-                                    <img src="{{ asset('images/refak/f14462155dd90b63.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5 sm:w-4 sm:h-4">
+                                    <img src="{{ \App\Services\LandingAsset::refak('f14462155dd90b63.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5 sm:w-4 sm:h-4">
                                 </a>
                             </div>
                         </div>
@@ -555,7 +555,7 @@
                          class="filtered-card h-[390px] bg-[#f6f9ff] border-[0.5px] border-[#2e58ed]/40 rounded-[20px] overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl transition">
                         <div class="px-7 pt-6 flex-1 overflow-hidden">
                             <div class="w-full h-full rounded-t-[20px] overflow-hidden bg-white shadow-sm">
-                                <img src="{{ asset('images/refak/' . $card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
+                                <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
                             </div>
                         </div>
                         <div class="bg-[#39176e] border-t border-[#252f42] h-[92px] px-6 flex items-center justify-between shrink-0">
@@ -566,7 +566,7 @@
                             <a href="{{ $card['href'] }}" target="_blank"
                                class="inline-flex items-center gap-2 text-[#a8c5ff] hover:text-white font-bold text-xs px-3 py-2 rounded-lg transition">
                                 <span>معاينة</span>
-                                <img src="{{ asset('images/refak/f14462155dd90b63.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
+                                <img src="{{ \App\Services\LandingAsset::refak('f14462155dd90b63.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
                             </a>
                         </div>
                     </div>
@@ -594,19 +594,19 @@
                     <p class="font-bold text-[#01003a] text-xs mb-1.5">عملاء وثقوا بنا</p>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1">
-                            <img src="{{ asset('images/refak/5cf7a4a13282603e.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
+                            <img src="{{ \App\Services\LandingAsset::refak('5cf7a4a13282603e.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
                             <span class="font-bold text-[#757575] text-sm">300+</span>
                         </div>
                         <div class="flex -space-x-2 space-x-reverse">
                             @foreach(['cde940a83539c5f4.png', '4836afe6d5b93dc7.png', '26dd022555162883.png'] as $av)
-                                <img src="{{ asset('images/refak/' . $av) }}" alt="" loading="lazy" decoding="async" class="w-6 h-6 rounded-full object-cover ring-2 ring-white">
+                                <img src="{{ \App\Services\LandingAsset::refak($av) }}" alt="" loading="lazy" decoding="async" class="w-6 h-6 rounded-full object-cover ring-2 ring-white">
                             @endforeach
                         </div>
                     </div>
                 </div>
                 <div class="bg-[#f6f9ff] border border-[#e4eef0] rounded-2xl p-3 text-left flex flex-col justify-between" dir="ltr">
                     <p class="font-bold text-[#01003a] text-xs">Weekly Growth</p>
-                    <img src="{{ asset('images/refak/cf78d3ee69169630.svg') }}" alt="" loading="lazy" decoding="async" class="w-24 mx-auto my-1">
+                    <img src="{{ \App\Services\LandingAsset::refak('cf78d3ee69169630.svg') }}" alt="" loading="lazy" decoding="async" class="w-24 mx-auto my-1">
                     <div class="flex items-center justify-center gap-2 text-[10px] text-[#01003a] font-medium">
                         <span>12345</span>
                         <span class="text-[#fd6903] font-bold">2.4% ↑</span>
@@ -617,27 +617,27 @@
             {{-- Proportional Showcase Stage --}}
             <div class="relative w-full aspect-[1600/700] min-h-[300px] sm:min-h-[380px] max-w-[1600px] mx-auto" dir="ltr">
                 {{-- Concentric Semi-Circle Orange Glow --}}
-                <img src="{{ asset('images/refak/f2b106938bd932d4.svg') }}" alt="" loading="lazy" decoding="async" class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[78%] max-w-[1280px] pointer-events-none">
-                <img src="{{ asset('images/refak/c3e9049b4b53bafd.svg') }}" alt="" loading="lazy" decoding="async" class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[73%] max-w-[1200px] pointer-events-none">
+                <img src="{{ \App\Services\LandingAsset::refak('f2b106938bd932d4.svg') }}" alt="" loading="lazy" decoding="async" class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[78%] max-w-[1280px] pointer-events-none">
+                <img src="{{ \App\Services\LandingAsset::refak('c3e9049b4b53bafd.svg') }}" alt="" loading="lazy" decoding="async" class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[73%] max-w-[1200px] pointer-events-none">
 
                 {{-- Curved Arrows --}}
-                <img src="{{ asset('images/refak/7d3a6ed5d902a57a.svg') }}" alt="" loading="lazy" decoding="async" class="hidden sm:block absolute rotate-180 w-[3.2%]" style="left: 16%; top: -4%;">
-                <img src="{{ asset('images/refak/9a044f4995a7c347.svg') }}" alt="" loading="lazy" decoding="async" class="hidden sm:block absolute -scale-y-100 w-[3.2%]" style="right: 12%; top: 5%;">
+                <img src="{{ \App\Services\LandingAsset::refak('7d3a6ed5d902a57a.svg') }}" alt="" loading="lazy" decoding="async" class="hidden sm:block absolute rotate-180 w-[3.2%]" style="left: 16%; top: -4%;">
+                <img src="{{ \App\Services\LandingAsset::refak('9a044f4995a7c347.svg') }}" alt="" loading="lazy" decoding="async" class="hidden sm:block absolute -scale-y-100 w-[3.2%]" style="right: 12%; top: 5%;">
 
                 {{-- Left Card: Weekly Growth --}}
                 <div class="hidden sm:flex absolute bg-white rounded-[21px] shadow-[0_12px_60px_-16px_rgba(0,0,0,0.16)] flex-col justify-between p-4 lg:p-5"
                      style="left: 5%; top: 6%; width: 18.5%; min-width: 185px; aspect-ratio: 284/202;">
                     <p class="font-bold text-[#01003a] text-xs lg:text-base text-left">Weekly Growth</p>
-                    <img src="{{ asset('images/refak/cf78d3ee69169630.svg') }}" alt="" loading="lazy" decoding="async" class="w-[82%] mx-auto my-1">
+                    <img src="{{ \App\Services\LandingAsset::refak('cf78d3ee69169630.svg') }}" alt="" loading="lazy" decoding="async" class="w-[82%] mx-auto my-1">
                     <div class="flex items-center justify-center gap-4 text-[10px] lg:text-xs text-[#01003a] font-medium">
                         <span class="inline-flex items-center gap-1.5">
-                            <img src="{{ asset('images/refak/7df896774c25985f.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5">
+                            <img src="{{ \App\Services\LandingAsset::refak('7df896774c25985f.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5">
                             <span>12345</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
-                            <img src="{{ asset('images/refak/2f4466dc59c22930.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5">
+                            <img src="{{ \App\Services\LandingAsset::refak('2f4466dc59c22930.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5">
                             <span>2.4%</span>
-                            <img src="{{ asset('images/refak/8fcc19ff68e30bdd.svg') }}" alt="" loading="lazy" decoding="async" class="w-2 h-2 -rotate-90">
+                            <img src="{{ \App\Services\LandingAsset::refak('8fcc19ff68e30bdd.svg') }}" alt="" loading="lazy" decoding="async" class="w-2 h-2 -rotate-90">
                         </span>
                     </div>
                 </div>
@@ -649,11 +649,11 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex -space-x-2.5">
                             @foreach(['cde940a83539c5f4.png', '4836afe6d5b93dc7.png', '26dd022555162883.png', '40db96f2f5235753.png', '2363c614ceb5b93b.png'] as $av)
-                                <img src="{{ asset('images/refak/' . $av) }}" alt="" loading="lazy" decoding="async" class="w-7 h-7 lg:w-9 lg:h-9 rounded-full object-cover ring-2 ring-white">
+                                <img src="{{ \App\Services\LandingAsset::refak($av) }}" alt="" loading="lazy" decoding="async" class="w-7 h-7 lg:w-9 lg:h-9 rounded-full object-cover ring-2 ring-white">
                             @endforeach
                         </div>
                         <div class="flex items-center gap-1">
-                            <img src="{{ asset('images/refak/5cf7a4a13282603e.svg') }}" alt="" loading="lazy" decoding="async" class="w-5 h-5 lg:w-6 lg:h-6">
+                            <img src="{{ \App\Services\LandingAsset::refak('5cf7a4a13282603e.svg') }}" alt="" loading="lazy" decoding="async" class="w-5 h-5 lg:w-6 lg:h-6">
                             <span class="font-bold text-[#757575] text-sm lg:text-lg">300+</span>
                         </div>
                     </div>
@@ -661,9 +661,9 @@
 
                 {{-- Center Man Holding Phone + Phone Screen Overlay --}}
                 <div class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[76%] sm:w-[46%] max-w-[700px] aspect-square">
-                    <img src="{{ asset('images/refak/eeb4540c50661832.png') }}" alt="رائد أعمال يعرض موقعه على منصة رفاق" loading="lazy" decoding="async" class="w-full h-full object-contain pointer-events-none">
+                    <img src="{{ \App\Services\LandingAsset::refak('eeb4540c50661832.png') }}" alt="رائد أعمال يعرض موقعه على منصة رفاق" loading="lazy" decoding="async" class="w-full h-full object-contain pointer-events-none">
                     <div class="absolute overflow-hidden rounded-[9px] -rotate-[0.7deg]" style="left: 25.1%; top: 30.3%; width: 13.1%; height: 27.4%;">
-                        <img src="{{ asset('images/refak/b1fc336921fb280c.png') }}" alt="" loading="lazy" decoding="async" class="w-full h-auto object-cover">
+                        <img src="{{ \App\Services\LandingAsset::refak('b1fc336921fb280c.png') }}" alt="" loading="lazy" decoding="async" class="w-full h-auto object-cover">
                     </div>
                 </div>
 
@@ -692,7 +692,7 @@
                     <a href="{{ route('login') }}"
                        class="bg-[#fd6903] hover:bg-[#e55d00] text-white font-bold text-sm leading-[30px] px-7 py-4 rounded-full inline-flex items-center gap-3 shadow-md transition">
                         <span>دخول إلى المنصة</span>
-                        <img src="{{ asset('images/refak/318e46221db98a10.svg') }}" alt="" loading="lazy" decoding="async" class="w-5 h-5">
+                        <img src="{{ \App\Services\LandingAsset::refak('318e46221db98a10.svg') }}" alt="" loading="lazy" decoding="async" class="w-5 h-5">
                     </a>
                 </div>
             </div>
@@ -708,7 +708,7 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
                         </div>
                         <span class="bg-black/20 text-[#b5c2d8] font-inter text-xs sm:text-sm px-5 py-0.5 rounded-[6px]">refak.com</span>
-                        <img src="{{ asset('images/refak/85b22a9add30662a.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
+                        <img src="{{ \App\Services\LandingAsset::refak('85b22a9add30662a.svg') }}" alt="" loading="lazy" decoding="async" class="w-4 h-4">
                     </div>
 
                     {{-- Customizer Sub-bar --}}
@@ -735,19 +735,19 @@
                                     <button type="button" data-color="#0369a1" aria-label="أزرق داكن"
                                             class="swatch-btn w-12 h-12 rounded-[10px] border border-[#a8c5ff] flex items-center justify-center cursor-pointer transition">
                                         <span class="w-8 h-8 rounded-full bg-[#0369a1] flex items-center justify-center">
-                                            <img src="{{ asset('images/refak/de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check w-4 h-4">
+                                            <img src="{{ \App\Services\LandingAsset::refak('de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check w-4 h-4">
                                         </span>
                                     </button>
                                     <button type="button" data-color="#2449ad" aria-label="أزرق ملكي"
                                             class="swatch-btn w-12 h-12 rounded-[10px] border border-transparent flex items-center justify-center cursor-pointer transition">
                                         <span class="w-8 h-8 rounded-full bg-[#2449ad] flex items-center justify-center">
-                                            <img src="{{ asset('images/refak/de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check hidden w-4 h-4">
+                                            <img src="{{ \App\Services\LandingAsset::refak('de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check hidden w-4 h-4">
                                         </span>
                                     </button>
                                     <button type="button" data-color="#77aecd" aria-label="أزرق سماوي"
                                             class="swatch-btn w-12 h-12 rounded-[10px] border border-transparent flex items-center justify-center cursor-pointer transition">
                                         <span class="w-8 h-8 rounded-full bg-[#77aecd] flex items-center justify-center">
-                                            <img src="{{ asset('images/refak/de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check hidden w-4 h-4">
+                                            <img src="{{ \App\Services\LandingAsset::refak('de87b02bd93f38f3.svg') }}" alt="" loading="lazy" decoding="async" class="swatch-check hidden w-4 h-4">
                                         </span>
                                     </button>
                                 </div>
@@ -757,7 +757,7 @@
                         {{-- Left Desktop Site Preview --}}
                         <div class="md:col-span-8 p-4">
                             <div class="relative border border-[#252f42] rounded-[11px] overflow-hidden bg-[#faf6f0] aspect-[705/526]">
-                                <img src="{{ asset('images/refak/b136b5db8861bd3a.png') }}" alt="معاينة واجهة الموقع" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
+                                <img src="{{ \App\Services\LandingAsset::refak('b136b5db8861bd3a.png') }}" alt="معاينة واجهة الموقع" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
                                 {{-- Interactive Accent Ribbon (hidden until user edits title or switches swatch, keeping clean Figma rest state) --}}
                                 <div id="livePreviewBanner" class="hidden absolute top-3 right-3 left-3 rounded-lg px-4 py-2 text-white text-xs sm:text-sm font-bold items-center justify-between shadow-md transition-colors duration-300" style="background-color: #0369a1;">
                                     <span id="livePreviewTitleText">العقارات والمشاريع</span>
@@ -774,7 +774,7 @@
                         <span class="w-7 h-1 rounded-full bg-[#14243a]"></span>
                     </div>
                     <div class="h-full overflow-hidden bg-[#faf7f1]">
-                        <img src="{{ asset('images/refak/5c7d25e703734bcd.png') }}" alt="معاينة الجوال" loading="lazy" decoding="async" class="w-full h-auto object-cover">
+                        <img src="{{ \App\Services\LandingAsset::refak('5c7d25e703734bcd.png') }}" alt="معاينة الجوال" loading="lazy" decoding="async" class="w-full h-auto object-cover">
                     </div>
                 </div>
             </div>
@@ -841,7 +841,7 @@
     <section id="about" class="bg-[#f6f9ff] py-12 sm:py-16 lg:py-24 relative overflow-hidden">
         {{-- Right Edge Decorative Rotating Triangle Ring (matching Figma 99:867) --}}
         <div class="hidden xl:flex items-center justify-center absolute -right-[420px] top-1/2 -translate-y-1/2 w-[680px] h-[680px] pointer-events-none select-none">
-            <img src="{{ asset('images/refak/2ff4585f73f71e45.png') }}" alt="" loading="lazy" decoding="async" class="w-[620px] h-[620px] opacity-15 animate-orbit-slow">
+            <img src="{{ \App\Services\LandingAsset::refak('2ff4585f73f71e45.png') }}" alt="" loading="lazy" decoding="async" class="w-[620px] h-[620px] opacity-15 animate-orbit-slow">
         </div>
 
         <div class="max-w-[1160px] mx-auto px-4 sm:px-8 relative z-10 text-right">
@@ -906,10 +906,10 @@
                 {{-- Left Animated Graphic (99:1345 -> 99:2007, 5s ease-out) --}}
                 <div class="lg:col-span-5 relative h-[240px] sm:h-[300px] flex items-center justify-center" dir="ltr">
                     <div class="relative lg:absolute lg:-left-6 w-[250px] sm:w-[440px] aspect-square flex items-center justify-center">
-                        <img src="{{ asset('images/refak/6d3ecfb6d2cc166b.svg') }}" alt="" loading="lazy" decoding="async" class="absolute w-[75%] h-[75%] opacity-60 pointer-events-none">
-                        <img src="{{ asset('images/refak/2d7f90340115c4cb.svg') }}" alt="" loading="lazy" decoding="async" class="absolute w-[84%] h-[84%] rotate-[165deg] pointer-events-none">
-                        <img src="{{ asset('images/refak/2ff4585f73f71e45.png') }}" alt="" loading="lazy" decoding="async" class="absolute w-[95%] h-[95%] animate-orbit-cta pointer-events-none">
-                        <img src="{{ asset('images/refak/2a39d46917aa7e60.png') }}" alt="رائد أعمال مع منصة رفاق" loading="lazy" decoding="async" class="relative z-10 w-[86%] h-auto rotate-[165deg] object-contain pointer-events-none">
+                        <img src="{{ \App\Services\LandingAsset::refak('6d3ecfb6d2cc166b.svg') }}" alt="" loading="lazy" decoding="async" class="absolute w-[75%] h-[75%] opacity-60 pointer-events-none">
+                        <img src="{{ \App\Services\LandingAsset::refak('2d7f90340115c4cb.svg') }}" alt="" loading="lazy" decoding="async" class="absolute w-[84%] h-[84%] rotate-[165deg] pointer-events-none">
+                        <img src="{{ \App\Services\LandingAsset::refak('2ff4585f73f71e45.png') }}" alt="" loading="lazy" decoding="async" class="absolute w-[95%] h-[95%] animate-orbit-cta pointer-events-none">
+                        <img src="{{ \App\Services\LandingAsset::refak('2a39d46917aa7e60.png') }}" alt="رائد أعمال مع منصة رفاق" loading="lazy" decoding="async" class="relative z-10 w-[86%] h-auto rotate-[165deg] object-contain pointer-events-none">
                     </div>
                 </div>
             </div>

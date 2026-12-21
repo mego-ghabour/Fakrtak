@@ -28,19 +28,7 @@
     $defaultPrimary = old('primary_color', $currentTheme['primary_color'] ?? '#39176E');
     $defaultSecondary = old('secondary_color', $currentTheme['secondary_color'] ?? '#FD6903');
 
-    $themeImages = [
-        'restaurant' => '/images/refak/73e249da17418b02.png',
-        'realestate' => '/images/refak/b136b5db8861bd3a.png',
-        'law' => '/images/refak/25d517c096615cff.png',
-        'medical' => '/images/refak/814794ee584cb2ae.png',
-        'fitness' => '/images/refak/8404b64539861929.png',
-        'beauty' => '/images/refak/b1fc336921fb280c.png',
-        'portfolio' => '/images/refak/01e3e4bfe29fb5b6.png',
-        'tech' => '/images/refak/986a90fa13249b67.png',
-        'services' => '/images/refak/aad4fb12361b3b87.png',
-        'corporate' => '/images/refak/4b8ac3c01ac73e54.png',
-        'sajed' => '/images/refak/4a36db63f46585a4.png',
-    ];
+    $themeImages = \App\Services\LandingAsset::themeThumbnails();
 
     $hasStep3Err = $errors->hasAny(['phone', 'whatsapp', 'email', 'address', 'working_hours']);
     $hasStep2Err = $errors->hasAny(['tagline', 'hero_badge', 'hero_description', 'cta_text', 'cta_url', 'hero_image', 'hero_image_file', 'logo_file', 'favicon_file', 'primary_color', 'secondary_color']);
@@ -159,7 +147,7 @@
                                 $isSelected = $currentThemeKey === $tKey;
                                 $pColor = $theme['primary_color'] ?? '#39176E';
                                 $sColor = $theme['secondary_color'] ?? '#FD6903';
-                                $thumb = $themeImages[$tKey] ?? '/images/refak/73e249da17418b02.png';
+                                $thumb = $themeImages[$tKey] ?? $themeImages['restaurant'];
                             @endphp
                             <button type="button"
                                     id="theme-card-{{ $tKey }}"
@@ -330,7 +318,7 @@
                 https://your-site.{{ config('app.main_domain', 'fakrtak.com') }}
             </div>
             <div class="aspect-[16/10] relative">
-                <img id="launchAsideThumb" src="{{ $themeImages[$currentThemeKey] ?? '/images/refak/73e249da17418b02.png' }}" alt="معاينة" class="w-full h-full object-cover object-top">
+                <img id="launchAsideThumb" src="{{ $themeImages[$currentThemeKey] ?? $themeImages['restaurant'] }}" alt="معاينة" class="w-full h-full object-cover object-top">
                 <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#01003A] p-3">
                     <span class="text-[10px] text-white/70 block">اسم الموقع</span>
                     <strong id="launchAsideBizName" class="text-sm font-extrabold block truncate">{{ old('business_name') ?: 'موقع جديد على رِفاك' }}</strong>

@@ -12,7 +12,7 @@
     <meta property="og:title" content="أنشئ موقعك الآن — منصة رِفاك">
     <meta property="og:description" content="أطلق موقعك التجاري الاحترافي خلال لحظات مع قوالب جاهزة وتهيئة لمحركات البحث.">
     <meta property="og:url" content="{{ route('register') }}">
-    <link rel="icon" type="image/svg+xml" href="/images/refak/3e36cee1f19804f8.svg">
+    <link rel="icon" type="image/svg+xml" href="{{ \App\Services\LandingAsset::refak('3e36cee1f19804f8.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,19 +124,7 @@
 
     $mainDomain = config('app.main_domain', 'fakrtak.com');
 
-    $themeImages = [
-        'restaurant' => '/images/refak/73e249da17418b02.png',
-        'realestate' => '/images/refak/b136b5db8861bd3a.png',
-        'law' => '/images/refak/25d517c096615cff.png',
-        'medical' => '/images/refak/814794ee584cb2ae.png',
-        'fitness' => '/images/refak/8404b64539861929.png',
-        'beauty' => '/images/refak/b1fc336921fb280c.png',
-        'portfolio' => '/images/refak/01e3e4bfe29fb5b6.png',
-        'tech' => '/images/refak/986a90fa13249b67.png',
-        'services' => '/images/refak/aad4fb12361b3b87.png',
-        'corporate' => '/images/refak/4b8ac3c01ac73e54.png',
-        'sajed' => '/images/refak/4a36db63f46585a4.png',
-    ];
+    $themeImages = \App\Services\LandingAsset::themeThumbnails();
 
     $activityMeta = [
         'restaurant' => ['desc' => 'منيو إلكتروني وطلبات واتساب فورية', 'badge' => 'الأكثر طلباً', 'icon' => 'M3 6h18M5 6v12a2 2 0 002 2h10a2 2 0 002-2V6M9 10v6M15 10v6'],
@@ -243,7 +231,7 @@
             <!-- Mobile Compact Live Summary Strip (visible only below lg) -->
             <div class="lg:hidden bg-refak-purple text-white px-4 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img id="mobilePreviewThumb" src="{{ $themeImages[$selectedThemeValue] ?? '/images/refak/73e249da17418b02.png' }}" alt="معاينة القالب" class="w-12 h-9 object-cover rounded-lg border border-white/25 shrink-0">
+                    <img id="mobilePreviewThumb" src="{{ $themeImages[$selectedThemeValue] ?? $themeImages['restaurant'] }}" alt="معاينة القالب" class="w-12 h-9 object-cover rounded-lg border border-white/25 shrink-0">
                     <div class="min-w-0">
                         <div class="text-[11px] text-white/75 truncate">الإعداد الحالي لموقعك</div>
                         <div class="text-[13px] font-bold truncate">
@@ -367,7 +355,7 @@
                         @foreach($themes as $tKey => $t)
                             @php
                                 $isThemeSelected = $selectedThemeValue === $tKey;
-                                $thumb = $themeImages[$tKey] ?? '/images/refak/73e249da17418b02.png';
+                                $thumb = $themeImages[$tKey] ?? $themeImages['restaurant'];
                                 $isRecommended = ($activities[$selectedActivityValue]['default_theme'] ?? '') === $tKey;
                             @endphp
                             <div
@@ -620,7 +608,7 @@
         <aside class="lg:col-span-5 xl:col-span-5 lg:sticky lg:top-6 space-y-5">
             <div class="refak-preview-panel rounded-[28px] p-5 sm:p-6 text-white relative overflow-hidden">
                 <!-- Subtle Rotating Geometric Accent (from Refak design system) -->
-                <img src="/images/refak/2ff4585f73f71e45.png" alt="" class="refak-ring-spin pointer-events-none select-none w-56 h-56 opacity-20 absolute -top-20 -left-20">
+                <img src="{{ \App\Services\LandingAsset::refak('2ff4585f73f71e45.png') }}" alt="" loading="lazy" decoding="async" class="refak-ring-spin pointer-events-none select-none w-56 h-56 opacity-20 absolute -top-20 -left-20">
 
                 <div class="relative z-10 space-y-4">
                     <div class="flex items-center justify-between gap-2">
@@ -649,7 +637,7 @@
                         <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
                             <img
                                 id="previewThemeScreenshot"
-                                src="{{ $themeImages[$selectedThemeValue] ?? '/images/refak/73e249da17418b02.png' }}"
+                                src="{{ $themeImages[$selectedThemeValue] ?? $themeImages['restaurant'] }}"
                                 alt="معاينة تصميم الموقع"
                                 class="w-full h-full object-cover object-top transition-all duration-300">
                             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#01003A] via-[#01003A]/85 to-transparent p-4">
@@ -680,15 +668,15 @@
                     <!-- Refak Core Guarantees (Reusing official icons) -->
                     <div class="grid grid-cols-3 gap-2 pt-1">
                         <div class="bg-white/8 border border-white/10 rounded-2xl p-2.5 text-center">
-                            <img src="/images/refak/cce48a12af8adaf3.svg" alt="" class="w-6 h-6 mx-auto mb-1.5">
+                            <img src="{{ \App\Services\LandingAsset::refak('cce48a12af8adaf3.svg') }}" alt="" class="w-6 h-6 mx-auto mb-1.5">
                             <div class="text-[11px] font-bold text-white">دفع لمرة واحدة</div>
                         </div>
                         <div class="bg-white/8 border border-white/10 rounded-2xl p-2.5 text-center">
-                            <img src="/images/refak/620afe0b6660a371.svg" alt="" class="w-6 h-6 mx-auto mb-1.5">
+                            <img src="{{ \App\Services\LandingAsset::refak('620afe0b6660a371.svg') }}" alt="" class="w-6 h-6 mx-auto mb-1.5">
                             <div class="text-[11px] font-bold text-white">طلبات واتساب</div>
                         </div>
                         <div class="bg-white/8 border border-white/10 rounded-2xl p-2.5 text-center">
-                            <img src="/images/refak/d96ddfb9d6efec94.svg" alt="" class="w-6 h-6 mx-auto mb-1.5">
+                            <img src="{{ \App\Services\LandingAsset::refak('d96ddfb9d6efec94.svg') }}" alt="" class="w-6 h-6 mx-auto mb-1.5">
                             <div class="text-[11px] font-bold text-white">نطاق و SSL</div>
                         </div>
                     </div>
@@ -921,7 +909,7 @@ function updateSubdomainDisplay(slug) {
 function updatePreviewPanel() {
     const activityName = (activitiesMap[selectedActivity] && activitiesMap[selectedActivity].name) ? activitiesMap[selectedActivity].name : 'نشاطك';
     const themeName = (themesMap[selectedTheme] && themesMap[selectedTheme].name) ? themesMap[selectedTheme].name : 'القالب المختار';
-    const themeImg = themeImagesMap[selectedTheme] || '/images/refak/73e249da17418b02.png';
+    const themeImg = themeImagesMap[selectedTheme] || themeImagesMap.restaurant || @json($themeImages['restaurant']);
     const preset = activityPresets[selectedActivity] || activityPresets.other;
 
     document.getElementById('previewActivityBadge').textContent = activityName;

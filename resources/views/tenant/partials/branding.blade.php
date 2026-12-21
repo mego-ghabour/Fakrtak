@@ -1,18 +1,6 @@
                     <!-- TAB 3: BRANDING (الهوية والمظهر والألوان والخطوط) -->
                     @php
-                        $themeImages = [
-                            'restaurant' => '/images/refak/73e249da17418b02.png',
-                            'realestate' => '/images/refak/b136b5db8861bd3a.png',
-                            'law' => '/images/refak/25d517c096615cff.png',
-                            'medical' => '/images/refak/814794ee584cb2ae.png',
-                            'fitness' => '/images/refak/8404b64539861929.png',
-                            'beauty' => '/images/refak/b1fc336921fb280c.png',
-                            'portfolio' => '/images/refak/01e3e4bfe29fb5b6.png',
-                            'tech' => '/images/refak/986a90fa13249b67.png',
-                            'services' => '/images/refak/aad4fb12361b3b87.png',
-                            'corporate' => '/images/refak/4b8ac3c01ac73e54.png',
-                            'sajed' => '/images/refak/4a36db63f46585a4.png',
-                        ];
+                        $themeImages = \App\Services\LandingAsset::themeThumbnails();
                         $brandPrimary = $site->primary_color ?? '#39176E';
                         $brandSecondary = $site->secondary_color ?? '#FD6903';
                         $currentFont = $site->font_family ?? 'Cairo';
@@ -66,7 +54,7 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
                                     @foreach($themes as $themeKey => $t)
-                                        @php $thumb = $themeImages[$themeKey] ?? '/images/refak/73e249da17418b02.png'; @endphp
+                                        @php $thumb = $themeImages[$themeKey] ?? $themeImages['restaurant']; @endphp
                                         <label class="cursor-pointer group flex">
                                             <input type="radio" name="theme" value="{{ $themeKey }}" {{ $site->theme === $themeKey ? 'checked' : '' }} class="peer sr-only">
                                             <div class="w-full rounded-2xl border border-[#E4EEF0] peer-checked:border-[#39176E] peer-checked:ring-2 peer-checked:ring-[#39176E]/20 peer-checked:bg-[#FAF7FF] bg-white p-2.5 transition-all hover:border-[#39176E]/45 flex flex-col justify-between gap-2.5">

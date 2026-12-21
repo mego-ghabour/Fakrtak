@@ -30,6 +30,13 @@ class WaaSEngineTest extends TestCase
         $response->assertSee('اكتشف المزيد');
         $response->assertSee('احجز استشارة مجانية');
         $response->assertSee('<link rel="canonical"', false);
+        $response->assertSee('data:image/svg+xml;base64,', false);
+        $this->assertDoesNotMatchRegularExpression('#/images/refak/[^"\']+\.svg#i', $response->getContent());
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', \App\Services\LandingAsset::refak('3e36cee1f19804f8.svg'));
+        $this->assertStringEndsWith('/images/refak/84ea0b3bcab415ac.webp', \App\Services\LandingAsset::refak('84ea0b3bcab415ac.png'));
+        $this->assertStringEndsWith('/images/refak/missing-fallback.png', \App\Services\LandingAsset::refak('missing-fallback.png'));
+        $this->assertArrayHasKey('restaurant', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertStringNotContainsString('data:image/svg+xml', \App\Services\LandingAsset::refak('../test.svg'));
 
         $oldResponse = $this->get('/home-old');
         $oldResponse->assertStatus(200);
