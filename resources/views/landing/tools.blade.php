@@ -115,7 +115,7 @@
                     {{-- Text Side --}}
                     <div class="lg:col-span-5 {{ $row['reverse'] ? 'lg:order-2' : 'lg:order-1' }} tool-slide-text text-right space-y-3 sm:space-y-4">
                         <div class="inline-flex items-center justify-center w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-[10px] bg-[#eef2ff]">
-                            <img src="{{ asset('images/refak/' . $row['icon']) }}" alt="" class="w-5 h-5 sm:w-[26px] sm:h-[26px]">
+                            <img src="{{ asset('images/refak/' . $row['icon']) }}" alt="" loading="lazy" decoding="async" class="w-5 h-5 sm:w-[26px] sm:h-[26px]">
                         </div>
                         <h3 class="font-bold text-[#14243a] text-[22px] sm:text-[31.46px] leading-[1.6] sm:leading-[52px]">
                             {{ $row['title'] }}
@@ -138,7 +138,7 @@
                                             <span class="w-2.5 h-2.5 rounded-full bg-[#a6cdb0]"></span>
                                         </div>
                                         <div class="bg-white px-4 py-1 rounded-[8px] border border-[#e0e7f1] flex items-center gap-2 text-xs text-[#51627a]">
-                                            <img src="{{ asset('images/refak/379c8a61c89175bc.svg') }}" alt="" class="w-3.5 h-3.5">
+                                            <img src="{{ asset('images/refak/379c8a61c89175bc.svg') }}" alt="" loading="lazy" decoding="async" class="w-3.5 h-3.5">
                                             <span>fakrtak.com</span>
                                         </div>
                                         <div class="w-10"></div>
@@ -154,7 +154,7 @@
                                             @endforeach
                                         </div>
                                         <div class="sm:col-span-7 relative min-h-[190px] bg-[#f8fafc] flex items-center justify-center overflow-hidden">
-                                            <img src="{{ asset('images/refak/' . $row['previewImg']) }}" alt="معاينة المحرر المرئي" class="w-full h-full object-cover">
+                                            <img src="{{ asset('images/refak/' . $row['previewImg']) }}" alt="معاينة المحرر المرئي" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                             <span class="absolute bottom-3 left-3 bg-[#14243a] text-white text-xs font-medium px-3 py-1.5 rounded-[6px] shadow">
                                                 معاينة الصفحة
                                             </span>
@@ -166,7 +166,7 @@
                                     <div class="flex items-center justify-between border-b border-[#e0e7f1] pb-3.5 mb-4">
                                         <span class="font-bold text-[#14243a] text-sm">{{ $row['cardTitle'] }}</span>
                                         <span class="w-10 h-10 rounded-[8px] flex items-center justify-center" style="background-color: {{ $row['cardBg'] }};">
-                                            <img src="{{ asset('images/refak/' . $row['cardIcon']) }}" alt="" class="w-5 h-5">
+                                            <img src="{{ asset('images/refak/' . $row['cardIcon']) }}" alt="" loading="lazy" decoding="async" class="w-5 h-5">
                                         </span>
                                     </div>
 
@@ -174,7 +174,7 @@
                                         <div class="grid grid-cols-2 gap-3" dir="ltr">
                                             @foreach($row['items'] as $item)
                                                 <div class="bg-[#f8fafc] border border-[#e0e7f1] rounded-[8px] px-3.5 py-3 flex items-center justify-between">
-                                                    <img src="{{ asset('images/refak/' . $item['icon']) }}" alt="" class="w-[18px] h-[18px]">
+                                                    <img src="{{ asset('images/refak/' . $item['icon']) }}" alt="" loading="lazy" decoding="async" class="w-[18px] h-[18px]">
                                                     <span class="text-xs font-medium text-[#51627a]">{{ $item['label'] }}</span>
                                                 </div>
                                             @endforeach
@@ -184,7 +184,7 @@
                                             @foreach($row['items'] as $item)
                                                 <div class="bg-[#f8fafc] border border-[#e0e7f1] rounded-[8px] px-4 py-2.5 flex items-center justify-between">
                                                     <span class="text-sm text-[#51627a]">{{ $item['label'] }}</span>
-                                                    <img src="{{ asset('images/refak/' . $item['icon']) }}" alt="" class="w-[18px] h-[18px]">
+                                                    <img src="{{ asset('images/refak/' . $item['icon']) }}" alt="" loading="lazy" decoding="async" class="w-[18px] h-[18px]">
                                                 </div>
                                             @endforeach
                                         </div>
