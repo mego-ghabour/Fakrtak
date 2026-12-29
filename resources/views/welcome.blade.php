@@ -476,6 +476,8 @@
             ['key' => 'all', 'label' => 'الكل'],
             ['key' => 'restaurants', 'label' => 'المطاعم'],
             ['key' => 'clinics', 'label' => 'العيادات'],
+            ['key' => 'auto', 'label' => 'السيارات وقطع الغيار'],
+            ['key' => 'logistics', 'label' => 'الشحن واللوجستيات'],
             ['key' => 'realestate', 'label' => 'العقارات'],
             ['key' => 'professional', 'label' => 'الخدمات المهنية'],
             ['key' => 'fitness_beauty', 'label' => 'اللياقة والجمال'],
@@ -485,11 +487,17 @@
         $templateCards = [
             ['cat' => 'professional', 'tag' => 'مستقلين ومصممين', 'title' => 'نموذج مستقلين ومصممين', 'img' => '01e3e4bfe29fb5b6.png', 'href' => '/site/portfolio-demo'],
             ['cat' => 'clinics', 'tag' => 'عيادات طبية', 'title' => 'نموذج العيادات الطبية', 'img' => '814794ee584cb2ae.png', 'href' => '/site/medical-demo'],
+            ['cat' => 'clinics', 'tag' => 'عيادات الأسنان • جديد', 'title' => 'نموذج عيادات الأسنان SMILES', 'img' => 'theme-dental.png', 'href' => '/site/dental-demo'],
+            ['cat' => 'clinics', 'tag' => 'عيادات الأسنان • فيديو تفاعلي', 'title' => 'نموذج بسمة لطب الأسنان', 'img' => 'theme-basma.png', 'href' => '/site/basma-demo'],
+            ['cat' => 'auto', 'tag' => 'صيانة السيارات • تفاعلي', 'title' => 'نموذج عيار لصيانة السيارات', 'img' => 'theme-ayar.png', 'href' => '/site/ayar-demo'],
+            ['cat' => 'auto', 'tag' => 'قطع غيار السيارات • 3D', 'title' => 'نموذج تِرس لقطع غيار السيارات', 'img' => 'theme-ters.png', 'href' => '/site/ters-demo'],
+            ['cat' => 'logistics', 'tag' => 'الشحن واللوجستيات • 3D', 'title' => 'نموذج قافلة للشحن واللوجستيات', 'img' => 'theme-qafila.png', 'href' => '/site/qafila-demo'],
             ['cat' => 'realestate', 'tag' => 'عقارات', 'title' => 'نموذج العقارات والمشاريع', 'img' => 'b136b5db8861bd3a.png', 'href' => '/site/realestate-demo'],
             ['cat' => 'restaurants', 'tag' => 'مطاعم وكافيهات', 'title' => 'نموذج مطاعم وكافيهات', 'img' => '73e249da17418b02.png', 'href' => '/site/restaurant-demo'],
             ['cat' => 'restaurants', 'tag' => 'مطاعم وكافيهات • جديد', 'title' => 'نموذج مطاعم بان تيبا الفاخر', 'img' => 'theme-baantepa.png', 'href' => '/site/baantepa-demo'],
             ['cat' => 'fitness_beauty', 'tag' => 'أندية رياضية', 'title' => 'نموذج أندية رياضية', 'img' => '8404b64539861929.png', 'href' => '/site/fitness-demo'],
             ['cat' => 'professional', 'tag' => 'صيانة', 'title' => 'نموذج الصيانات', 'img' => 'aad4fb12361b3b87.png', 'href' => '/site/services-demo'],
+            ['cat' => 'professional', 'tag' => 'الصيانة المنزلية • جديد', 'title' => 'نموذج مدار للصيانة والتنظيف', 'img' => 'theme-madar.png', 'href' => '/site/madar-demo'],
             ['cat' => 'professional', 'tag' => 'مكاتب المحاماة', 'title' => 'نموذج مكاتب المحاماة', 'img' => '25d517c096615cff.png', 'href' => '/site/law-demo'],
             ['cat' => 'corporate_tech', 'tag' => 'تقنية وبرمجيات', 'title' => 'نموذج تقنية وبرمجيات', 'img' => '986a90fa13249b67.png', 'href' => '/site/tech-demo'],
             ['cat' => 'corporate_tech', 'tag' => 'شركات ومؤسسات', 'title' => 'نموذج شركات ومؤسسات', 'img' => '4b8ac3c01ac73e54.png', 'href' => '/site/corporate-demo'],
@@ -504,7 +512,7 @@
                     <span class="text-[#fd6903]">اصنع حضورك.</span>
                 </h2>
                 <p class="font-normal text-[#01003a] text-[15px] sm:text-[20px] leading-[1.85] sm:leading-[39px]">
-                    عشرة قوالب حية، لكل منها تصميم ومزايا تناسب طبيعة نشاطك.
+                    سبعة عشر قالباً حياً، لكل منها تصميم ومزايا تناسب طبيعة نشاطك.
                 </p>
             </div>
 
@@ -528,7 +536,7 @@
                         <div class="w-[290px] sm:w-[460px] lg:w-[500px] h-[300px] sm:h-[409px] bg-[#f6f9ff] border-[0.3px] border-[#2e58ed] rounded-[18px] sm:rounded-[20px] overflow-hidden flex flex-col justify-between shrink-0 shadow-sm hover:shadow-xl transition" dir="rtl">
                             <div class="px-4 sm:px-8 pt-4 sm:pt-6 flex-1 overflow-hidden">
                                 <div class="w-full h-full rounded-t-[16px] sm:rounded-t-[20px] overflow-hidden bg-white shadow-sm">
-                                    <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
+                                    <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
                                 </div>
                             </div>
                             <div class="bg-[#39176e] border-t border-[#252f42] h-[76px] sm:h-[92px] px-4 sm:px-6 flex items-center justify-between shrink-0">
@@ -556,7 +564,7 @@
                          class="filtered-card h-[390px] bg-[#f6f9ff] border-[0.5px] border-[#2e58ed]/40 rounded-[20px] overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl transition">
                         <div class="px-7 pt-6 flex-1 overflow-hidden">
                             <div class="w-full h-full rounded-t-[20px] overflow-hidden bg-white shadow-sm">
-                                <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-auto object-cover object-top">
+                                <img src="{{ \App\Services\LandingAsset::refak($card['img']) }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
                             </div>
                         </div>
                         <div class="bg-[#39176e] border-t border-[#252f42] h-[92px] px-6 flex items-center justify-between shrink-0">

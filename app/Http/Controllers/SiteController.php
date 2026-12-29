@@ -637,6 +637,18 @@ class SiteController extends Controller
         $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->first();
         if (!$site && $slug === 'baantepa-demo') {
             $site = $this->ensureBaantepaDemoSite();
+        } elseif (!$site && $slug === 'dental-demo') {
+            $site = $this->ensureDentalDemoSite();
+        } elseif (!$site && $slug === 'qafila-demo') {
+            $site = $this->ensureQafilaDemoSite();
+        } elseif (!$site && $slug === 'ayar-demo') {
+            $site = $this->ensureAyarDemoSite();
+        } elseif (!$site && $slug === 'ters-demo') {
+            $site = $this->ensureTersDemoSite();
+        } elseif (!$site && $slug === 'madar-demo') {
+            $site = $this->ensureMadarDemoSite();
+        } elseif (!$site && $slug === 'basma-demo') {
+            $site = $this->ensureBasmaDemoSite();
         }
         if (!$site) {
             abort(404);
@@ -765,6 +777,264 @@ class SiteController extends Controller
     }
 
     /**
+     * Auto-provision the SMILES Dental Studio demo site if visited before seeding production DB.
+     */
+    protected function ensureDentalDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'dental-demo',
+            'subdomain' => 'dental-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'medical',
+            'theme' => 'dental',
+            'business_name' => 'SMILES',
+            'tagline' => 'ابتسامتك تبدأ من عناية تستحقها',
+            'hero_badge' => 'عناية شاملة بالأسنان',
+            'hero_description' => 'في SMILES، نقدم لك رعاية متكاملة لأسنانك تجمع بين الخبرة الطبية والتقنيات الحديثة، لنمنحك تجربة مريحة وابتسامة صحية تثق بها.',
+            'hero_image' => null,
+            'cta_text' => 'احجز استشارة',
+            'cta_url' => '#reservation',
+            'about_title' => 'أكثر من 15 عامًا من الخبرة،',
+            'about_text' => 'يقدم فريقنا الخبرة والاهتمام بالتفاصيل ونهجًا يضع المريض أولًا في كل موعد.',
+            'primary_color' => '#1565F5',
+            'secondary_color' => '#041A46',
+            'font_family' => 'Cairo',
+            'phone' => '(555) 123-4567',
+            'whatsapp' => '+966500123456',
+            'email' => 'hello@smilesdental.com',
+            'address' => 'حي العليا، طريق الملك فهد، الرياض',
+            'working_hours' => 'من الاثنين إلى الجمعة: 8:00 ص – 6:00 م',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'dental-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
+     * Auto-provision the Qafila Logistics 3D demo site if visited before seeding production DB.
+     */
+    protected function ensureQafilaDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'qafila-demo',
+            'subdomain' => 'qafila-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'services',
+            'theme' => 'qafila',
+            'business_name' => 'قافلة',
+            'tagline' => 'شحنتك ماشية، وعينك عليها',
+            'hero_badge' => 'شحن ولوجستيات 3D',
+            'hero_description' => 'نقل وتخزين وتوصيل بين مدن المملكة، بسعر تعرفه قبل ما تطلب.',
+            'hero_image' => null,
+            'cta_text' => 'احسب السعر',
+            'cta_url' => '#quote',
+            'about_title' => 'من المستودع إلى الباب',
+            'about_text' => 'نقل بري، تخزين وتجهيز، توصيل لباب العميل، وتخليص جمركي عبر شبكة مدن المملكة.',
+            'primary_color' => '#6B34FF',
+            'secondary_color' => '#12062B',
+            'font_family' => 'Cairo',
+            'phone' => '0550123456',
+            'whatsapp' => '+966550123456',
+            'email' => 'info@qafila-demo.com',
+            'address' => 'الرياض — حي السلي اللوجستي',
+            'working_hours' => 'السبت – الخميس: 8:00 ص – 8:00 م',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'qafila-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
+     * Auto-provision the Ayar Car Service demo site if visited before seeding production DB.
+     */
+    protected function ensureAyarDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'ayar-demo',
+            'subdomain' => 'ayar-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'services',
+            'theme' => 'ayar',
+            'business_name' => 'عيار',
+            'tagline' => 'عدّاد سيارتك يقول لك وش تحتاج',
+            'hero_badge' => 'صيانة سيارات متكاملة',
+            'hero_description' => 'اكتب قراءة العداد، ونطلع لك الصيانة المستحقة. بعدها احجز أقرب فرع في الوقت اللي يناسبك.',
+            'hero_image' => null,
+            'cta_text' => 'اقرأ عدّادي',
+            'cta_url' => '#odo',
+            'about_title' => 'خدمات نعرف لها عيارها',
+            'about_text' => 'السعر والمدة قدامك قبل الحجز، وما نبدّل قطعة قبل ما تشوفها وتوافق على سعرها.',
+            'primary_color' => '#0B3B3C',
+            'secondary_color' => '#F2A900',
+            'font_family' => 'Cairo',
+            'phone' => '0550789123',
+            'whatsapp' => '+966550789123',
+            'email' => 'booking@ayar-demo.com',
+            'address' => 'طريق الملك فهد، الرياض',
+            'working_hours' => 'يومياً: 8:00 ص – 11:00 م',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'ayar-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
+     * Auto-provision the Ters Auto Parts demo site if visited before seeding production DB.
+     */
+    protected function ensureTersDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'ters-demo',
+            'subdomain' => 'ters-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'retail',
+            'theme' => 'ters',
+            'business_name' => 'تِرس',
+            'tagline' => 'فكّ السيارة، واختر قطعتك',
+            'hero_badge' => 'قطع غيار أصلية',
+            'hero_description' => 'مرّر لتحت وشوف طقم العجلة قطعة قطعة، بالاسم والسعر.',
+            'hero_image' => null,
+            'cta_text' => 'قطع سيارتي',
+            'cta_url' => '#fit',
+            'about_title' => 'من الرف إلى بابك',
+            'about_text' => 'قطع غيار سيارات بأرقامها الصحيحة وأسعارها الواضحة.',
+            'primary_color' => '#E1101F',
+            'secondary_color' => '#3D0408',
+            'font_family' => 'Cairo',
+            'phone' => '0550998877',
+            'whatsapp' => '+966550998877',
+            'email' => 'orders@ters-demo.com',
+            'address' => 'الصناعية القديمة، الرياض',
+            'working_hours' => 'يومياً: 8:00 ص – 10:00 م',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'ters-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
+     * Auto-provision the Madar Home Services demo site if visited before seeding production DB.
+     */
+    protected function ensureMadarDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'madar-demo',
+            'subdomain' => 'madar-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'services',
+            'theme' => 'madar',
+            'business_name' => 'مدار',
+            'tagline' => 'بيتك مرتاح.',
+            'hero_badge' => 'صيانة وتنظيف منزلي في مدينتك',
+            'hero_description' => 'احجز فني موثوق في دقيقة، بسعر واضح قبل ما يوصلك.',
+            'hero_image' => null,
+            'cta_text' => 'احجز الآن',
+            'cta_url' => '#book-now',
+            'about_title' => 'ثلاث خطوات وخلصنا',
+            'about_text' => 'خدمات صيانة وتنظيف منزلي، بفنيين موثوقين وأسعار معلنة.',
+            'primary_color' => '#0F7A54',
+            'secondary_color' => '#F4C95D',
+            'font_family' => 'Cairo',
+            'phone' => '9200 00000',
+            'whatsapp' => '+966550112233',
+            'email' => 'care@madar-demo.com',
+            'address' => 'حي الورود، الرياض',
+            'working_hours' => 'السبت إلى الخميس',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'madar-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
+     * Auto-provision the Basma Dental Clinic demo site if visited before seeding production DB.
+     */
+    protected function ensureBasmaDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'basma-demo',
+            'subdomain' => 'basma-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'medical',
+            'theme' => 'basma',
+            'business_name' => 'بسمة',
+            'tagline' => 'ابتسامتك تبدأ من خطة واضحة',
+            'hero_badge' => 'عناية متخصصة بالأسنان',
+            'hero_description' => 'كشف وتصوير رقمي، ثم خطة علاج مكتوبة بمراحلها وتكلفتها قبل ما نبدأ.',
+            'hero_image' => null,
+            'cta_text' => 'احجز',
+            'cta_url' => '#book',
+            'about_title' => 'زيارتك الأولى، خطوة بخطوة',
+            'about_text' => 'كل خدمة تبدأ بكشف، وتستلم تكلفتها النهائية مكتوبة قبل الموافقة.',
+            'primary_color' => '#04291F',
+            'secondary_color' => '#FF7A66',
+            'font_family' => 'Cairo',
+            'phone' => '0110000000',
+            'whatsapp' => '+966550445566',
+            'email' => 'hello@basma-demo.com',
+            'address' => 'طريق الملك عبدالله، الرياض',
+            'working_hours' => 'السبت إلى الخميس، 10 صباحًا إلى 10 مساءً',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        return Site::firstOrCreate(
+            ['slug' => 'basma-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+    }
+
+    /**
      * Public View of Custom Static Page
      */
     public function showPage($slug, $page_slug)
@@ -800,7 +1070,17 @@ class SiteController extends Controller
 
         // Silent Honeypot Anti-Spam Trap (hidden field filled only by bots)
         if ($request->filled('website_hp')) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'id' => 0,
+                    'message' => 'شكراً لتواصلك معنا! تم استلام رسالتك بنجاح.',
+                ]);
+            }
             return back()->with('lead_success', 'شكراً لتواصلك معنا! تم استلام رسالتك بنجاح.');
+        }
+
+        if ($request->filled('car') && !$request->filled('name')) {
+            $request->merge(['name' => trim((string) $request->input('car'))]);
         }
 
         $validated = $request->validate([
@@ -809,12 +1089,40 @@ class SiteController extends Controller
             'email' => 'nullable|email|max:100',
             'service' => 'nullable|string|max:255',
             'service_requested' => 'nullable|string|max:255',
+            'from' => 'nullable|string|max:100',
+            'to' => 'nullable|string|max:100',
+            'kg' => 'nullable|numeric|min:1|max:500000',
+            'type' => 'nullable|string|max:100',
+            'estimated_price' => 'nullable|numeric|min:0',
+            'car' => 'nullable|string|max:120',
+            'branch' => 'nullable|string|max:120',
+            'doctor' => 'nullable|string|max:120',
+            'note' => 'nullable|string|max:500',
+            'date' => 'nullable|date',
+            'day' => 'nullable|date',
+            'time' => 'nullable|string|max:80',
             'appointment_date' => 'nullable|date',
             'appointment_time' => 'nullable|string|max:50',
             'message' => 'nullable|string|max:2000',
         ]);
 
         $service = !empty($validated['service']) ? $validated['service'] : ($validated['service_requested'] ?? null);
+        if (empty($service) && !empty($validated['from']) && !empty($validated['to'])) {
+            $weightPart = !empty($validated['kg']) ? " ({$validated['kg']} كجم" . (!empty($validated['type']) ? " - {$validated['type']}" : '') . ')' : '';
+            $pricePart = isset($validated['estimated_price']) && $validated['estimated_price'] !== '' ? " | السعر التقديري: {$validated['estimated_price']} ر.س" : '';
+            $service = "شحن: {$validated['from']} ← {$validated['to']}{$weightPart}{$pricePart}";
+        }
+        $appointmentDate = $validated['appointment_date'] ?? ($validated['day'] ?? ($validated['date'] ?? null));
+        $appointmentTime = $validated['appointment_time'] ?? ($validated['time'] ?? null);
+        $leadMessage = $validated['message'] ?? null;
+        if (empty($leadMessage) && (!empty($validated['car']) || !empty($validated['branch']) || !empty($validated['doctor']) || !empty($validated['note']))) {
+            $leadMessage = trim(implode(' — ', array_filter([
+                !empty($validated['car']) ? 'السيارة: ' . $validated['car'] : null,
+                !empty($validated['branch']) ? 'الفرع: ' . $validated['branch'] : null,
+                !empty($validated['doctor']) ? 'الطبيب: ' . $validated['doctor'] : null,
+                !empty($validated['note']) ? $validated['note'] : null,
+            ])));
+        }
         $utm = session()->get('site_utm_' . $site->id) ?? SiteTrafficSource::detectFromRequest($request);
 
         $lead = $site->leads()->create([
@@ -822,9 +1130,9 @@ class SiteController extends Controller
             'phone' => $validated['phone'],
             'email' => $validated['email'] ?? null,
             'service' => $service,
-            'appointment_date' => $validated['appointment_date'] ?? null,
-            'appointment_time' => $validated['appointment_time'] ?? null,
-            'message' => $validated['message'] ?? null,
+            'appointment_date' => $appointmentDate,
+            'appointment_time' => $appointmentTime,
+            'message' => $leadMessage,
             'status' => 'new',
             'utm_source' => $utm['source'] ?? 'direct',
             'utm_campaign' => $utm['campaign'] ?? '',
@@ -848,6 +1156,18 @@ class SiteController extends Controller
             }
         } catch (\Throwable $e) {
             Log::warning("Could not dispatch lead email notification: " . $e->getMessage());
+        }
+
+        if ($request->expectsJson()) {
+            $waDigits = preg_replace('/\D/', '', (string) ($site->whatsapp ?: $site->phone ?: ''));
+            $waText = rawurlencode("السلام عليكم، أرغب بتأكيد الطلب رقم {$lead->id}" . ($lead->service ? ": {$lead->service}" : ''));
+            return response()->json([
+                'success' => true,
+                'id' => $lead->id,
+                'data' => ['ref' => $lead->id],
+                'message' => "شكراً لك يا {$lead->name}! تم استلام طلبك بنجاح وسيتواصل معك فريق العمل قريباً.",
+                'whatsapp' => $waDigits ? "https://wa.me/{$waDigits}?text={$waText}" : null,
+            ], 201);
         }
 
         return back()->with('lead_success', "شكراً لك يا {$lead->name}! تم استلام طلبك بنجاح وسيتواصل معك فريق العمل قريباً.");

@@ -128,90 +128,56 @@
     ];
     $testimonialsList = !empty($site->testimonials) ? $site->testimonials : $defaultTestimonials;
 
-    $floorTables = [
-        [
-            'num' => '01',
-            'label' => 'طاولة 01',
-            'zone' => 'مقعد النافذة',
-            'seats' => '2 – 4 ضيوف',
-            'desc' => 'إطلالة مباشرة على الواجهة الزجاجية وإضاءة مسائية دافئة مثالية للعشاء الهادئ.',
-            'pin_x' => '19.95%',
-            'pin_y' => '61.5%',
-            'pov_left' => '4.77%',
-            'pov_top' => '49.03%',
-            'pov_img' => $btImg('pov-table-01.png'),
-            'badge_pos' => 'top',
-        ],
-        [
-            'num' => '02',
-            'label' => 'طاولة 02',
-            'zone' => 'صالة الطعام الرئيسية',
-            'seats' => '4 ضيوف',
-            'desc' => 'في قلب الصالة تحت الأقواس المعمارية مع أجواء حيوية وقرب من الخدمة السريعة.',
-            'pin_x' => '42.07%',
-            'pin_y' => '61.5%',
-            'pov_left' => '26.89%',
-            'pov_top' => '49.03%',
-            'pov_img' => $btImg('pov-table-02.png'),
-            'badge_pos' => 'top',
-        ],
-        [
-            'num' => '03',
-            'label' => 'طاولة 03',
-            'zone' => 'طاولة الشيف',
-            'seats' => '4 ضيوف',
-            'desc' => 'مقاعد مخملية خضراء بإطلالة قريبة على البار والمطبخ المفتوح وأقواس الصالة.',
-            'pin_x' => '63.54%',
-            'pin_y' => '61.5%',
-            'pov_left' => '48.36%',
-            'pov_top' => '49.03%',
-            'pov_img' => $btImg('pov-table-03.png'),
-            'badge_pos' => 'top',
-        ],
-        [
-            'num' => '04',
-            'label' => 'طاولة 04',
-            'zone' => 'الركن الخاص',
-            'seats' => '4 – 6 ضيوف',
-            'desc' => 'زاوية هادئة بخصوصية أعلى بجانب الأريكة المنحنية والحديقة الداخلية المضاءة.',
-            'pin_x' => '58.0%',
-            'pin_y' => '34.5%',
-            'pov_left' => '62.02%',
-            'pov_top' => '4.62%',
-            'pov_img' => $btImg('pov-table-04.png'),
-            'badge_pos' => 'side',
-        ],
-    ];
+    $btCfg = is_array($site->custom_fields['baantepa'] ?? null) ? $site->custom_fields['baantepa'] : [];
 
-    $blogArticles = [
-        [
-            'date' => '26 أبريل 2026',
-            'tag' => 'موسمي',
-            'tag_bg' => 'bg-[#F9E0E4] text-[#D9324D]',
-            'title' => 'حصاد الصيف: موسم المانجو الحلو',
-            'excerpt' => 'الاحتفاء بمانجو نام دوك ماي في ذروة موسمها عبر قائمة الحلويات الخاصة بنا.',
-            'image' => $btImg('blog-mango-season.png'),
-            'body' => 'مع بداية موسم الصيف تصل ثمار مانجو نام دوك ماي إلى ذروة حلاوتها وعصارتها الذهبية. في مطبخنا، نختار الحبات الناضجة يومياً لنقدمها فوق أرز جوز الهند الدافئ المطهو على البخار مع رشة من حبوب المونج المحمصة المقرمشة.',
-        ],
-        [
-            'date' => '04 مايو 2026',
-            'tag' => 'الحرفية',
-            'tag_bg' => 'bg-[#FDE9E1] text-[#D63C16]',
-            'title' => 'فن طحن معجون الكاري يدوياً',
-            'excerpt' => 'لماذا يحوّل طحن التوابل بالحجر كل صباح الرائحة والقوام إلى تجربة فريدة.',
-            'image' => $btImg('blog-curry-paste.png'),
-            'body' => 'على عكس الخلاطات السريعة التي تولد حرارة تفقد الأعشاب زيوتها العطرية، يحفظ الهاون الحجري التقليدي كامل الزيوت الطبيعية في عشبة الليمون والخولنجان والفلفل الأحمر، ليمنح صلصة الكاري عمقاً وملمساً غنياً لا مثيل له.',
-        ],
-        [
-            'date' => '12 مايو 2026',
-            'tag' => 'الحديقة',
-            'tag_bg' => 'bg-[#FEF3C7] text-[#92400E]',
-            'title' => 'داخل حديقة مطبخنا الحضرية',
-            'excerpt' => 'كيف نزرع أكثر من 30 نوعاً من الأعشاب العطرية على بعد خطوات من صالة الطعام.',
-            'image' => $btImg('blog-herb-garden.png'),
-            'body' => 'تضم حديقتنا الخلفية أحواضاً عضوية مزروعة بالريحان التايلاندي وأوراق الكفير وعشبة الليمون والفلفل الحار، حيث يقطف طهاتنا احتياج كل وجبة قبل طهيها بدقائق لضمان أعلى نضارة ونكهة.',
-        ],
+    $defaultFloorTables = [
+        ['num' => '01', 'label' => 'طاولة 01', 'zone' => 'مقعد النافذة', 'seats' => '2 – 4 ضيوف', 'desc' => 'إطلالة مباشرة على الواجهة الزجاجية وإضاءة مسائية دافئة مثالية للعشاء الهادئ.', 'pin_x' => '19.95%', 'pin_y' => '61.5%', 'pov_left' => '4.77%', 'pov_top' => '49.03%', 'pov_img' => $btImg('pov-table-01.png'), 'badge_pos' => 'top'],
+        ['num' => '02', 'label' => 'طاولة 02', 'zone' => 'صالة الطعام الرئيسية', 'seats' => '4 ضيوف', 'desc' => 'في قلب الصالة تحت الأقواس المعمارية مع أجواء حيوية وقرب من الخدمة السريعة.', 'pin_x' => '42.07%', 'pin_y' => '61.5%', 'pov_left' => '26.89%', 'pov_top' => '49.03%', 'pov_img' => $btImg('pov-table-02.png'), 'badge_pos' => 'top'],
+        ['num' => '03', 'label' => 'طاولة 03', 'zone' => 'طاولة الشيف', 'seats' => '4 ضيوف', 'desc' => 'مقاعد مخملية خضراء بإطلالة قريبة على البار والمطبخ المفتوح وأقواس الصالة.', 'pin_x' => '63.54%', 'pin_y' => '61.5%', 'pov_left' => '48.36%', 'pov_top' => '49.03%', 'pov_img' => $btImg('pov-table-03.png'), 'badge_pos' => 'top'],
+        ['num' => '04', 'label' => 'طاولة 04', 'zone' => 'الركن الخاص', 'seats' => '4 – 6 ضيوف', 'desc' => 'زاوية هادئة بخصوصية أعلى بجانب الأريكة المنحنية والحديقة الداخلية المضاءة.', 'pin_x' => '58.0%', 'pin_y' => '34.5%', 'pov_left' => '62.02%', 'pov_top' => '4.62%', 'pov_img' => $btImg('pov-table-04.png'), 'badge_pos' => 'side'],
     ];
+    $floorTables = $defaultFloorTables;
+    if (!empty($btCfg['floor_tables']) && is_array($btCfg['floor_tables'])) {
+        $floorTables = [];
+        foreach ($btCfg['floor_tables'] as $i => $ft) {
+            $fb = $defaultFloorTables[$i % count($defaultFloorTables)];
+            $floorTables[] = [
+                'num' => $ft['num'] ?: $fb['num'],
+                'label' => $ft['label'] ?: $fb['label'],
+                'zone' => $ft['zone'] ?: $fb['zone'],
+                'seats' => $ft['seats'] ?: $fb['seats'],
+                'desc' => $ft['desc'] ?: $fb['desc'],
+                'pin_x' => $fb['pin_x'],
+                'pin_y' => $fb['pin_y'],
+                'pov_left' => $fb['pov_left'],
+                'pov_top' => $fb['pov_top'],
+                'pov_img' => !empty($ft['pov_img']) ? $site->resolveImageUrl((string) $ft['pov_img']) : $fb['pov_img'],
+                'badge_pos' => $fb['badge_pos'],
+            ];
+        }
+    }
+
+    $defaultBlogArticles = [
+        ['date' => '26 أبريل 2026', 'tag' => 'موسمي', 'tag_bg' => 'bg-[#F9E0E4] text-[#D9324D]', 'title' => 'حصاد الصيف: موسم المانجو الحلو', 'excerpt' => 'الاحتفاء بمانجو نام دوك ماي في ذروة موسمها عبر قائمة الحلويات الخاصة بنا.', 'image' => $btImg('blog-mango-season.png'), 'body' => 'مع بداية موسم الصيف تصل ثمار مانجو نام دوك ماي إلى ذروة حلاوتها وعصارتها الذهبية. في مطبخنا، نختار الحبات الناضجة يومياً لنقدمها فوق أرز جوز الهند الدافئ المطهو على البخار مع رشة من حبوب المونج المحمصة المقرمشة.'],
+        ['date' => '04 مايو 2026', 'tag' => 'الحرفية', 'tag_bg' => 'bg-[#FDE9E1] text-[#D63C16]', 'title' => 'فن طحن معجون الكاري يدوياً', 'excerpt' => 'لماذا يحوّل طحن التوابل بالحجر كل صباح الرائحة والقوام إلى تجربة فريدة.', 'image' => $btImg('blog-curry-paste.png'), 'body' => 'على عكس الخلاطات السريعة التي تولد حرارة تفقد الأعشاب زيوتها العطرية، يحفظ الهاون الحجري التقليدي كامل الزيوت الطبيعية في عشبة الليمون والخولنجان والفلفل الأحمر.'],
+        ['date' => '12 مايو 2026', 'tag' => 'الحديقة', 'tag_bg' => 'bg-[#FEF3C7] text-[#92400E]', 'title' => 'داخل حديقة مطبخنا الحضرية', 'excerpt' => 'كيف نزرع أكثر من 30 نوعاً من الأعشاب العطرية على بعد خطوات من صالة الطعام.', 'image' => $btImg('blog-herb-garden.png'), 'body' => 'تضم حديقتنا الخلفية أحواضاً عضوية مزروعة بالريحان التايلاندي وأوراق الكفير وعشبة الليمون والفلفل الحار، حيث يقطف طهاتنا احتياج كل وجبة قبل طهيها بدقائق.'],
+    ];
+    $blogArticles = $defaultBlogArticles;
+    if (!empty($btCfg['articles']) && is_array($btCfg['articles'])) {
+        $blogArticles = [];
+        foreach ($btCfg['articles'] as $i => $ar) {
+            $fb = $defaultBlogArticles[$i % count($defaultBlogArticles)];
+            $blogArticles[] = [
+                'date' => $ar['date'] ?: $fb['date'],
+                'tag' => $ar['tag'] ?: $fb['tag'],
+                'tag_bg' => $fb['tag_bg'],
+                'title' => $ar['title'] ?? $fb['title'],
+                'excerpt' => $ar['excerpt'] ?: $fb['excerpt'],
+                'body' => $ar['body'] ?: $fb['body'],
+                'image' => !empty($ar['image']) ? $site->resolveImageUrl((string) $ar['image']) : $fb['image'],
+            ];
+        }
+    }
 
     $socialCatalog = [
         'instagram' => ['icon' => 'fa-brands fa-instagram', 'label' => 'إنستغرام'],
@@ -611,16 +577,27 @@
 
     <!-- Dynamic Section Loop + Custom Sections Compatibility -->
     @if($site->isSectionVisible('services', true))
+    @php
+        $btSrvTitles = is_array($btCfg['services'] ?? null) ? $btCfg['services'] : [];
+        $btSrvCard = static fn (int $i, string $defT, string $defD): array => [
+            'title' => trim((string) ($btSrvTitles[$i]['title'] ?? '')) ?: $defT,
+            'desc' => trim((string) ($btSrvTitles[$i]['desc'] ?? '')) ?: $defD,
+        ];
+        $btS0 = $btSrvCard(0, 'تناول الطعام في المطعم', 'استمتع بصالتنا المشرقة والنابضة بالحياة مع ضيافة دافئة وأطباق تُقدم طازجة من المطبخ.');
+        $btS1 = $btSrvCard(1, 'التوصيل للمنزل', 'أطباق ساخنة وطازجة ومغلفة بعناية تصلك مباشرة من مطبخنا إلى باب منزلك.');
+        $btS2 = $btSrvCard(2, 'الاستلام من الفرع', 'اطلب مسبقاً واستلم وجباتك المفضلة خلال دقائق دون أي انتظار.');
+        $btS3 = $btSrvCard(3, 'حجز الطاولات', 'احجز طاولتك بسهولة للأمسيات الخاصة، العشاء العائلي، والاحتفالات المميزة.');
+    @endphp
     <!-- Section 03 — Services -->
     <section id="services" class="py-16 sm:py-20 lg:py-24 bg-[#FFF8F3] text-[#29251F]">
         <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
             <div class="bt-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 text-right">
                 <div class="space-y-2">
-                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block" data-bt-i18n="sec_services_eyebrow">خدماتنا</span>
-                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]" data-bt-i18n="sec_services_title">مصممة لكل رغبة</h2>
+                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block" data-bt-i18n="sec_services_eyebrow">{{ ($btCfg['services_eyebrow'] ?? null) ?: 'خدماتنا' }}</span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]" data-bt-i18n="sec_services_title">{{ ($btCfg['services_title'] ?? null) ?: 'مصممة لكل رغبة' }}</h2>
                 </div>
                 <p class="text-sm sm:text-base text-[#5C4B40] max-w-md leading-relaxed">
-                    سواء كنت تفضل الاستمتاع بأجواء صالتنا المشرقة أو طلب نكهاتنا الجريئة إلى منزلك، كل تفصيل يُحضر بعناية.
+                    {{ ($btCfg['services_subtitle'] ?? null) ?: 'سواء كنت تفضل الاستمتاع بأجواء صالتنا المشرقة أو طلب نكهاتنا الجريئة إلى منزلك، كل تفصيل يُحضر بعناية.' }}
                 </p>
             </div>
 
@@ -633,10 +610,8 @@
                         </svg>
                     </div>
                     <div class="space-y-2 pt-8 text-right">
-                        <h3 class="text-xl font-black">تناول الطعام في المطعم</h3>
-                        <p class="text-xs sm:text-sm text-[#29251F]/80 leading-relaxed">
-                            استمتع بصالتنا المشرقة والنابضة بالحياة مع ضيافة دافئة وأطباق تُقدم طازجة من المطبخ.
-                        </p>
+                        <h3 class="text-xl font-black">{{ $btS0['title'] }}</h3>
+                        <p class="text-xs sm:text-sm text-[#29251F]/80 leading-relaxed">{{ $btS0['desc'] }}</p>
                     </div>
                 </article>
 
@@ -652,10 +627,8 @@
                         </svg>
                     </div>
                     <div class="space-y-2 pt-8 text-right">
-                        <h3 class="text-xl font-black">التوصيل للمنزل</h3>
-                        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
-                            أطباق ساخنة وطازجة ومغلفة بعناية تصلك مباشرة من مطبخنا إلى باب منزلك.
-                        </p>
+                        <h3 class="text-xl font-black">{{ $btS1['title'] }}</h3>
+                        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">{{ $btS1['desc'] }}</p>
                     </div>
                 </article>
 
@@ -669,10 +642,8 @@
                         </svg>
                     </div>
                     <div class="space-y-2 pt-8 text-right">
-                        <h3 class="text-xl font-black">الاستلام من الفرع</h3>
-                        <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
-                            اطلب مسبقاً واستلم وجباتك المفضلة خلال دقائق دون أي انتظار.
-                        </p>
+                        <h3 class="text-xl font-black">{{ $btS2['title'] }}</h3>
+                        <p class="text-xs sm:text-sm text-white/80 leading-relaxed">{{ $btS2['desc'] }}</p>
                     </div>
                 </article>
 
@@ -688,10 +659,8 @@
                         </svg>
                     </div>
                     <div class="space-y-2 pt-8 text-right">
-                        <h3 class="text-xl font-black">حجز الطاولات</h3>
-                        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
-                            احجز طاولتك بسهولة للأمسيات الخاصة، العشاء العائلي، والاحتفالات المميزة.
-                        </p>
+                        <h3 class="text-xl font-black">{{ $btS3['title'] }}</h3>
+                        <p class="text-xs sm:text-sm text-white/85 leading-relaxed">{{ $btS3['desc'] }}</p>
                     </div>
                 </a>
             </div>
@@ -877,38 +846,26 @@
     <section id="standards" class="py-16 sm:py-22 bg-[#FBF2E8] text-[#29251F]">
         <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
             <div class="bt-reveal text-center space-y-2">
-                <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">معايير {{ $brandDisplay }}</span>
-                <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">لماذا تختارنا؟</h2>
+                <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">{{ ($btCfg['why_eyebrow'] ?? null) ?: ('معايير ' . $brandDisplay) }}</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">{{ ($btCfg['why_title'] ?? null) ?: 'لماذا تختارنا؟' }}</h2>
             </div>
 
             @php
-                $whyCards = [
-                    [
-                        'title' => 'مكونات طازجة',
-                        'desc' => 'تُقطف يومياً من حديقتنا العضوية والمزارع المحلية.',
-                        'svg' => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
-                    ],
-                    [
-                        'title' => 'طهاة خبراء',
-                        'desc' => 'رواد في فنون الطهي يصنعون نكهات متوازنة وجريئة.',
-                        'svg' => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-                    ],
-                    [
-                        'title' => 'جودة عالية',
-                        'desc' => 'معايير لا تقبل المساومة في كل طبق نقدمه.',
-                        'svg' => '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
-                    ],
-                    [
-                        'title' => 'توصيل سريع',
-                        'desc' => 'وجبات ساخنة وطازجة تصل في الوقت المحدد لبابك.',
-                        'svg' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-                    ],
-                    [
-                        'title' => 'تجربة رائعة',
-                        'desc' => 'ضيافة دافئة في مساحة حيوية ومرحبة.',
-                        'svg' => '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-                    ],
+                $defaultWhyCards = [
+                    ['title' => 'مكونات طازجة', 'desc' => 'تُقطف يومياً من حديقتنا العضوية والمزارع المحلية.', 'svg' => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'],
+                    ['title' => 'طهاة خبراء', 'desc' => 'رواد في فنون الطهي يصنعون نكهات متوازنة وجريئة.', 'svg' => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'],
+                    ['title' => 'جودة عالية', 'desc' => 'معايير لا تقبل المساومة في كل طبق نقدمه.', 'svg' => '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>'],
+                    ['title' => 'توصيل سريع', 'desc' => 'وجبات ساخنة وطازجة تصل في الوقت المحدد لبابك.', 'svg' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'],
+                    ['title' => 'تجربة رائعة', 'desc' => 'ضيافة دافئة في مساحة حيوية ومرحبة.', 'svg' => '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'],
                 ];
+                $whyCards = $defaultWhyCards;
+                if (!empty($btCfg['why_cards']) && is_array($btCfg['why_cards'])) {
+                    foreach ($btCfg['why_cards'] as $wIdx => $wIn) {
+                        if (!isset($whyCards[$wIdx])) continue;
+                        $whyCards[$wIdx]['title'] = trim((string) ($wIn['title'] ?? '')) ?: $whyCards[$wIdx]['title'];
+                        $whyCards[$wIdx]['desc'] = trim((string) ($wIn['desc'] ?? '')) ?: $whyCards[$wIdx]['desc'];
+                    }
+                }
             @endphp
 
             <div class="bt-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
@@ -930,6 +887,15 @@
     @endif
 
     <!-- Section 07 — Special Offers -->
+    @php
+        $btOfferImg = !empty($btCfg['offer_image']) ? $site->resolveImageUrl((string) $btCfg['offer_image']) : $btImg('special-offer.png');
+        $btOfferTitle = trim((string) ($btCfg['offer_title'] ?? 'نكهة أكثر. متعة أكبر.'));
+        $btOfferBadge = trim((string) ($btCfg['offer_badge'] ?? 'لفترة محدودة • وفر 20%'));
+        $btOfferDesc = trim((string) ($btCfg['offer_desc'] ?? 'دلل نفسك مع باقة وليمة نهاية الأسبوع من الشيف — طبقا كاري مميزان، كعك السلطعون المقرمش، أرز الياسمين، وحلوى تارت المانجو.'));
+        $btOfferPrice = isset($btCfg['offer_price']) && is_numeric($btCfg['offer_price']) ? (float) $btCfg['offer_price'] : 58;
+        $btOfferOldPrice = isset($btCfg['offer_old_price']) && is_numeric($btCfg['offer_old_price']) ? (float) $btCfg['offer_old_price'] : 72;
+        $btOfferBtn = trim((string) ($btCfg['offer_btn'] ?? 'احصل على العرض'));
+    @endphp
     <section id="special-offer" class="py-16 sm:py-20 bg-[#FFF8F3]">
         <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
             <div class="bt-reveal rounded-3xl overflow-hidden shadow-[0_24px_54px_-20px_rgba(214,60,22,0.4)] grid grid-cols-1 lg:grid-cols-12 bg-[#D63C16]">
@@ -937,16 +903,16 @@
                 <div class="lg:col-span-7 p-8 sm:p-12 lg:p-16 text-right text-white flex flex-col justify-center space-y-6 order-2 lg:order-1">
                     <div>
                         <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-[#FDCF4D] text-[#29251F] text-xs font-black">
-                            لفترة محدودة • وفر 20%
+                            {{ $btOfferBadge }}
                         </span>
                     </div>
 
                     <h2 class="text-3xl sm:text-4xl lg:text-[48px] font-black leading-tight">
-                        نكهة أكثر. متعة أكبر.
+                        {{ $btOfferTitle }}
                     </h2>
 
                     <p class="text-sm sm:text-lg text-white/90 leading-relaxed max-w-xl">
-                        دلل نفسك مع باقة وليمة نهاية الأسبوع من الشيف — طبقا كاري مميزان، كعك السلطعون المقرمش، أرز الياسمين، وحلوى تارت المانجو.
+                        {{ $btOfferDesc }}
                     </p>
 
                     <div class="flex flex-wrap items-center gap-4 pt-1">
@@ -954,23 +920,23 @@
                             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M13.5 3v12.2l-3 1.1V5.2H9v11.6l-4 1.5v1.6l4-1.5v2.6h1.5v-3.1l3-1.1V20H15v-3.7l4-1.5v-1.6l-4 1.5V3h-1.5zm6 13.5l-3.5 1.3v1.6l3.5-1.3v-1.6z"/>
                             </svg>
-                            <span>58</span>
+                            <span>{{ number_format($btOfferPrice, 0) }}</span>
                         </div>
-                        <span class="text-base sm:text-lg text-white/65 line-through tabular-nums" dir="ltr">72 {{ $restCurrency }}</span>
+                        <span class="text-base sm:text-lg text-white/65 line-through tabular-nums" dir="ltr">{{ number_format($btOfferOldPrice, 0) }} {{ $restCurrency }}</span>
                     </div>
 
                     <div class="pt-2">
                         <button type="button"
-                                onclick="btAddToCart(9099, 'باقة وليمة نهاية الأسبوع من الشيف', 58, '{{ $btImg('special-offer.png') }}')"
+                                onclick="btAddToCart(9099, '{{ addslashes($btOfferTitle) }}', {{ $btOfferPrice }}, '{{ $btOfferImg }}')"
                                 class="bt-btn bt-btn-gold px-8 py-3.5 rounded-full text-sm sm:text-base font-black shadow-lg cursor-pointer">
-                            احصل على العرض
+                            {{ $btOfferBtn }}
                         </button>
                     </div>
                 </div>
 
                 <!-- Left Feast Image -->
                 <div class="lg:col-span-5 relative min-h-[260px] sm:min-h-[340px] lg:min-h-full order-1 lg:order-2">
-                    <img src="{{ $btImg('special-offer.png') }}" alt="تشكيلة أطباق عرض نهاية الأسبوع" loading="lazy" class="w-full h-full object-cover">
+                    <img src="{{ $btOfferImg }}" alt="{{ $btOfferTitle }}" loading="lazy" class="w-full h-full object-cover">
                 </div>
             </div>
         </div>
@@ -1034,11 +1000,11 @@
         <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
             <div class="bt-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 text-right">
                 <div class="space-y-2">
-                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">مخطط المطعم التفاعلي</span>
-                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">استكشف المطعم</h2>
+                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">{{ ($btCfg['explore_eyebrow'] ?? null) ?: 'مخطط المطعم التفاعلي' }}</span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">{{ ($btCfg['explore_title'] ?? null) ?: 'استكشف المطعم' }}</h2>
                 </div>
                 <p class="text-sm sm:text-base text-[#5C4B40] max-w-md leading-relaxed">
-                    تصفح صالة الطعام، واختر طاولة لمعاينة إطلالتها المباشرة من منظور الشخص الأول، واحجز مكانك.
+                    {{ ($btCfg['explore_subtitle'] ?? null) ?: 'تصفح صالة الطعام، واختر طاولة لمعاينة إطلالتها المباشرة من منظور الشخص الأول، واحجز مكانك.' }}
                 </p>
             </div>
 
@@ -1069,8 +1035,8 @@
                      data-has-active="false"
                      class="bt-floorplan-stage relative w-full aspect-[1677/930] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#2A221C]"
                      dir="ltr">
-                    <img src="{{ $btImg('floorplan-base.png') }}"
-                         alt="مخطط مطعم بان تيبا المعماري"
+                    <img src="{{ !empty($btCfg['floorplan_base']) ? $site->resolveImageUrl((string) $btCfg['floorplan_base']) : $btImg('floorplan-base.png') }}"
+                         alt="مخطط مطعم {{ $brandDisplay }}"
                          class="bt-floorplan-base w-full h-full object-cover select-none">
 
                     <!-- 4 Interactive Hotspots -->
@@ -1289,8 +1255,8 @@
         <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
             <div class="bt-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-right">
                 <div class="space-y-2">
-                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">المجلة والقصص</span>
-                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">من مطبخنا</h2>
+                    <span class="text-xs sm:text-sm font-bold text-[#D63C16] block">{{ ($btCfg['blog_eyebrow'] ?? null) ?: 'المجلة والقصص' }}</span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-black text-[#29251F]">{{ ($btCfg['blog_title'] ?? null) ?: 'من مطبخنا' }}</h2>
                 </div>
                 <button type="button" onclick="btOpenBlogModal(0)" class="inline-flex items-center gap-2 text-sm font-bold text-[#D63C16] hover:text-[#29251F] transition group self-start sm:self-end cursor-pointer">
                     <span>جميع المقالات</span>

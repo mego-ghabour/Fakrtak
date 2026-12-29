@@ -838,6 +838,159 @@
                         </div>
                     </div>
 
+                    @php
+                        $qfCfg = is_array($site->custom_fields['qafila'] ?? null) ? $site->custom_fields['qafila'] : [];
+                        $qfDefaultCities = "الرياض | 24.71 | 46.68\nجدة | 21.49 | 39.19\nالدمام | 26.42 | 50.09\nالمدينة | 24.47 | 39.61\nتبوك | 28.38 | 36.57\nحائل | 27.52 | 41.69\nأبها | 18.22 | 42.5\nجازان | 16.89 | 42.55\nنجران | 17.49 | 44.13\nعرعر | 30.98 | 41.04";
+                        $qfDefaultTypes = "عادية | 1 | 0\nسريعة | 1.6 | 0\nمبرّدة | 1.45 | 0";
+                        $qfDefaultTrackSteps = "استلمنا الشحنة | وصلت مركز الفرز وأخذت رقمها.\nمحمّلة | مكانها محجوز على الشاحنة.\nعلى الطريق | السائق في طريقه لمدينة الوصول.\nخرجت للتوصيل | المندوب يتصل قبل وصوله.\nتم التسليم | يوصلك تأكيد باسم المستلم.";
+
+                        $ayCfg = is_array($site->custom_fields['ayar'] ?? null) ? $site->custom_fields['ayar'] : [];
+                        $ayDefaultPlan = "زيت المحرك والفلتر | 10000\nترصيص وتدوير الإطارات | 10000\nفلتر المكيف | 20000\nفحمات الفرامل | 40000\nالبطارية | 60000\nسائل التبريد | 80000";
+                        $ayDefaultBranches = "الرياض | فرع العليا | طريق الملك فهد، الرياض | من 8 صباحًا إلى 11 مساءً\nالرياض | فرع الياسمين | طريق أنس بن مالك، الرياض | من 8 صباحًا إلى 11 مساءً\nالرياض | فرع الروضة | شارع خالد بن الوليد، الرياض | من 8 صباحًا إلى 11 مساءً\nجدة | فرع الروضة بجدة | شارع الأمير سلطان، جدة | من 8 صباحًا إلى 11 مساءً\nجدة | فرع أبحر | طريق الملك عبدالعزيز، جدة | من 8 صباحًا إلى 11 مساءً\nالدمام | فرع الشاطئ | طريق الخليج، الدمام | من 8 صباحًا إلى 11 مساءً\nالدمام | فرع الفيصلية | طريق الملك فهد، الدمام | من 8 صباحًا إلى 11 مساءً";
+                        $ayPackagesEdit = is_array($ayCfg['packages'] ?? null) && count($ayCfg['packages']) > 0 ? $ayCfg['packages'] : [
+                            ['title' => 'الباقة الأساسية', 'sub' => 'كل 10,000 كم', 'price' => '189 ر.س', 'hot' => false, 'features' => ['زيت المحرك والفلتر', 'فحص السوائل والبطارية']],
+                            ['title' => 'الباقة الشاملة', 'sub' => 'كل 40,000 كم', 'price' => '649 ر.س', 'hot' => true, 'features' => ['زيت المحرك والفلتر', 'فحص السوائل والبطارية', 'ترصيص الإطارات', 'فحص الفرامل', 'فلتر المكيف وفلتر الهواء']],
+                            ['title' => 'باقة السفر', 'sub' => 'قبل الطريق الطويل', 'price' => '249 ر.س', 'hot' => false, 'features' => ['فحص السوائل والبطارية', 'ترصيص الإطارات', 'فحص الفرامل', 'فحص الإطار الاحتياطي والأنوار']],
+                        ];
+                    @endphp
+
+                    <!-- Qafila 3D Full Theme Studio Controls -->
+                    <div id="qafilaThemeStudioBox" class="border-2 border-[#6B34FF]/30 rounded-2xl p-4 bg-[#FAF8FF] space-y-3 {{ $site->theme === 'qafila' ? '' : 'hidden' }}">
+                        <input type="hidden" name="has_qafila_settings" value="1" {{ $site->theme === 'qafila' ? '' : 'disabled' }}>
+                        <div class="flex items-center justify-between border-b border-[#DDD5F2] pb-2">
+                            <h3 class="text-xs font-extrabold text-[#160A33]">تخصيص كامل ثيم قافلة 3D</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6B34FF] text-white">الشحن واللوجستيات</span>
+                        </div>
+                        <p class="text-[11px] text-[#5A4E7A]">الاسم والشعار ونص الشريحة الأولى تُعدّل من «الواجهة الرئيسية»، والخدمات من «الخدمات والباقات»، واللون الرئيسي/الخلفي من «استوديو الألوان».</p>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#160A33] mb-1">لون الليموني المضيء (Accent)</label>
+                                <input type="text" name="qafila[accent_color]" value="{{ $qfCfg['accent_color'] ?? '#D6FF3D' }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white font-mono dir-ltr text-left">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#160A33] mb-1">زر الهيدر العلوي</label>
+                                <input type="text" name="qafila[nav_btn_text]" value="{{ $qfCfg['nav_btn_text'] ?? 'احسب السعر' }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#160A33] mb-1">نص الزر الثاني في الواجهة</label>
+                            <input type="text" name="qafila[hero_secondary_text]" value="{{ $qfCfg['hero_secondary_text'] ?? 'تتبّع شحنة' }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white">
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#DDD5F2]">
+                            <span class="text-[11px] font-extrabold text-[#6B34FF] block">نصوص مشاهد الشاحنة ثلاثية الأبعاد (2 – 4)</span>
+                            <input type="text" name="qafila[slide2_title]" value="{{ $qfCfg['slide2_title'] ?? 'كل متر في الشاحنة له شحنة' }}" placeholder="عنوان المشهد 2" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[slide2_desc]" value="{{ $qfCfg['slide2_desc'] ?? 'نوزّع الحمولة على المساحة المتاحة، فتدفع على مكان بضاعتك بس.' }}" placeholder="وصف المشهد 2" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <input type="text" name="qafila[slide3_title]" value="{{ $qfCfg['slide3_title'] ?? 'تعرف وين وصلت عند كل محطة' }}" placeholder="عنوان المشهد 3" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[slide3_desc]" value="{{ $qfCfg['slide3_desc'] ?? 'كل ما تعبر الشحنة نقطة، تتحدّث حالة شحنتك.' }}" placeholder="وصف المشهد 3" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <input type="text" name="qafila[slide4_title]" value="{{ $qfCfg['slide4_title'] ?? 'عشر مدن على شبكة وحدة' }}" placeholder="عنوان المشهد 4" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[slide4_desc]" value="{{ $qfCfg['slide4_desc'] ?? 'من عرعر إلى جازان، ومن جدة إلى الدمام.' }}" placeholder="وصف المشهد 4" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <input type="text" name="qafila[slide4_btn]" value="{{ $qfCfg['slide4_btn'] ?? 'احسب سعر مسارك' }}" placeholder="زر المشهد 4" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#DDD5F2]">
+                            <span class="text-[11px] font-extrabold text-[#6B34FF] block">حاسبة الأسعار والمسارات والمدن</span>
+                            <input type="text" name="qafila[quote_title]" value="{{ $qfCfg['quote_title'] ?? 'السعر قدامك قبل ما تطلب' }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[quote_subtitle]" value="{{ $qfCfg['quote_subtitle'] ?? 'اختر المسار والوزن، والسعر يتغيّر معك مباشرة.' }}" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <div><label class="text-[10px] font-bold block">فتح مسار</label><input type="number" step="0.5" name="qafila[rate_base]" value="{{ $qfCfg['rate_base'] ?? 60 }}" class="w-full text-xs px-2 py-1.5 rounded-lg border border-[#DDD5F2] bg-white dir-ltr"></div>
+                                <div><label class="text-[10px] font-bold block">سعر الكيلو</label><input type="number" step="0.05" name="qafila[rate_km]" value="{{ $qfCfg['rate_km'] ?? 0.95 }}" class="w-full text-xs px-2 py-1.5 rounded-lg border border-[#DDD5F2] bg-white dir-ltr"></div>
+                                <div><label class="text-[10px] font-bold block">الحد الأدنى</label><input type="number" step="1" name="qafila[rate_min]" value="{{ $qfCfg['rate_min'] ?? 95 }}" class="w-full text-xs px-2 py-1.5 rounded-lg border border-[#DDD5F2] bg-white dir-ltr"></div>
+                            </div>
+                            <input type="text" name="qafila[quote_want_btn]" value="{{ $qfCfg['quote_want_btn'] ?? 'اطلب بهذا السعر' }}" placeholder="زر إظهار الطلب" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#5A4E7A] mb-1">المدن وإحداثياتها (المدينة | lat | lng)</label>
+                                <textarea name="qafila[cities_text]" rows="4" class="w-full text-[11px] px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white font-mono">{{ $qfCfg['cities_text'] ?? $qfDefaultCities }}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#5A4E7A] mb-1">أنواع الشحن (الاسم | معامل السعر | أيام إضافية)</label>
+                                <textarea name="qafila[types_text]" rows="3" class="w-full text-[11px] px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white font-mono">{{ $qfCfg['types_text'] ?? $qfDefaultTypes }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#DDD5F2]">
+                            <span class="text-[11px] font-extrabold text-[#6B34FF] block">الخدمات، تتبع الشحنة والفوتر</span>
+                            <input type="text" name="qafila[services_title]" value="{{ $qfCfg['services_title'] ?? 'من المستودع إلى الباب' }}" placeholder="عنوان قسم الخدمات" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[track_title]" value="{{ $qfCfg['track_title'] ?? 'وين وصلت شحنتي؟' }}" placeholder="عنوان قسم التتبع" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[track_hint]" value="{{ $qfCfg['track_hint'] ?? 'جرّب الرقم QF-1024.' }}" placeholder="تلميح التتبع" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#5A4E7A] mb-1">مراحل تتبع الشحنة (المرحلة | الشرح)</label>
+                                <textarea name="qafila[track_steps_text]" rows="4" class="w-full text-[11px] px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">{{ $qfCfg['track_steps_text'] ?? $qfDefaultTrackSteps }}</textarea>
+                            </div>
+                            <input type="text" name="qafila[footer_cta_title]" value="{{ $qfCfg['footer_cta_title'] ?? 'عندك شحنة؟ خلّها تمشي مع القافلة' }}" placeholder="عنوان دعوة الفوتر" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white font-bold">
+                            <input type="text" name="qafila[footer_cta_btn]" value="{{ $qfCfg['footer_cta_btn'] ?? 'احسب السعر' }}" placeholder="زر الفوتر" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#DDD5F2] bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Ayar Car Service Full Theme Studio Controls -->
+                    <div id="ayarThemeStudioBox" class="border-2 border-[#0B3B3C]/30 rounded-2xl p-4 bg-[#F4F8F7] space-y-3 {{ $site->theme === 'ayar' ? '' : 'hidden' }}">
+                        <input type="hidden" name="has_ayar_settings" value="1" {{ $site->theme === 'ayar' ? '' : 'disabled' }}>
+                        <div class="flex items-center justify-between border-b border-[#C9D6D2] pb-2">
+                            <h3 class="text-xs font-extrabold text-[#0B3B3C]">تخصيص كامل ثيم عيار لصيانة السيارات</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0B3B3C] text-[#F2A900]">صيانة وتفاعلي</span>
+                        </div>
+                        <p class="text-[11px] text-[#48605F]">الألوان البترولي/الأصفر من «استوديو الألوان»، والصورة والعنوان من «الواجهة الرئيسية»، والخدمات والخطوات والأسئلة من تبويب «الأقسام».</p>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#0C2223] mb-1">قراءة العداد الافتراضية</label>
+                                <input type="number" name="ayar[default_km]" value="{{ $ayCfg['default_km'] ?? 49000 }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#C9D6D2] bg-white dir-ltr">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#0C2223] mb-1">زر الواجهة الثانوي</label>
+                                <input type="text" name="ayar[hero_alt_btn]" value="{{ $ayCfg['hero_alt_btn'] ?? 'كل الخدمات' }}" class="w-full text-xs px-2.5 py-2 rounded-xl border border-[#C9D6D2] bg-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#0C2223] mb-1">فترات صيانة العداد (الخدمة | الكيلومترات)</label>
+                            <textarea name="ayar[plan]" rows="5" class="w-full text-[11px] px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white">{{ $ayCfg['plan'] ?? $ayDefaultPlan }}</textarea>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#C9D6D2]">
+                            <span class="text-[11px] font-extrabold text-[#0B3B3C] block">عناوين الأقسام</span>
+                            <input type="text" name="ayar[sv_title]" value="{{ $ayCfg['sv_title'] ?? 'خدمات نعرف لها عيارها' }}" placeholder="عنوان الخدمات" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                            <input type="text" name="ayar[sv_text]" value="{{ $ayCfg['sv_text'] ?? 'السعر والمدة قدامك قبل الحجز.' }}" placeholder="وصف الخدمات" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white">
+                            <input type="text" name="ayar[vs_title]" value="{{ $ayCfg['vs_title'] ?? 'ما نبدّل قطعة قبل ما تشوفها وتوافق على سعرها' }}" placeholder="عنوان خطوات الزيارة" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                            <input type="text" name="ayar[pk_title]" value="{{ $ayCfg['pk_title'] ?? 'ثلاث باقات، والفرق بينها واضح' }}" placeholder="عنوان الباقات" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#C9D6D2]">
+                            <span class="text-[11px] font-extrabold text-[#0B3B3C] block">الباقات المقارنة</span>
+                            @foreach($ayPackagesEdit as $pIdx => $pkgE)
+                                <div class="p-2.5 rounded-xl border border-[#C9D6D2] bg-white space-y-1.5">
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <input type="text" name="ayar[packages][{{ $pIdx }}][title]" value="{{ $pkgE['title'] ?? '' }}" placeholder="اسم الباقة" class="text-xs px-2 py-1.5 rounded-lg border border-[#C9D6D2] font-bold">
+                                        <input type="text" name="ayar[packages][{{ $pIdx }}][price]" value="{{ $pkgE['price'] ?? '' }}" placeholder="السعر" class="text-xs px-2 py-1.5 rounded-lg border border-[#C9D6D2]">
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" name="ayar[packages][{{ $pIdx }}][sub]" value="{{ $pkgE['sub'] ?? '' }}" placeholder="سطر فرعي (كل 10,000 كم)" class="flex-1 text-xs px-2 py-1 rounded-lg border border-[#C9D6D2]">
+                                        <label class="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B3B3C] shrink-0">
+                                            <input type="checkbox" name="ayar[packages][{{ $pIdx }}][hot]" value="1" {{ !empty($pkgE['hot']) ? 'checked' : '' }} class="rounded">
+                                            <span>مميزة</span>
+                                        </label>
+                                    </div>
+                                    <textarea name="ayar[packages][{{ $pIdx }}][features]" rows="3" placeholder="بنود الباقة (كل بند بسطر)" class="w-full text-[11px] px-2 py-1 rounded-lg border border-[#C9D6D2]">{{ is_array($pkgE['features'] ?? null) ? implode("\n", $pkgE['features']) : ($pkgE['features'] ?? '') }}</textarea>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-[#C9D6D2]">
+                            <span class="text-[11px] font-extrabold text-[#0B3B3C] block">الفروع والأسئلة والحجز</span>
+                            <input type="text" name="ayar[br_title]" value="{{ $ayCfg['br_title'] ?? 'أقرب فرع لك' }}" placeholder="عنوان الفروع" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                            <input type="file" name="ayar_br_img_file" accept="image/*" class="w-full text-[11px]">
+                            <input type="text" name="ayar[br_img]" value="{{ $ayCfg['br_img'] ?? '' }}" placeholder="رابط صورة الفروع (اختياري)" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white dir-ltr text-left font-mono">
+                            <textarea name="ayar[branches_text]" rows="5" placeholder="المدينة | اسم الفرع | العنوان | ساعات العمل" class="w-full text-[11px] px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white">{{ $ayCfg['branches_text'] ?? $ayDefaultBranches }}</textarea>
+                            <input type="text" name="ayar[fq_title]" value="{{ $ayCfg['fq_title'] ?? 'قبل ما تحجز' }}" placeholder="عنوان الأسئلة" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                            <input type="text" name="ayar[bk_title]" value="{{ $ayCfg['bk_title'] ?? 'احجز موعدك' }}" placeholder="عنوان الحجز" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white font-bold">
+                            <input type="text" name="ayar[bk_text]" value="{{ $ayCfg['bk_text'] ?? 'ست خانات وتنتهي. الدفع في الفرع بعد ما تستلم سيارتك.' }}" placeholder="وصف الحجز" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#C9D6D2] bg-white">
+                        </div>
+                    </div>
+
+                    @include('tenant.partials.theme_custom_boxes')
+
                     <!-- Custom CSS & JS (Admin-Permission Gated) -->
                     <div class="border border-[#E4EEF0] rounded-2xl p-4 bg-white space-y-3">
                         <div class="flex items-center justify-between border-b border-[#EFF3F8] pb-2">
@@ -1651,10 +1804,32 @@
         }
 
         // 9. Colors, Fonts, Themes & Nav Links
+        function toggleThemeStudioBoxes(themeKey) {
+            const boxMap = {
+                qafila: 'qafilaThemeStudioBox',
+                ayar: 'ayarThemeStudioBox',
+                dental: 'dentalThemeStudioBox',
+                baantepa: 'baantepaThemeStudioBox',
+                ters: 'tersThemeStudioBox',
+                madar: 'madarThemeStudioBox',
+                basma: 'basmaThemeStudioBox',
+            };
+            Object.entries(boxMap).forEach(([k, id]) => {
+                const box = document.getElementById(id);
+                if (!box) return;
+                const active = themeKey === k;
+                box.classList.toggle('hidden', !active);
+                box.querySelectorAll('input, textarea, select').forEach(el => {
+                    el.disabled = !active;
+                });
+            });
+        }
+
         function selectTheme(themeKey) {
             document.getElementById('selectedThemeInput').value = themeKey;
             document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
             document.getElementById('theme-card-' + themeKey)?.classList.add('active');
+            toggleThemeStudioBoxes(themeKey);
             markUnsavedChanges();
         }
 
@@ -1664,8 +1839,13 @@
             if (!doc || !doc.documentElement) return;
             const p = document.getElementById('primaryColorText')?.value?.trim();
             const s = document.getElementById('secondaryColorText')?.value?.trim();
-            if (p && /^#[0-9A-Fa-f]{6}$/.test(p)) doc.documentElement.style.setProperty('--primary', p);
-            if (s && /^#[0-9A-Fa-f]{6}$/.test(s)) doc.documentElement.style.setProperty('--secondary', s);
+            const root = doc.documentElement.style;
+            if (p && /^#[0-9A-Fa-f]{6}$/.test(p)) {
+                ['--primary', '--violet', '--petrol', '--dn-blue', '--red', '--brand', '--deep'].forEach(v => root.setProperty(v, p));
+            }
+            if (s && /^#[0-9A-Fa-f]{6}$/.test(s)) {
+                ['--secondary', '--night', '--amber', '--wine', '--accent', '--coral'].forEach(v => root.setProperty(v, s));
+            }
         }
 
         function syncColorInput(type, hex) {

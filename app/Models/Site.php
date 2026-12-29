@@ -1145,6 +1145,114 @@ class Site extends Model
                 'about_variant' => 'clinical-card',
                 'gallery_variant' => 'grid',
             ],
+            'dental' => [
+                'is_dark' => false,
+                'surface' => 'bg-white',
+                'alt_surface' => 'bg-[#F7FBFF]',
+                'card' => 'bg-[#F7FBFF]',
+                'card_alt' => 'bg-white',
+                'text' => 'text-[#0F172A]',
+                'muted' => 'text-[#5D6279]',
+                'border' => 'border-[#E2E8F0]',
+                'accent_text' => 'text-[#1565F5]',
+                'radius' => 'rounded-3xl',
+                'btn_radius' => 'rounded-full',
+                'cta_bg' => 'bg-[#1565F5] text-white',
+                'cta_muted' => 'text-blue-100',
+                'stats_bg' => 'bg-[#041A46] text-white',
+                'about_variant' => 'clinical-card',
+                'gallery_variant' => 'grid',
+            ],
+            'qafila' => [
+                'is_dark' => true,
+                'surface' => 'bg-[#12062B]',
+                'alt_surface' => 'bg-[#1b0b3d]',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#D6FF3D]',
+                'text' => 'text-[#160A33]',
+                'muted' => 'text-[#5A4E7A]',
+                'border' => 'border-[#DDD5F2]',
+                'accent_text' => 'text-[#6B34FF]',
+                'radius' => 'rounded-2xl',
+                'btn_radius' => 'rounded-full',
+                'cta_bg' => 'bg-[#6B34FF] text-white',
+                'cta_muted' => 'text-[#EDE6FF]',
+                'stats_bg' => 'bg-[#12062B] text-white',
+                'about_variant' => 'sharp-dark',
+                'gallery_variant' => 'grid',
+            ],
+            'ayar' => [
+                'is_dark' => false,
+                'surface' => 'bg-white',
+                'alt_surface' => 'bg-[#E4ECE9]',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#E4ECE9]',
+                'text' => 'text-[#0C2223]',
+                'muted' => 'text-[#48605F]',
+                'border' => 'border-[#C9D6D2]',
+                'accent_text' => 'text-[#0B3B3C]',
+                'radius' => 'rounded-lg',
+                'btn_radius' => 'rounded-md',
+                'cta_bg' => 'bg-[#0B3B3C] text-white',
+                'cta_muted' => 'text-[#CFE0DC]',
+                'stats_bg' => 'bg-[#072829] text-white',
+                'about_variant' => 'sharp-dark',
+                'gallery_variant' => 'grid',
+            ],
+            'ters' => [
+                'is_dark' => false,
+                'surface' => 'bg-white',
+                'alt_surface' => 'bg-[#F0EFF0]',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#FFC90A]',
+                'text' => 'text-[#1C0709]',
+                'muted' => 'text-[#6B4B4E]',
+                'border' => 'border-[#DDD8D9]',
+                'accent_text' => 'text-[#E1101F]',
+                'radius' => 'rounded-md',
+                'btn_radius' => 'rounded',
+                'cta_bg' => 'bg-[#E1101F] text-white',
+                'cta_muted' => 'text-[#F0D4D6]',
+                'stats_bg' => 'bg-[#3D0408] text-white',
+                'about_variant' => 'sharp-dark',
+                'gallery_variant' => 'grid',
+            ],
+            'madar' => [
+                'is_dark' => false,
+                'surface' => 'bg-[#F6F5F1]',
+                'alt_surface' => 'bg-white',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#0F7A54]',
+                'text' => 'text-[#12211B]',
+                'muted' => 'text-[#56635D]',
+                'border' => 'border-[#E2E4DE]',
+                'accent_text' => 'text-[#0F7A54]',
+                'radius' => 'rounded-3xl',
+                'btn_radius' => 'rounded-full',
+                'cta_bg' => 'bg-[#0F7A54] text-white',
+                'cta_muted' => 'text-emerald-100',
+                'stats_bg' => 'bg-[#06120D] text-white',
+                'about_variant' => 'editorial',
+                'gallery_variant' => 'grid',
+            ],
+            'basma' => [
+                'is_dark' => false,
+                'surface' => 'bg-[#F3F7F2]',
+                'alt_surface' => 'bg-[#CDEADD]',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#0B4A3D]',
+                'text' => 'text-[#0A2A22]',
+                'muted' => 'text-[#46625A]',
+                'border' => 'border-[#0B4A3D]/15',
+                'accent_text' => 'text-[#0B4A3D]',
+                'radius' => 'rounded-3xl',
+                'btn_radius' => 'rounded-full',
+                'cta_bg' => 'bg-[#04291F] text-white',
+                'cta_muted' => 'text-[#CFE8DD]',
+                'stats_bg' => 'bg-[#04291F] text-white',
+                'about_variant' => 'clinical-card',
+                'gallery_variant' => 'grid',
+            ],
             'fitness' => [
                 'is_dark' => true,
                 'surface' => 'bg-[#0b0b0e]',
@@ -1271,6 +1379,10 @@ class Site extends Model
         $sector = $this->business_type ?: $this->theme;
         if ($sector === 'baantepa') {
             $sector = 'restaurant';
+        } elseif (in_array($sector, ['dental', 'basma'], true)) {
+            $sector = 'medical';
+        } elseif (in_array($sector, ['qafila', 'ayar', 'ters', 'madar'], true)) {
+            $sector = 'services';
         }
         $defaults = [
             'restaurant' => [
@@ -1350,6 +1462,10 @@ class Site extends Model
         $sector = $this->business_type ?: $this->theme;
         if ($sector === 'baantepa') {
             $sector = 'restaurant';
+        } elseif (in_array($sector, ['dental', 'basma'], true)) {
+            $sector = 'medical';
+        } elseif (in_array($sector, ['qafila', 'ayar', 'ters', 'madar'], true)) {
+            $sector = 'services';
         }
         $defaults = [
             'restaurant' => [
@@ -1399,6 +1515,10 @@ class Site extends Model
         $sector = $this->business_type ?: $this->theme;
         if ($sector === 'baantepa') {
             $sector = 'restaurant';
+        } elseif (in_array($sector, ['dental', 'basma'], true)) {
+            $sector = 'medical';
+        } elseif (in_array($sector, ['qafila', 'ayar', 'ters', 'madar'], true)) {
+            $sector = 'services';
         }
         $defaults = [
             'restaurant' => [
@@ -1438,6 +1558,10 @@ class Site extends Model
         $sector = $this->business_type ?: $this->theme;
         if ($sector === 'baantepa') {
             $sector = 'restaurant';
+        } elseif (in_array($sector, ['dental', 'basma'], true)) {
+            $sector = 'medical';
+        } elseif (in_array($sector, ['qafila', 'ayar', 'ters', 'madar'], true)) {
+            $sector = 'services';
         }
 
         $defaults = [

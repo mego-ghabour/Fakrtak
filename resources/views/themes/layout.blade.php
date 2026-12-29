@@ -51,12 +51,18 @@
                 'restaurant' => 'Restaurant',
                 'baantepa' => 'Restaurant',
                 'medical' => 'MedicalClinic',
+                'dental' => 'Dentist',
+                'basma' => 'Dentist',
                 'law' => 'LegalService',
                 'realestate' => 'RealEstateAgent',
                 'beauty' => 'BeautySalon',
                 'fitness' => 'ExerciseGym',
                 'tech' => 'Organization',
                 'services' => 'HomeAndConstructionBusiness',
+                'madar' => 'HomeAndConstructionBusiness',
+                'qafila' => 'MovingCompany',
+                'ayar' => 'AutoRepair',
+                'ters' => 'AutoPartsStore',
                 'corporate' => 'LocalBusiness',
                 'portfolio' => 'ProfessionalService',
                 'sajed' => 'Organization',
@@ -315,7 +321,7 @@
         $layoutShowPages = $site->effective_footer['show_pages'] ?? true;
         $footerCustomPages = $site->publishedPages->filter(fn ($p) => $p->show_in_footer ?? true);
     @endphp
-    @if(!isset($page) && !in_array($site->theme, ['corporate', 'sajed', 'baantepa'], true) && $layoutShowPages && $footerCustomPages->isNotEmpty())
+    @if(!isset($page) && !in_array($site->theme, ['corporate', 'sajed', 'baantepa', 'dental', 'qafila', 'ayar', 'ters', 'madar', 'basma'], true) && $layoutShowPages && $footerCustomPages->isNotEmpty())
         <nav aria-label="الصفحات التعريفية والسياسات" class="bg-slate-900 text-slate-300 border-t border-slate-800 py-4 px-4">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
                 <span class="text-slate-400 font-semibold">روابط مهمة:</span>
@@ -329,7 +335,7 @@
     @endif
 
     <!-- Social Links Bar (If configured by merchant and not rendered inside theme footer) -->
-    @if(!in_array($site->theme, ['sajed', 'baantepa'], true) && !empty($site->social_links) && is_array($site->social_links))
+    @if(!in_array($site->theme, ['sajed', 'baantepa', 'dental', 'qafila', 'ayar', 'ters', 'madar', 'basma'], true) && !empty($site->social_links) && is_array($site->social_links))
         @php
             $socialIcons = [
                 'instagram' => ['icon' => 'fa-brands fa-instagram', 'label' => 'إنستغرام'],
@@ -373,7 +379,7 @@
     @php
         $universalCommerce = $site->effective_commerce;
         $hasStoreProducts = $site->relationLoaded('availableProducts') ? $site->availableProducts->isNotEmpty() : $site->availableProducts()->exists();
-        $enableUniversalCart = !isset($page) && !in_array($site->theme, ['restaurant', 'baantepa'], true) && ($universalCommerce['cart_enabled'] ?? true) && $hasStoreProducts;
+        $enableUniversalCart = !isset($page) && !in_array($site->theme, ['restaurant', 'baantepa', 'dental', 'qafila', 'ayar', 'ters', 'madar', 'basma'], true) && ($universalCommerce['cart_enabled'] ?? true) && $hasStoreProducts;
     @endphp
     @if($enableUniversalCart)
         @php

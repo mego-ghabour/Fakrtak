@@ -32,18 +32,52 @@ class WaaSEngineTest extends TestCase
         $response->assertSee('<link rel="canonical"', false);
         $response->assertSee('نموذج مطاعم بان تيبا الفاخر');
         $response->assertSee('/site/baantepa-demo');
+        $response->assertSee('نموذج عيادات الأسنان SMILES');
+        $response->assertSee('/site/dental-demo');
+        $response->assertSee('theme-dental.png');
+        $this->assertMatchesRegularExpression('/data-cat="clinics"[\s\S]*?dental-demo/', $response->getContent());
+        $response->assertSee('نموذج قافلة للشحن واللوجستيات');
+        $response->assertSee('/site/qafila-demo');
+        $response->assertSee('theme-qafila.png');
+        $this->assertMatchesRegularExpression('/data-cat="logistics"[\s\S]*?qafila-demo/', $response->getContent());
+        $response->assertSee('نموذج عيار لصيانة السيارات');
+        $response->assertSee('/site/ayar-demo');
+        $response->assertSee('theme-ayar.png');
+        $this->assertMatchesRegularExpression('/data-cat="auto"[\s\S]*?ayar-demo/', $response->getContent());
+        $response->assertSee('/site/ters-demo');
+        $response->assertSee('theme-ters.png');
+        $this->assertMatchesRegularExpression('/data-cat="auto"[\s\S]*?ters-demo/', $response->getContent());
+        $response->assertSee('/site/madar-demo');
+        $response->assertSee('theme-madar.png');
+        $this->assertMatchesRegularExpression('/data-cat="professional"[\s\S]*?madar-demo/', $response->getContent());
+        $response->assertSee('/site/basma-demo');
+        $response->assertSee('theme-basma.png');
+        $this->assertMatchesRegularExpression('/data-cat="clinics"[\s\S]*?basma-demo/', $response->getContent());
         $response->assertSee('data:image/svg+xml;base64,', false);
         $this->assertDoesNotMatchRegularExpression('#/images/refak/[^"\']+\.svg#i', $response->getContent());
         $this->assertStringStartsWith('data:image/svg+xml;base64,', \App\Services\LandingAsset::refak('3e36cee1f19804f8.svg'));
         $this->assertStringEndsWith('/images/refak/84ea0b3bcab415ac.webp', \App\Services\LandingAsset::refak('84ea0b3bcab415ac.png'));
         $this->assertStringEndsWith('/images/refak/missing-fallback.png', \App\Services\LandingAsset::refak('missing-fallback.png'));
         $this->assertArrayHasKey('restaurant', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('dental', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('qafila', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('ayar', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('ters', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('madar', \App\Services\LandingAsset::themeThumbnails());
+        $this->assertArrayHasKey('basma', \App\Services\LandingAsset::themeThumbnails());
         $this->assertStringNotContainsString('data:image/svg+xml', \App\Services\LandingAsset::refak('../test.svg'));
 
         $oldResponse = $this->get('/home-old');
         $oldResponse->assertStatus(200);
         $oldResponse->assertSee('منصة فكرتي');
         $oldResponse->assertSee('noindex, nofollow', false);
+        $oldResponse->assertSee('/site/dental-demo');
+        $oldResponse->assertSee('/site/baantepa-demo');
+        $oldResponse->assertSee('/site/qafila-demo');
+        $oldResponse->assertSee('/site/ayar-demo');
+        $oldResponse->assertSee('/site/ters-demo');
+        $oldResponse->assertSee('/site/madar-demo');
+        $oldResponse->assertSee('/site/basma-demo');
     }
 
     public function test_all_10_themes_render_successfully(): void
@@ -85,6 +119,398 @@ class WaaSEngineTest extends TestCase
         $autoResp = $this->get('/site/baantepa-demo');
         $autoResp->assertStatus(200);
         $autoResp->assertSee('كاري السلطعون المقرمش');
+    }
+
+    public function test_dental_theme_renders_with_figma_assets_and_interactions(): void
+    {
+        $response = $this->get('/site/dental-demo');
+        $response->assertStatus(200);
+        $response->assertSee('ابتسامتك تبدأ من عناية تستحقها');
+        $response->assertSee('علاج الجذور والأعصاب');
+        $response->assertSee('تبييض الأسنان');
+        $response->assertSee('ترميم الأسنان');
+        $response->assertSee('د. أحمد الشاذلي');
+        $response->assertSee('الرعاية الأساسية');
+        $response->assertSee('images/themes/dental/hero-tooth.png');
+        $response->assertSee('images/themes/dental/ba-after.jpg');
+        $response->assertSee('data-ba-slider', false);
+        $response->assertSee('dnToothFloat');
+
+        Site::where('slug', 'dental-demo')->delete();
+        $autoResp = $this->get('/site/dental-demo');
+        $autoResp->assertStatus(200);
+        $autoResp->assertSee('ابتسامتك تبدأ من عناية تستحقها');
+    }
+
+    public function test_qafila_theme_renders_with_3d_assets_calculator_tracking_and_lead_api(): void
+    {
+        $response = $this->get('/site/qafila-demo');
+        $response->assertStatus(200);
+        $response->assertSee('شحنتك ماشية، وعينك عليها');
+        $response->assertSee('السعر قدامك قبل ما تطلب');
+        $response->assertSee('نقل بري');
+        $response->assertSee('تخليص جمركي');
+        $response->assertSee('QF-1024');
+        $response->assertSee('id="gl"', false);
+        $response->assertSee('id="rates"', false);
+        $response->assertSee('themes/qafila/css/main.css');
+        $response->assertSee('themes/qafila/js/three.min.js');
+        $response->assertSee('themes/qafila/js/scene.js');
+        $response->assertSee('themes/qafila/js/site.js');
+
+        // Verify JSON quote lead submission persists a Lead with computed route summary
+        $leadResp = $this->postJson(route('sites.contact', 'qafila-demo'), [
+            'name' => 'خالد الشمري',
+            'phone' => '0551234567',
+            'from' => 'الرياض',
+            'to' => 'جدة',
+            'kg' => 1200,
+            'type' => 'سريعة',
+            'estimated_price' => 1850,
+        ]);
+        $leadResp->assertStatus(201)->assertJsonStructure(['id', 'message']);
+        $this->assertDatabaseHas('leads', [
+            'id' => $leadResp->json('id'),
+            'name' => 'خالد الشمري',
+            'phone' => '0551234567',
+            'service' => 'شحن: الرياض ← جدة (1200 كجم - سريعة) | السعر التقديري: 1850 ر.س',
+        ]);
+
+        // Verify auto-provisioning when qafila-demo is missing from DB
+        Site::where('slug', 'qafila-demo')->delete();
+        $autoResp = $this->get('/site/qafila-demo');
+        $autoResp->assertStatus(200);
+        $autoResp->assertSee('شحنتك ماشية، وعينك عليها');
+    }
+
+    public function test_ayar_theme_renders_with_odometer_packages_branches_booking_api_and_full_editor(): void
+    {
+        $response = $this->get('/site/ayar-demo');
+        $response->assertStatus(200);
+        $response->assertSee('عدّاد سيارتك يقول لك وش تحتاج');
+        $response->assertSee('تغيير الزيت والفلتر');
+        $response->assertSee('الباقة الشاملة');
+        $response->assertSee('فرع العليا');
+        $response->assertSee('images/themes/ayar/hero.jpg');
+        $response->assertSee('images/themes/ayar/oil.jpg');
+        $response->assertSee('themes/ayar/css/main.css');
+        $response->assertSee('themes/ayar/js/theme.js');
+
+        // Booking lead submission with car, branch, day, time
+        $leadResp = $this->postJson(route('sites.contact', 'ayar-demo'), [
+            'name' => 'كامري 2022',
+            'car' => 'كامري 2022',
+            'branch' => 'فرع العليا',
+            'service' => 'الباقة الشاملة',
+            'day' => date('Y-m-d', strtotime('+1 day')),
+            'time' => 'الصباح (8 إلى 12)',
+            'phone' => '0559876543',
+        ]);
+        $leadResp->assertStatus(201)->assertJsonStructure(['id', 'message', 'whatsapp']);
+        $this->assertDatabaseHas('leads', [
+            'id' => $leadResp->json('id'),
+            'name' => 'كامري 2022',
+            'service' => 'الباقة الشاملة',
+            'appointment_time' => 'الصباح (8 إلى 12)',
+        ]);
+
+        // Auto-provisioning when ayar-demo is deleted from DB
+        Site::where('slug', 'ayar-demo')->delete();
+        $autoResp = $this->get('/site/ayar-demo');
+        $autoResp->assertStatus(200);
+        $autoResp->assertSee('عدّاد سيارتك يقول لك وش تحتاج');
+
+        // Full editor customization for BOTH qafila and ayar saves & renders
+        $owner = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $owner->site;
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'قافلة السريعة المخصصة',
+            'theme' => 'qafila',
+            'primary_color' => '#4F46E5',
+            'secondary_color' => '#09091E',
+            'has_qafila_settings' => 1,
+            'qafila' => [
+                'accent_color' => '#38BDF8',
+                'slide2_title' => 'توزيع ذكي داخل كل شاحنة',
+                'quote_title' => 'احسب تكلفة رحلتك فوراً',
+                'track_title' => 'تتبع لحظي للشحنة',
+                'rate_base' => 80,
+                'rate_km' => 1.2,
+                'rate_min' => 120,
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('توزيع ذكي داخل كل شاحنة')
+            ->assertSee('احسب تكلفة رحلتك فوراً')
+            ->assertSee('تتبع لحظي للشحنة')
+            ->assertSee('#38BDF8');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'عيار المطور للصيانة',
+            'theme' => 'ayar',
+            'primary_color' => '#0F4C5C',
+            'secondary_color' => '#F59E0B',
+            'has_ayar_settings' => 1,
+            'ayar' => [
+                'default_km' => 65000,
+                'sv_title' => 'خدمات مركز عيار المتطورة',
+                'pk_title' => 'باقات الصيانة المحدثة',
+                'br_title' => 'فروعنا في جميع المدن',
+                'bk_title' => 'ثبّت موعد صيانتك الآن',
+                'packages' => [
+                    ['title' => 'باقة ذهبية مخصصة', 'sub' => 'كل 20,000 كم', 'price' => '499 ر.س', 'hot' => 1, 'features' => "تغيير الزيت\nفحص شامل"],
+                ],
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('خدمات مركز عيار المتطورة')
+            ->assertSee('باقة ذهبية مخصصة')
+            ->assertSee('65000')
+            ->assertSee('ثبّت موعد صيانتك الآن');
+    }
+
+    public function test_ters_theme_renders_auto_provisions_and_supports_full_editor(): void
+    {
+        Site::where('slug', 'ters-demo')->delete();
+
+        $response = $this->get('/site/ters-demo');
+        $response->assertStatus(200);
+        $response->assertSee('تِرس');
+        $response->assertSee('طقم العجلة الأمامي كامل');
+        $response->assertSee('TR-4106');
+
+        $owner = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $owner->site;
+
+        $this->actingAs($owner)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('tersThemeStudioBox');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'تِرس المطور لقطع الغيار',
+            'subdomain' => $site->subdomain,
+            'theme' => 'ters',
+            'sector' => 'services',
+            'has_ters_settings' => '1',
+            'ters' => [
+                'hero_line1' => 'افحص المركبة،',
+                'hero_line2' => 'واطلب القطعة الأصلية',
+                'kit_title' => 'مجموعة العجلة الكاملة 2026',
+                'shop_title' => 'كتالوج تِرس المحدث',
+                'products' => [
+                    ['k' => 'caliper', 'c' => 'brakes', 'n' => 'كليبر رياضي مخصص', 's' => 'TR-9900', 'p' => 1450, 'img' => ''],
+                ],
+                'cars_text' => "لكزس | ES350 | 2018 | 2026",
+                'ware_title' => 'شحن سريع ومضمون',
+                'ware_steps_text' => "تجهيز فوري | نشحن بنفس اليوم",
+                'vin_title' => 'ابحث برقم الشاصي',
+                'vin_btn' => 'استعلام فوري',
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('افحص المركبة،')
+            ->assertSee('مجموعة العجلة الكاملة 2026')
+            ->assertSee('كليبر رياضي مخصص')
+            ->assertSee('TR-9900')
+            ->assertSee('ES350')
+            ->assertSee('ابحث برقم الشاصي');
+    }
+
+    public function test_madar_theme_renders_books_via_api_and_supports_full_editor(): void
+    {
+        Site::where('slug', 'madar-demo')->delete();
+
+        $response = $this->get('/site/madar-demo');
+        $response->assertStatus(200);
+        $response->assertSee('مدار');
+        $response->assertSee('بيتك مرتاح.');
+        $response->assertSee('الباقة الشهرية');
+
+        $demoSite = Site::where('slug', 'madar-demo')->firstOrFail();
+
+        $this->postJson(route('sites.contact', $demoSite->slug), [
+            'name' => 'خالد الدوسري',
+            'phone' => '0551234567',
+            'service' => 'تنظيف عميق',
+            'appointment_date' => date('Y-m-d', strtotime('+1 day')),
+            'appointment_time' => '11:00',
+            'message' => 'المدينة: الرياض — العنوان: دور أول',
+        ])->assertStatus(201)->assertJsonStructure(['id', 'message', 'whatsapp']);
+
+        $this->assertDatabaseHas('leads', [
+            'site_id' => $demoSite->id,
+            'name' => 'خالد الدوسري',
+            'phone' => '0551234567',
+        ]);
+
+        $owner = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $owner->site;
+
+        $this->actingAs($owner)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('madarThemeStudioBox');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'مدار المطور للخدمات المنزلية',
+            'subdomain' => $site->subdomain,
+            'theme' => 'madar',
+            'sector' => 'services',
+            'has_madar_settings' => '1',
+            'madar' => [
+                'hero_line1' => 'منزلك أنظف،',
+                'hero_line2' => 'بضغطة زر واحدة.',
+                'cities_csv' => 'الرياض، الخبر، أبها',
+                'services_title' => 'خدمات مدار المتقدمة،',
+                'plans' => [
+                    ['title' => 'باقة النخبة السنوية', 'price' => '2,500 ر.س', 'note' => 'شاملة الضمان الذهبي', 'best' => '1', 'features' => "زيارات مفتوحة\nفني مخصص"],
+                ],
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('منزلك أنظف،')
+            ->assertSee('أبها')
+            ->assertSee('باقة النخبة السنوية')
+            ->assertSee('2,500 ر.س');
+    }
+
+    public function test_basma_theme_renders_books_via_api_and_supports_full_editor(): void
+    {
+        Site::where('slug', 'basma-demo')->delete();
+
+        $response = $this->get('/site/basma-demo');
+        $response->assertStatus(200);
+        $response->assertSee('بسمة');
+        $response->assertSee('كل سن يرجع لمكانه');
+        $response->assertSee('د. نورة السالم');
+
+        $demoSite = Site::where('slug', 'basma-demo')->firstOrFail();
+
+        $this->postJson(route('sites.contact', $demoSite->slug), [
+            'name' => 'سلمان العتيبي',
+            'phone' => '0548889900',
+            'service' => 'تقويم الأسنان',
+            'branch' => 'فرع الياسمين',
+            'doctor' => 'د. نورة السالم',
+            'date' => '2026-05-10',
+            'note' => 'استشارة أولى',
+        ])->assertStatus(201)->assertJsonStructure(['id', 'message', 'whatsapp']);
+
+        $this->assertDatabaseHas('leads', [
+            'site_id' => $demoSite->id,
+            'name' => 'سلمان العتيبي',
+            'phone' => '0548889900',
+        ]);
+
+        $owner = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $owner->site;
+
+        $this->actingAs($owner)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('basmaThemeStudioBox');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'عيادة بسمة الرقمية',
+            'subdomain' => $site->subdomain,
+            'theme' => 'basma',
+            'sector' => 'medical',
+            'has_basma_settings' => '1',
+            'basma' => [
+                'h1' => 'ابتسامة رقمية مصممة لك',
+                'case_title' => 'تحديد الحالة بدقة',
+                'license' => 'ترخيص رقمية 7788',
+                'doctors' => [
+                    ['name' => 'د. عبدالله الغامدي', 'role' => 'استشاري تركيبات الأسنان', 'days' => 'كل الأيام ماعدا الجمعة', 'services' => 'veneers,whitening', 'image' => ''],
+                ],
+                'footer_cta' => 'احجز استشارتك اليوم',
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('ابتسامة رقمية مصممة لك')
+            ->assertSee('تحديد الحالة بدقة')
+            ->assertSee('د. عبدالله الغامدي')
+            ->assertSee('ترخيص رقمية 7788')
+            ->assertSee('احجز استشارتك اليوم');
+    }
+
+    public function test_dental_and_baantepa_support_full_editor_studio_customization(): void
+    {
+        $owner = User::where('email', 'rowad@corp.com')->firstOrFail();
+        $site = $owner->site;
+
+        $this->actingAs($owner)->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('dentalThemeStudioBox')
+            ->assertSee('baantepaThemeStudioBox');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'عيادات النور المخصصة',
+            'subdomain' => $site->subdomain,
+            'theme' => 'dental',
+            'sector' => 'medical',
+            'has_dental_settings' => '1',
+            'dental' => [
+                'services_title' => 'رعاية فموية متكاملة مخصصة',
+                'footer_wordmark' => 'ALNOOR CLINIC',
+                'services' => [
+                    ['title' => 'فينير الخزف السويسري', 'desc' => 'تصميم ثلاثي الأبعاد للابتسامة', 'details' => 'تفاصيل الفينير المحدثة', 'image' => ''],
+                ],
+                'transformations' => [
+                    ['title' => 'حالة تجميل أمامية مخصصة', 'subtitle' => 'إعادة بناء السن بالكمبوزيت', 'before' => '', 'after' => ''],
+                ],
+                'doctors' => [
+                    ['name' => 'د. فيصل المرزوقي', 'role' => 'استشاري تجميل الابتسامة', 'bio' => 'خبرة 15 عاماً في زراعة الأسنان.', 'image' => ''],
+                ],
+                'articles' => [
+                    ['tag' => 'نصائح العيادة', 'read_time' => '3 دقائق', 'title' => 'مقال مخصص عن حماية اللثة', 'body' => 'محتوى المقال المحدث.', 'image' => ''],
+                ],
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('رعاية فموية متكاملة مخصصة')
+            ->assertSee('ALNOOR CLINIC')
+            ->assertSee('فينير الخزف السويسري')
+            ->assertSee('د. فيصل المرزوقي')
+            ->assertSee('مقال مخصص عن حماية اللثة');
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'business_name' => 'بان تيبا المخصص',
+            'subdomain' => $site->subdomain,
+            'theme' => 'baantepa',
+            'sector' => 'restaurant',
+            'has_baantepa_settings' => '1',
+            'baantepa' => [
+                'services_title' => 'تجربة ضيافة تايلاندية خاصة',
+                'offer_title' => 'عرض التذوق الفاخر الجديد',
+                'offer_price' => '88',
+                'offer_old_price' => '115',
+                'floor_tables' => [
+                    ['num' => '09', 'label' => 'طاولة الشرفة VIP', 'zone' => 'الحديقة العليا', 'seats' => '6 ضيوف', 'desc' => 'جلسة خاصة مطلة على المسبح', 'pov_img' => ''],
+                ],
+                'articles' => [
+                    ['date' => '20 يونيو 2026', 'tag' => 'حصرية', 'title' => 'قائمة التوابل الموسمية الجديدة', 'excerpt' => 'ملخص التوابل', 'body' => 'تفاصيل المقال الجديد من المطبخ.', 'image' => ''],
+                ],
+            ],
+        ])->assertStatus(200)->assertJsonPath('success', true);
+
+        $this->get('/site/' . $site->slug)
+            ->assertStatus(200)
+            ->assertSee('تجربة ضيافة تايلاندية خاصة')
+            ->assertSee('عرض التذوق الفاخر الجديد')
+            ->assertSee('طاولة الشرفة VIP')
+            ->assertSee('قائمة التوابل الموسمية الجديدة');
     }
 
     public function test_products_exist_and_have_whatsapp_links(): void

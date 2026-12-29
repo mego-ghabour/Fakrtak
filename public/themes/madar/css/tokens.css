@@ -1,0 +1,17 @@
+/* هوية المتجر: غيّر --brand وحده وباقي درجات اللون تتحسب منه */
+:root{
+  --brand:#0F7A54;
+  --accent:#F4C95D;
+  --page:#F6F5F1;
+  --card:#FFFFFF;
+  --ink:#12211B;
+  --muted:#56635D;
+  --line:#E2E4DE;
+  --on-brand:#FFFFFF;
+  --brand-deep:color-mix(in srgb,var(--brand) 48%,#06120d);
+  --brand-soft:color-mix(in srgb,var(--brand) 12%,#fff);
+  --r-sm:14px; --r-md:24px; --r-lg:36px; --r-pill:999px;
+  --width:1312px;
+  --gap-section:clamp(56px,7vw,96px);
+  --font:"Alexandria",Tahoma,Arial,sans-serif;
+}

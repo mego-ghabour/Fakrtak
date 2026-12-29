@@ -211,6 +211,10 @@ class AICopywriterService
 
         if ($theme === 'baantepa') {
             $theme = 'restaurant';
+        } elseif (in_array($theme, ['dental', 'basma'], true)) {
+            $theme = 'medical';
+        } elseif (in_array($theme, ['qafila', 'ayar', 'ters', 'madar'], true)) {
+            $theme = 'services';
         }
         $cat = $themeCategories[$theme] ?? $themeCategories['corporate'];
 
@@ -262,10 +266,16 @@ class AICopywriterService
                 'realestate' => "{$businessName}، عقارات، شقق للبيع، فلل، استثمار عقاري، تسويق عقاري",
                 'law' => "{$businessName}، مكتب محاماة، استشارات قانونية، قضايا، عقود، توثيق",
                 'medical' => "{$businessName}، عيادة، حجز موعد، استشارات طبية، خدمات صحية",
+                'dental' => "{$businessName}، عيادة أسنان، زراعة أسنان، تقويم شفاف، تبييض أسنان، حجز استشارة",
+                'basma' => "{$businessName}، عيادة أسنان، تقويم أسنان، زراعة، تبييض، حجز طبيب أسنان",
                 'beauty' => "{$businessName}، صالون تجميل، عناية بالبشرة، سبا، حجز جلسات",
                 'fitness' => "{$businessName}، نادي رياضي، لياقة بدنية، تدريب شخصي، اشتراكات",
                 'tech' => "{$businessName}، حلول تقنية، برمجة، تطوير مواقع، تطبيقات، أنظمة سحابية",
                 'services' => "{$businessName}، خدمات صيانة، فني معتمد، صيانة منازل، استجابة فورية",
+                'madar' => "{$businessName}، صيانة منزلية، تنظيف مكيفات، تنظيف كنب، سباكة، أسعار معلنة",
+                'qafila' => "{$businessName}، شحن بري، خدمات لوجستية، تخزين وتجهيز، توصيل سريع، تخليص جمركي",
+                'ayar' => "{$businessName}، صيانة سيارات، تغيير زيت، فرامل، بطارية، تكييف سيارة، فحص شامل، حجز موعد",
+                'ters' => "{$businessName}، قطع غيار سيارات، فرامل، هوبات، كليبر، مساعدات، جنوط، بواجي، شمعات، رقم الهيكل",
                 'portfolio' => "{$businessName}، معرض أعمال، تصميم احترافي، خدمات إبداعية",
             ];
             return $kwMap[$theme] ?? "{$businessName}، خدمات احترافية، طلبات واتساب، جودة عالية";

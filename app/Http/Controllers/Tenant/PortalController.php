@@ -764,6 +764,411 @@ class PortalController extends Controller
             $customModified = true;
         }
 
+        // Qafila 3D Logistics Full Theme Customization
+        if ($request->boolean('has_qafila_settings')) {
+            $qfInput = (array) $request->input('qafila', []);
+            $rawAccent = trim((string) ($qfInput['accent_color'] ?? '#D6FF3D'));
+            $accentHex = preg_match('/^#[0-9A-Fa-f]{6}$/', $rawAccent) ? strtoupper($rawAccent) : '#D6FF3D';
+            $currentCustom['qafila'] = [
+                'accent_color' => $accentHex,
+                'nav_btn_text' => trim((string) ($qfInput['nav_btn_text'] ?? '')),
+                'hero_secondary_text' => trim((string) ($qfInput['hero_secondary_text'] ?? '')),
+                'slide2_title' => trim((string) ($qfInput['slide2_title'] ?? '')),
+                'slide2_desc' => trim((string) ($qfInput['slide2_desc'] ?? '')),
+                'slide3_title' => trim((string) ($qfInput['slide3_title'] ?? '')),
+                'slide3_desc' => trim((string) ($qfInput['slide3_desc'] ?? '')),
+                'slide4_title' => trim((string) ($qfInput['slide4_title'] ?? '')),
+                'slide4_desc' => trim((string) ($qfInput['slide4_desc'] ?? '')),
+                'slide4_btn' => trim((string) ($qfInput['slide4_btn'] ?? '')),
+                'quote_title' => trim((string) ($qfInput['quote_title'] ?? '')),
+                'quote_subtitle' => trim((string) ($qfInput['quote_subtitle'] ?? '')),
+                'quote_want_btn' => trim((string) ($qfInput['quote_want_btn'] ?? '')),
+                'rate_base' => is_numeric($qfInput['rate_base'] ?? null) ? (float) $qfInput['rate_base'] : 60,
+                'rate_km' => is_numeric($qfInput['rate_km'] ?? null) ? (float) $qfInput['rate_km'] : 0.95,
+                'rate_min' => is_numeric($qfInput['rate_min'] ?? null) ? (float) $qfInput['rate_min'] : 95,
+                'cities_text' => trim((string) ($qfInput['cities_text'] ?? '')),
+                'types_text' => trim((string) ($qfInput['types_text'] ?? '')),
+                'services_title' => trim((string) ($qfInput['services_title'] ?? '')),
+                'track_title' => trim((string) ($qfInput['track_title'] ?? '')),
+                'track_hint' => trim((string) ($qfInput['track_hint'] ?? '')),
+                'track_steps_text' => trim((string) ($qfInput['track_steps_text'] ?? '')),
+                'footer_cta_title' => trim((string) ($qfInput['footer_cta_title'] ?? '')),
+                'footer_cta_btn' => trim((string) ($qfInput['footer_cta_btn'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
+        // Ayar Auto Maintenance Full Theme Customization
+        if ($request->boolean('has_ayar_settings')) {
+            $ayExisting = is_array($currentCustom['ayar'] ?? null) ? $currentCustom['ayar'] : [];
+            $ayInput = (array) $request->input('ayar', []);
+            $brImg = trim((string) ($ayInput['br_img'] ?? ($ayExisting['br_img'] ?? '')));
+            if ($brImg !== '' && preg_match('/^\s*(javascript|data|vbscript):/i', $brImg)) {
+                $brImg = '';
+            }
+            if ($request->hasFile('ayar_br_img_file') && $request->file('ayar_br_img_file')->isValid()) {
+                Site::deleteLocalAsset($ayExisting['br_img'] ?? null);
+                $brImg = $request->file('ayar_br_img_file')->store('uploads/sections', 'public');
+            }
+
+            $packages = [];
+            foreach ((array) ($ayInput['packages'] ?? []) as $pkgIn) {
+                if (!is_array($pkgIn)) continue;
+                $pkgTitle = trim((string) ($pkgIn['title'] ?? ''));
+                if ($pkgTitle === '') continue;
+                $feats = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($pkgIn['features'] ?? '')) ?: [])));
+                $packages[] = [
+                    'title' => $pkgTitle,
+                    'sub' => trim((string) ($pkgIn['sub'] ?? '')),
+                    'price' => trim((string) ($pkgIn['price'] ?? '')),
+                    'hot' => !empty($pkgIn['hot']),
+                    'features' => $feats,
+                ];
+            }
+
+            $currentCustom['ayar'] = [
+                'hero_alt_btn' => trim((string) ($ayInput['hero_alt_btn'] ?? '')),
+                'default_km' => is_numeric($ayInput['default_km'] ?? null) ? max(0, min(999999, (int) $ayInput['default_km'])) : 49000,
+                'plan' => trim((string) ($ayInput['plan'] ?? '')),
+                'sv_title' => trim((string) ($ayInput['sv_title'] ?? '')),
+                'sv_text' => trim((string) ($ayInput['sv_text'] ?? '')),
+                'vs_title' => trim((string) ($ayInput['vs_title'] ?? '')),
+                'pk_title' => trim((string) ($ayInput['pk_title'] ?? '')),
+                'packages' => $packages,
+                'br_title' => trim((string) ($ayInput['br_title'] ?? '')),
+                'br_img' => $brImg,
+                'branches_text' => trim((string) ($ayInput['branches_text'] ?? '')),
+                'fq_title' => trim((string) ($ayInput['fq_title'] ?? '')),
+                'bk_title' => trim((string) ($ayInput['bk_title'] ?? '')),
+                'bk_text' => trim((string) ($ayInput['bk_text'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
+        // SMILES Dental Studio Full Theme Customization
+        if ($request->boolean('has_dental_settings')) {
+            $dnExisting = is_array($currentCustom['dental'] ?? null) ? $currentCustom['dental'] : [];
+            $dnInput = (array) $request->input('dental', []);
+
+            $dnServices = [];
+            $srvFiles = (array) $request->file('dental_srv_files', []);
+            foreach ((array) ($dnInput['services'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t === '') continue;
+                $prev = $dnExisting['services'][$i]['image'] ?? null;
+                $dnServices[] = [
+                    'title' => $t,
+                    'desc' => trim((string) ($row['desc'] ?? '')),
+                    'details' => trim((string) ($row['details'] ?? '')),
+                    'image' => $this->resolveEditorImageInput($row['image'] ?? null, $prev, $srvFiles[$i] ?? null, 'uploads/dental'),
+                ];
+            }
+
+            $dnBa = [];
+            $baBeforeFiles = (array) $request->file('dental_ba_before_files', []);
+            $baAfterFiles = (array) $request->file('dental_ba_after_files', []);
+            foreach ((array) ($dnInput['transformations'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t === '') continue;
+                $dnBa[] = [
+                    'title' => $t,
+                    'subtitle' => trim((string) ($row['subtitle'] ?? '')),
+                    'before' => $this->resolveEditorImageInput($row['before'] ?? null, $dnExisting['transformations'][$i]['before'] ?? null, $baBeforeFiles[$i] ?? null, 'uploads/dental'),
+                    'after' => $this->resolveEditorImageInput($row['after'] ?? null, $dnExisting['transformations'][$i]['after'] ?? null, $baAfterFiles[$i] ?? null, 'uploads/dental'),
+                ];
+            }
+
+            $dnDoctors = [];
+            $docFiles = (array) $request->file('dental_doc_files', []);
+            foreach ((array) ($dnInput['doctors'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $n = trim((string) ($row['name'] ?? ''));
+                if ($n === '') continue;
+                $dnDoctors[] = [
+                    'name' => $n,
+                    'role' => trim((string) ($row['role'] ?? '')),
+                    'bio' => trim((string) ($row['bio'] ?? '')),
+                    'image' => $this->resolveEditorImageInput($row['image'] ?? null, $dnExisting['doctors'][$i]['image'] ?? null, $docFiles[$i] ?? null, 'uploads/dental'),
+                ];
+            }
+
+            $dnArticles = [];
+            $artFiles = (array) $request->file('dental_art_files', []);
+            foreach ((array) ($dnInput['articles'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t === '') continue;
+                $dnArticles[] = [
+                    'tag' => trim((string) ($row['tag'] ?? '')),
+                    'read_time' => trim((string) ($row['read_time'] ?? '')),
+                    'title' => $t,
+                    'body' => trim((string) ($row['body'] ?? '')),
+                    'image' => $this->resolveEditorImageInput($row['image'] ?? null, $dnExisting['articles'][$i]['image'] ?? null, $artFiles[$i] ?? null, 'uploads/dental'),
+                ];
+            }
+
+            $dnPackages = [];
+            foreach ((array) ($dnInput['packages'] ?? []) as $row) {
+                if (!is_array($row)) continue;
+                $n = trim((string) ($row['name'] ?? ''));
+                if ($n === '') continue;
+                $feats = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($row['features'] ?? '')) ?: [])));
+                $dnPackages[] = [
+                    'name' => $n,
+                    'subtitle' => trim((string) ($row['subtitle'] ?? '')),
+                    'price' => trim((string) ($row['price'] ?? '0')),
+                    'unit' => trim((string) ($row['unit'] ?? 'ر.س')),
+                    'period' => trim((string) ($row['period'] ?? 'لكل زيارة')),
+                    'features' => $feats,
+                ];
+            }
+
+            $currentCustom['dental'] = [
+                'cta_secondary_text' => trim((string) ($dnInput['cta_secondary_text'] ?? '')),
+                'about_badge' => trim((string) ($dnInput['about_badge'] ?? '')),
+                'services_badge' => trim((string) ($dnInput['services_badge'] ?? '')),
+                'services_title' => trim((string) ($dnInput['services_title'] ?? '')),
+                'services_subtitle' => trim((string) ($dnInput['services_subtitle'] ?? '')),
+                'services' => $dnServices,
+                'ba_badge' => trim((string) ($dnInput['ba_badge'] ?? '')),
+                'ba_subtitle' => trim((string) ($dnInput['ba_subtitle'] ?? '')),
+                'transformations' => $dnBa,
+                'doctors_badge' => trim((string) ($dnInput['doctors_badge'] ?? '')),
+                'doctors_subtitle' => trim((string) ($dnInput['doctors_subtitle'] ?? '')),
+                'doctors' => $dnDoctors,
+                'pricing_badge' => trim((string) ($dnInput['pricing_badge'] ?? '')),
+                'pricing_title' => trim((string) ($dnInput['pricing_title'] ?? '')),
+                'pricing_subtitle' => trim((string) ($dnInput['pricing_subtitle'] ?? '')),
+                'packages' => $dnPackages,
+                'blog_badge' => trim((string) ($dnInput['blog_badge'] ?? '')),
+                'blog_subtitle' => trim((string) ($dnInput['blog_subtitle'] ?? '')),
+                'articles' => $dnArticles,
+                'cta_heart_image' => $this->resolveEditorImageInput($dnInput['cta_heart_image'] ?? null, $dnExisting['cta_heart_image'] ?? null, $request->file('dental_cta_file'), 'uploads/dental'),
+                'footer_wordmark' => trim((string) ($dnInput['footer_wordmark'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
+        // Baan Tepa Restaurant Full Theme Customization
+        if ($request->boolean('has_baantepa_settings')) {
+            $btExisting = is_array($currentCustom['baantepa'] ?? null) ? $currentCustom['baantepa'] : [];
+            $btInput = (array) $request->input('baantepa', []);
+
+            $btServices = [];
+            foreach ((array) ($btInput['services'] ?? []) as $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t !== '') $btServices[] = ['title' => $t, 'desc' => trim((string) ($row['desc'] ?? ''))];
+            }
+
+            $btWhy = [];
+            foreach ((array) ($btInput['why_cards'] ?? []) as $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t !== '') $btWhy[] = ['title' => $t, 'desc' => trim((string) ($row['desc'] ?? ''))];
+            }
+
+            $btTables = [];
+            $povFiles = (array) $request->file('bt_pov_files', []);
+            foreach ((array) ($btInput['floor_tables'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $lbl = trim((string) ($row['label'] ?? ''));
+                if ($lbl === '') continue;
+                $btTables[] = [
+                    'num' => trim((string) ($row['num'] ?? sprintf('%02d', $i + 1))),
+                    'label' => $lbl,
+                    'zone' => trim((string) ($row['zone'] ?? '')),
+                    'seats' => trim((string) ($row['seats'] ?? '')),
+                    'desc' => trim((string) ($row['desc'] ?? '')),
+                    'pov_img' => $this->resolveEditorImageInput($row['pov_img'] ?? null, $btExisting['floor_tables'][$i]['pov_img'] ?? null, $povFiles[$i] ?? null, 'uploads/baantepa'),
+                ];
+            }
+
+            $btArticles = [];
+            $btArtFiles = (array) $request->file('bt_art_files', []);
+            foreach ((array) ($btInput['articles'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t === '') continue;
+                $btArticles[] = [
+                    'date' => trim((string) ($row['date'] ?? '')),
+                    'tag' => trim((string) ($row['tag'] ?? '')),
+                    'title' => $t,
+                    'excerpt' => trim((string) ($row['excerpt'] ?? '')),
+                    'body' => trim((string) ($row['body'] ?? '')),
+                    'image' => $this->resolveEditorImageInput($row['image'] ?? null, $btExisting['articles'][$i]['image'] ?? null, $btArtFiles[$i] ?? null, 'uploads/baantepa'),
+                ];
+            }
+
+            $currentCustom['baantepa'] = [
+                'accent_gold' => preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($btInput['accent_gold'] ?? '')) ? strtoupper((string) $btInput['accent_gold']) : '#FDCF4D',
+                'hero_secondary_text' => trim((string) ($btInput['hero_secondary_text'] ?? '')),
+                'services_eyebrow' => trim((string) ($btInput['services_eyebrow'] ?? '')),
+                'services_title' => trim((string) ($btInput['services_title'] ?? '')),
+                'services_subtitle' => trim((string) ($btInput['services_subtitle'] ?? '')),
+                'services' => $btServices,
+                'why_eyebrow' => trim((string) ($btInput['why_eyebrow'] ?? '')),
+                'why_title' => trim((string) ($btInput['why_title'] ?? '')),
+                'why_cards' => $btWhy,
+                'offer_badge' => trim((string) ($btInput['offer_badge'] ?? '')),
+                'offer_title' => trim((string) ($btInput['offer_title'] ?? '')),
+                'offer_desc' => trim((string) ($btInput['offer_desc'] ?? '')),
+                'offer_price' => is_numeric($btInput['offer_price'] ?? null) ? (float) $btInput['offer_price'] : 58,
+                'offer_old_price' => is_numeric($btInput['offer_old_price'] ?? null) ? (float) $btInput['offer_old_price'] : 72,
+                'offer_btn' => trim((string) ($btInput['offer_btn'] ?? '')),
+                'offer_image' => $this->resolveEditorImageInput($btInput['offer_image'] ?? null, $btExisting['offer_image'] ?? null, $request->file('bt_offer_file'), 'uploads/baantepa'),
+                'explore_eyebrow' => trim((string) ($btInput['explore_eyebrow'] ?? '')),
+                'explore_title' => trim((string) ($btInput['explore_title'] ?? '')),
+                'explore_subtitle' => trim((string) ($btInput['explore_subtitle'] ?? '')),
+                'floorplan_base' => $this->resolveEditorImageInput($btInput['floorplan_base'] ?? null, $btExisting['floorplan_base'] ?? null, $request->file('bt_floor_base_file'), 'uploads/baantepa'),
+                'floor_tables' => $btTables,
+                'blog_eyebrow' => trim((string) ($btInput['blog_eyebrow'] ?? '')),
+                'blog_title' => trim((string) ($btInput['blog_title'] ?? '')),
+                'articles' => $btArticles,
+            ];
+            $customModified = true;
+        }
+
+        // Ters Auto Parts Full Theme Customization
+        if ($request->boolean('has_ters_settings')) {
+            $trExisting = is_array($currentCustom['ters'] ?? null) ? $currentCustom['ters'] : [];
+            $trInput = (array) $request->input('ters', []);
+            $sunColor = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($trInput['accent_sun'] ?? '')) ? strtoupper((string) $trInput['accent_sun']) : '#FFC90A';
+
+            $trParts = [];
+            foreach ((array) ($trInput['kit_parts'] ?? []) as $key => $row) {
+                if (!is_array($row)) continue;
+                $trParts[(string) $key] = [
+                    'name' => trim((string) ($row['name'] ?? '')),
+                    'price' => trim((string) ($row['price'] ?? '')),
+                ];
+            }
+
+            $trProducts = [];
+            $prodFiles = (array) $request->file('ters_prod_files', []);
+            foreach ((array) ($trInput['products'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $n = trim((string) ($row['n'] ?? ''));
+                if ($n === '') continue;
+                $trProducts[] = [
+                    'k' => preg_replace('/[^a-z0-9_-]/i', '', (string) ($row['k'] ?? 'part' . $i)) ?: ('part' . $i),
+                    'c' => trim((string) ($row['c'] ?? 'brakes')),
+                    'n' => $n,
+                    's' => trim((string) ($row['s'] ?? 'TR-1000')),
+                    'p' => is_numeric($row['p'] ?? null) ? (float) $row['p'] : 0,
+                    'img' => $this->resolveEditorImageInput($row['img'] ?? null, $trExisting['products'][$i]['img'] ?? null, $prodFiles[$i] ?? null, 'uploads/ters'),
+                ];
+            }
+
+            $currentCustom['ters'] = [
+                'accent_sun' => $sunColor,
+                'hero_line1' => trim((string) ($trInput['hero_line1'] ?? '')),
+                'hero_line2' => trim((string) ($trInput['hero_line2'] ?? '')),
+                'hero_secondary_text' => trim((string) ($trInput['hero_secondary_text'] ?? '')),
+                'kit_title' => trim((string) ($trInput['kit_title'] ?? '')),
+                'kit_btn' => trim((string) ($trInput['kit_btn'] ?? '')),
+                'kit_parts' => $trParts,
+                'shop_title' => trim((string) ($trInput['shop_title'] ?? '')),
+                'products' => $trProducts,
+                'fit_title' => trim((string) ($trInput['fit_title'] ?? '')),
+                'cars_text' => trim((string) ($trInput['cars_text'] ?? '')),
+                'ware_title' => trim((string) ($trInput['ware_title'] ?? '')),
+                'ware_steps_text' => trim((string) ($trInput['ware_steps_text'] ?? '')),
+                'ware_image' => $this->resolveEditorImageInput($trInput['ware_image'] ?? null, $trExisting['ware_image'] ?? null, $request->file('ters_ware_file'), 'uploads/ters'),
+                'vin_title' => trim((string) ($trInput['vin_title'] ?? '')),
+                'vin_subtitle' => trim((string) ($trInput['vin_subtitle'] ?? '')),
+                'vin_btn' => trim((string) ($trInput['vin_btn'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
+        // Madar Home Services Full Theme Customization
+        if ($request->boolean('has_madar_settings')) {
+            $mdInput = (array) $request->input('madar', []);
+            $mdPlans = [];
+            foreach ((array) ($mdInput['plans'] ?? []) as $row) {
+                if (!is_array($row)) continue;
+                $t = trim((string) ($row['title'] ?? ''));
+                if ($t === '') continue;
+                $feats = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($row['features'] ?? '')) ?: [])));
+                $mdPlans[] = [
+                    'title' => $t,
+                    'price' => trim((string) ($row['price'] ?? '')),
+                    'note' => trim((string) ($row['note'] ?? '')),
+                    'best' => !empty($row['best']),
+                    'features' => $feats,
+                ];
+            }
+            $currentCustom['madar'] = [
+                'hero_line1' => trim((string) ($mdInput['hero_line1'] ?? '')),
+                'hero_line2' => trim((string) ($mdInput['hero_line2'] ?? '')),
+                'cities_csv' => trim((string) ($mdInput['cities_csv'] ?? '')),
+                'services_title' => trim((string) ($mdInput['services_title'] ?? '')),
+                'services_em' => trim((string) ($mdInput['services_em'] ?? '')),
+                'services_sub' => trim((string) ($mdInput['services_sub'] ?? '')),
+                'steps_title' => trim((string) ($mdInput['steps_title'] ?? '')),
+                'steps_em' => trim((string) ($mdInput['steps_em'] ?? '')),
+                'steps_sub' => trim((string) ($mdInput['steps_sub'] ?? '')),
+                'plans_title' => trim((string) ($mdInput['plans_title'] ?? '')),
+                'plans_em' => trim((string) ($mdInput['plans_em'] ?? '')),
+                'plans_sub' => trim((string) ($mdInput['plans_sub'] ?? '')),
+                'plans' => $mdPlans,
+                'book_title' => trim((string) ($mdInput['book_title'] ?? '')),
+                'book_em' => trim((string) ($mdInput['book_em'] ?? '')),
+                'book_sub' => trim((string) ($mdInput['book_sub'] ?? '')),
+                'reviews_title' => trim((string) ($mdInput['reviews_title'] ?? '')),
+                'reviews_em' => trim((string) ($mdInput['reviews_em'] ?? '')),
+                'faq_title' => trim((string) ($mdInput['faq_title'] ?? '')),
+                'faq_sub' => trim((string) ($mdInput['faq_sub'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
+        // Basma Dental Clinic Full Theme Customization
+        if ($request->boolean('has_basma_settings')) {
+            $bmExisting = is_array($currentCustom['basma'] ?? null) ? $currentCustom['basma'] : [];
+            $bmInput = (array) $request->input('basma', []);
+            $bmDocs = [];
+            $bmDocFiles = (array) $request->file('basma_doc_files', []);
+            foreach ((array) ($bmInput['doctors'] ?? []) as $i => $row) {
+                if (!is_array($row)) continue;
+                $n = trim((string) ($row['name'] ?? ''));
+                if ($n === '') continue;
+                $bmDocs[] = [
+                    'name' => $n,
+                    'role' => trim((string) ($row['role'] ?? '')),
+                    'days' => trim((string) ($row['days'] ?? '')),
+                    'services' => trim((string) ($row['services'] ?? 'checkup')),
+                    'image' => $this->resolveEditorImageInput($row['image'] ?? null, $bmExisting['doctors'][$i]['image'] ?? null, $bmDocFiles[$i] ?? null, 'uploads/basma'),
+                ];
+            }
+            $currentCustom['basma'] = [
+                'h1' => trim((string) ($bmInput['h1'] ?? '')),
+                'p1' => trim((string) ($bmInput['p1'] ?? '')),
+                'h2' => trim((string) ($bmInput['h2'] ?? '')),
+                'p2' => trim((string) ($bmInput['p2'] ?? '')),
+                'h3' => trim((string) ($bmInput['h3'] ?? '')),
+                'p3' => trim((string) ($bmInput['p3'] ?? '')),
+                'h4' => trim((string) ($bmInput['h4'] ?? '')),
+                'p4' => trim((string) ($bmInput['p4'] ?? '')),
+                'note' => trim((string) ($bmInput['note'] ?? '')),
+                'case_title' => trim((string) ($bmInput['case_title'] ?? '')),
+                'case_sub' => trim((string) ($bmInput['case_sub'] ?? '')),
+                'svc_title' => trim((string) ($bmInput['svc_title'] ?? '')),
+                'svc_sub' => trim((string) ($bmInput['svc_sub'] ?? '')),
+                'visit_title' => trim((string) ($bmInput['visit_title'] ?? '')),
+                'docs_title' => trim((string) ($bmInput['docs_title'] ?? '')),
+                'doctors' => $bmDocs,
+                'book_title' => trim((string) ($bmInput['book_title'] ?? '')),
+                'faq_title' => trim((string) ($bmInput['faq_title'] ?? '')),
+                'footer_cta' => trim((string) ($bmInput['footer_cta'] ?? '')),
+                'license' => trim((string) ($bmInput['license'] ?? '')),
+            ];
+            $customModified = true;
+        }
+
         if ($request->has('has_custom_sections')) {
             $oldCustomSections = collect($site->custom_fields['custom_sections'] ?? [])->keyBy('id');
             $rawSections = (array) $request->input('custom_sections', []);
@@ -1540,5 +1945,21 @@ class PortalController extends Controller
         $user->save();
 
         return redirect()->route('tenant.dashboard')->with('success', 'تم تحديث بيانات حسابك بنجاح.')->with('active_tab', 'account');
+    }
+
+    /**
+     * Safely resolve an editor image input (uploaded file replaces old local asset, or sanitized URL/path).
+     */
+    protected function resolveEditorImageInput(?string $url, ?string $existing, $uploadedFile, string $folder = 'uploads/themes'): string
+    {
+        $val = trim((string) ($url ?? ($existing ?? '')));
+        if ($val !== '' && preg_match('/^\s*(javascript|data|vbscript):/i', $val)) {
+            $val = '';
+        }
+        if ($uploadedFile && method_exists($uploadedFile, 'isValid') && $uploadedFile->isValid()) {
+            Site::deleteLocalAsset($existing);
+            $val = $uploadedFile->store($folder, 'public');
+        }
+        return $val;
     }
 }
