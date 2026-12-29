@@ -487,6 +487,7 @@
             ['cat' => 'clinics', 'tag' => 'عيادات طبية', 'title' => 'نموذج العيادات الطبية', 'img' => '814794ee584cb2ae.png', 'href' => '/site/medical-demo'],
             ['cat' => 'realestate', 'tag' => 'عقارات', 'title' => 'نموذج العقارات والمشاريع', 'img' => 'b136b5db8861bd3a.png', 'href' => '/site/realestate-demo'],
             ['cat' => 'restaurants', 'tag' => 'مطاعم وكافيهات', 'title' => 'نموذج مطاعم وكافيهات', 'img' => '73e249da17418b02.png', 'href' => '/site/restaurant-demo'],
+            ['cat' => 'restaurants', 'tag' => 'مطاعم وكافيهات • جديد', 'title' => 'نموذج مطاعم بان تيبا الفاخر', 'img' => 'theme-baantepa.png', 'href' => '/site/baantepa-demo'],
             ['cat' => 'fitness_beauty', 'tag' => 'أندية رياضية', 'title' => 'نموذج أندية رياضية', 'img' => '8404b64539861929.png', 'href' => '/site/fitness-demo'],
             ['cat' => 'professional', 'tag' => 'صيانة', 'title' => 'نموذج الصيانات', 'img' => 'aad4fb12361b3b87.png', 'href' => '/site/services-demo'],
             ['cat' => 'professional', 'tag' => 'مكاتب المحاماة', 'title' => 'نموذج مكاتب المحاماة', 'img' => '25d517c096615cff.png', 'href' => '/site/law-demo'],

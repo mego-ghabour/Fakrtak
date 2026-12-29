@@ -30,6 +30,8 @@ class WaaSEngineTest extends TestCase
         $response->assertSee('اكتشف المزيد');
         $response->assertSee('احجز استشارة مجانية');
         $response->assertSee('<link rel="canonical"', false);
+        $response->assertSee('نموذج مطاعم بان تيبا الفاخر');
+        $response->assertSee('/site/baantepa-demo');
         $response->assertSee('data:image/svg+xml;base64,', false);
         $this->assertDoesNotMatchRegularExpression('#/images/refak/[^"\']+\.svg#i', $response->getContent());
         $this->assertStringStartsWith('data:image/svg+xml;base64,', \App\Services\LandingAsset::refak('3e36cee1f19804f8.svg'));
