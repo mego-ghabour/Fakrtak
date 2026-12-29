@@ -49,6 +49,7 @@
         @php
             $schemaTypes = [
                 'restaurant' => 'Restaurant',
+                'baantepa' => 'Restaurant',
                 'medical' => 'MedicalClinic',
                 'law' => 'LegalService',
                 'realestate' => 'RealEstateAgent',
@@ -84,7 +85,7 @@
                 foreach ($site->availableProducts->take(10) as $prod) {
                     $offerItems[] = [
                         '@type' => 'Offer',
-                        'priceCurrency' => 'SAR',
+                        'priceCurrency' => $site->currency_iso_code,
                         'price' => (string) ($prod->effective_price ?? $prod->price ?? 0),
                         'itemOffered' => [
                             '@type' => 'Product',
@@ -194,6 +195,10 @@
     </style>
 
     @yield('styles')
+
+    @if($site->allow_custom_css && $site->custom_css !== '')
+        <style id="merchant-custom-css">{!! $site->custom_css !!}</style>
+    @endif
 
     <!-- Ad Pixels & Analytics Tracking -->
     @if(!empty($site->meta_pixel_id))
@@ -310,7 +315,7 @@
         $layoutShowPages = $site->effective_footer['show_pages'] ?? true;
         $footerCustomPages = $site->publishedPages->filter(fn ($p) => $p->show_in_footer ?? true);
     @endphp
-    @if(!isset($page) && !in_array($site->theme, ['corporate', 'sajed'], true) && $layoutShowPages && $footerCustomPages->isNotEmpty())
+    @if(!isset($page) && !in_array($site->theme, ['corporate', 'sajed', 'baantepa'], true) && $layoutShowPages && $footerCustomPages->isNotEmpty())
         <nav aria-label="الصفحات التعريفية والسياسات" class="bg-slate-900 text-slate-300 border-t border-slate-800 py-4 px-4">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
                 <span class="text-slate-400 font-semibold">روابط مهمة:</span>
@@ -324,7 +329,7 @@
     @endif
 
     <!-- Social Links Bar (If configured by merchant and not rendered inside theme footer) -->
-    @if($site->theme !== 'sajed' && !empty($site->social_links) && is_array($site->social_links))
+    @if(!in_array($site->theme, ['sajed', 'baantepa'], true) && !empty($site->social_links) && is_array($site->social_links))
         @php
             $socialIcons = [
                 'instagram' => ['icon' => 'fa-brands fa-instagram', 'label' => 'إنستغرام'],
@@ -368,7 +373,7 @@
     @php
         $universalCommerce = $site->effective_commerce;
         $hasStoreProducts = $site->relationLoaded('availableProducts') ? $site->availableProducts->isNotEmpty() : $site->availableProducts()->exists();
-        $enableUniversalCart = !isset($page) && $site->theme !== 'restaurant' && ($universalCommerce['cart_enabled'] ?? true) && $hasStoreProducts;
+        $enableUniversalCart = !isset($page) && !in_array($site->theme, ['restaurant', 'baantepa'], true) && ($universalCommerce['cart_enabled'] ?? true) && $hasStoreProducts;
     @endphp
     @if($enableUniversalCart)
         @php
@@ -625,48 +630,75 @@
                 document.getElementById('refakCartGrandTotal').textContent = totals.grandTotal.toFixed(0) + ' ' + currency;
             };
 
-            window.checkoutUniversalCartWhatsapp = function() {
+            window.checkoutUniversalCartWhatsapp = async function() {
                 if (uCart.length === 0) return;
                 const totals = computeCartTotals();
                 const custName = (document.getElementById('refakCartCustomerName')?.value || '').trim();
                 const custPhone = (document.getElementById('refakCartCustomerPhone')?.value || '').trim();
                 const custAddr = (document.getElementById('refakCartCustomerAddress')?.value || '').trim();
+                const checkoutBtn = document.querySelector('#refakUniversalCartModal button[onclick="checkoutUniversalCartWhatsapp()"]');
+                const origBtnHtml = checkoutBtn ? checkoutBtn.innerHTML : '';
+                if (checkoutBtn) {
+                    checkoutBtn.disabled = true;
+                    checkoutBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري تسجيل الطلب...</span>';
+                }
+
+                let serverOrder = null;
+                try {
+                    const res = await fetch("{{ route('sites.orders.store', $site->slug) }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({
+                            items: uCart.map(i => ({ id: i.id, qty: i.qty })),
+                            coupon_code: appliedCoupon ? appliedCoupon.code : null,
+                            customer_name: custName || null,
+                            customer_phone: custPhone || null,
+                            customer_address: custAddr || null
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.success) {
+                        serverOrder = data;
+                    } else if (res.status === 403 || res.status === 422) {
+                        alert(data.message || 'تعذر إتمام الطلب حالياً.');
+                        if (checkoutBtn) { checkoutBtn.disabled = false; checkoutBtn.innerHTML = origBtnHtml; }
+                        return;
+                    }
+                } catch (e) {}
+
+                if (checkoutBtn) {
+                    checkoutBtn.disabled = false;
+                    checkoutBtn.innerHTML = origBtnHtml;
+                }
+
+                const finalSubtotal = serverOrder ? Number(serverOrder.subtotal) : totals.subtotal;
+                const finalDiscount = serverOrder ? Number(serverOrder.discount_amount) : totals.discount;
+                const finalDelivery = serverOrder ? Number(serverOrder.delivery_fee) : totals.delivery;
+                const finalTotal = serverOrder ? Number(serverOrder.total) : totals.grandTotal;
+                const finalCurrency = serverOrder?.currency || currency;
 
                 let lines = [
                     'طلب جديد من متجر: ' + businessTitle,
+                    ...(serverOrder?.order_number ? ['رقم الفاتورة: ' + serverOrder.order_number] : []),
                     '------------------------',
                 ];
                 uCart.forEach((i, idx) => {
-                    lines.push(`${idx + 1}. ${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(0)} ${currency}`);
+                    lines.push(`${idx + 1}. ${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(0)} ${finalCurrency}`);
                 });
                 lines.push('------------------------');
-                lines.push('المجموع الفرعي: ' + totals.subtotal.toFixed(0) + ' ' + currency);
-                if (totals.discount > 0 && appliedCoupon) {
-                    lines.push('كود الخصم (' + appliedCoupon.code + '): -' + totals.discount.toFixed(0) + ' ' + currency);
+                lines.push('المجموع الفرعي: ' + finalSubtotal.toFixed(0) + ' ' + finalCurrency);
+                if (finalDiscount > 0 && appliedCoupon) {
+                    lines.push('كود الخصم (' + appliedCoupon.code + '): -' + finalDiscount.toFixed(0) + ' ' + finalCurrency);
                 }
-                lines.push('التوصيل: ' + (totals.delivery === 0 ? 'مجاني' : totals.delivery.toFixed(0) + ' ' + currency));
-                lines.push('الإجمالي النهائي: ' + totals.grandTotal.toFixed(0) + ' ' + currency);
+                lines.push('التوصيل: ' + (finalDelivery === 0 ? 'مجاني' : finalDelivery.toFixed(0) + ' ' + finalCurrency));
+                lines.push('الإجمالي النهائي: ' + finalTotal.toFixed(0) + ' ' + finalCurrency);
                 if (custName) lines.push('الاسم: ' + custName);
                 if (custPhone) lines.push('الجوال: ' + custPhone);
                 if (custAddr) lines.push('العنوان: ' + custAddr);
-
-                // Persist Smart Cart Order digitally for Merchant Dashboard
-                fetch("{{ route('sites.orders.store', $site->slug) }}", {
-                    method: 'POST',
-                    keepalive: true,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        items: uCart.map(i => ({ id: i.id, qty: i.qty })),
-                        coupon_code: appliedCoupon ? appliedCoupon.code : null,
-                        customer_name: custName || null,
-                        customer_phone: custPhone || null,
-                        customer_address: custAddr || null
-                    })
-                }).catch(function() {});
 
                 const savedBanner = document.getElementById('refakCartSavedBanner');
                 if (savedBanner) {
@@ -675,7 +707,7 @@
                 }
 
                 if (typeof recordWhatsappClick === 'function') recordWhatsappClick();
-                if (typeof trackConversion === 'function') trackConversion('Purchase', { value: totals.grandTotal, name: 'Universal Cart Order' });
+                if (typeof trackConversion === 'function') trackConversion('Purchase', { value: finalTotal, name: 'Universal Cart Order' });
 
                 const msg = encodeURIComponent(lines.join('\n'));
                 const targetPhone = merchantWhatsapp.replace(/[^0-9]/g, '');
@@ -714,7 +746,7 @@
         function trackConversion(eventName, params) {
             eventName = eventName || 'Contact';
             params = params || {};
-            const currency = params.currency || 'SAR';
+            const currency = params.currency || '{{ $site->currency_iso_code }}';
             const value = parseFloat(params.value || 0);
             const contentName = params.name || '{{ addslashes($site->business_name) }}';
 
@@ -799,7 +831,7 @@
                     trackConversion('Contact', {
                         value: price,
                         name: name,
-                        currency: 'SAR'
+                        currency: '{{ $site->currency_iso_code }}'
                     });
                 });
             });
@@ -949,6 +981,16 @@
                 }, true);
             })();
         </script>
+    @endif
+    @if(!$site->hide_platform_branding && !isset($page))
+        <div id="refak-platform-badge" class="bg-slate-950 text-slate-400 border-t border-white/10 py-3 px-4 text-center text-[11px]">
+            <span>مدعوم من </span>
+            <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer" class="text-white font-bold hover:underline">منصة رفاق</a>
+        </div>
+    @endif
+
+    @if($site->allow_custom_js && $site->custom_js !== '')
+        <script id="merchant-custom-js">{!! $site->custom_js !!}</script>
     @endif
 </body>
 </html>

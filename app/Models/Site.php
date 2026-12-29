@@ -617,6 +617,10 @@ class Site extends Model
             return $path;
         }
 
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
         return asset('storage/' . $path);
     }
 
@@ -1069,6 +1073,24 @@ class Site extends Model
                 'about_variant' => 'bistro-frame',
                 'gallery_variant' => 'featured',
             ],
+            'baantepa' => [
+                'is_dark' => false,
+                'surface' => 'bg-[#FFF8F3]',
+                'alt_surface' => 'bg-[#FBF2E8]',
+                'card' => 'bg-white',
+                'card_alt' => 'bg-[#FFF8F3]',
+                'text' => 'text-[#29251F]',
+                'muted' => 'text-[#5C4B40]',
+                'border' => 'border-[#EAE0D5]',
+                'accent_text' => 'text-primary',
+                'radius' => 'rounded-3xl',
+                'btn_radius' => 'rounded-full',
+                'cta_bg' => 'bg-[#D63C16] text-white',
+                'cta_muted' => 'text-white/90',
+                'stats_bg' => 'bg-[#29251F] text-[#FFF8F3]',
+                'about_variant' => 'bistro-frame',
+                'gallery_variant' => 'featured',
+            ],
             'realestate' => [
                 'is_dark' => false,
                 'surface' => 'bg-white',
@@ -1247,6 +1269,9 @@ class Site extends Model
         }
 
         $sector = $this->business_type ?: $this->theme;
+        if ($sector === 'baantepa') {
+            $sector = 'restaurant';
+        }
         $defaults = [
             'restaurant' => [
                 ['value' => '+25', 'label' => 'صنفاً طازجاً يومياً'],
@@ -1323,6 +1348,9 @@ class Site extends Model
         }
 
         $sector = $this->business_type ?: $this->theme;
+        if ($sector === 'baantepa') {
+            $sector = 'restaurant';
+        }
         $defaults = [
             'restaurant' => [
                 ['title' => 'تصفح المنيو واختر أطباقك', 'description' => 'استعرض القائمة المصورة وأضف الأصناف المفضلة إلى سلتك بضغطة زر.'],
@@ -1369,6 +1397,9 @@ class Site extends Model
         }
 
         $sector = $this->business_type ?: $this->theme;
+        if ($sector === 'baantepa') {
+            $sector = 'restaurant';
+        }
         $defaults = [
             'restaurant' => [
                 ['question' => 'هل تتوفر جلسات خاصة للعائلات والأفراد؟', 'answer' => 'نعم، نوفر قسماً مستقلاً ومجهزاً للعائلات بخصوصية تامة، بالإضافة إلى صالة للأفراد وحجز طاولات مسبق.'],
@@ -1405,6 +1436,9 @@ class Site extends Model
     {
         $custom = $this->custom_fields['cta'] ?? [];
         $sector = $this->business_type ?: $this->theme;
+        if ($sector === 'baantepa') {
+            $sector = 'restaurant';
+        }
 
         $defaults = [
             'restaurant' => [
@@ -1666,6 +1700,64 @@ class Site extends Model
             'currency' => !empty($c['currency']) ? (string) $c['currency'] : 'ر.س',
             'coupons' => $coupons,
         ];
+    }
+
+    /**
+     * ISO 4217 currency code mapped from merchant display currency
+     */
+    public function getCurrencyIsoCodeAttribute(): string
+    {
+        $raw = mb_strtolower(trim((string) ($this->effective_commerce['currency'] ?? 'ر.س')));
+
+        return match (true) {
+            str_contains($raw, 'ج.م') || str_contains($raw, 'جنيه') || $raw === 'egp' => 'EGP',
+            str_contains($raw, 'د.إ') || str_contains($raw, 'درهم') || $raw === 'aed' => 'AED',
+            str_contains($raw, 'د.ك') || $raw === 'kwd' => 'KWD',
+            str_contains($raw, 'د.ب') || $raw === 'bhd' => 'BHD',
+            str_contains($raw, 'ر.ق') || $raw === 'qar' => 'QAR',
+            str_contains($raw, 'ر.ع') || $raw === 'omr' => 'OMR',
+            str_contains($raw, 'د.أ') || $raw === 'jod' => 'JOD',
+            str_contains($raw, '$') || str_contains($raw, 'دولار') || $raw === 'usd' => 'USD',
+            str_contains($raw, '€') || str_contains($raw, 'يورو') || $raw === 'eur' => 'EUR',
+            default => 'SAR',
+        };
+    }
+
+    /**
+     * Custom CSS stored in custom_fields (gated by allow_custom_css)
+     */
+    public function getCustomCssAttribute(): string
+    {
+        if ($this->allow_custom_css === false) {
+            return '';
+        }
+
+        $css = trim((string) ($this->custom_fields['custom_css'] ?? ''));
+        if ($css === '') {
+            return '';
+        }
+
+        return str_ireplace(['</style', '<script'], ['', ''], $css);
+    }
+
+    /**
+     * Custom JavaScript stored in custom_fields (strictly gated by allow_custom_js)
+     */
+    public function getCustomJsAttribute(): string
+    {
+        if ($this->allow_custom_js !== true) {
+            return '';
+        }
+
+        $js = trim((string) ($this->custom_fields['custom_js'] ?? ''));
+        if ($js === '') {
+            return '';
+        }
+
+        $js = preg_replace('/^\s*<script[^>]*>/i', '', $js);
+        $js = preg_replace('/<\/script>\s*$/i', '', (string) $js);
+
+        return str_ireplace('</script', '<\/script', trim((string) $js));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\NewLeadNotification;
+use App\Mail\NewOrderNotification;
 use App\Models\Lead;
 use App\Models\Order;
 use App\Models\Page;
@@ -489,6 +490,7 @@ class SiteController extends Controller
             'leads' => fn($q) => $q->latest()->take(15),
             'pages' => fn($q) => $q->latest(),
         ])->loadCount(['products', 'leads', 'pages', 'orders']);
+        $site->products->each->setRelation('site', $site);
 
         $users = User::orderBy('name')->get(['id', 'name', 'email', 'role', 'is_active']);
         $themes = ThemeManager::all();
@@ -835,7 +837,7 @@ class SiteController extends Controller
         $discountAmount = 0.0;
         $rawCoupon = strtoupper(trim((string) ($validated['coupon_code'] ?? '')));
 
-        if ($rawCoupon !== '' && $site->theme !== 'restaurant') {
+        if ($rawCoupon !== '') {
             foreach ($commerce['coupons'] as $cp) {
                 if (($cp['active'] ?? true) && $cp['code'] === $rawCoupon) {
                     $appliedCouponCode = $cp['code'];
@@ -851,7 +853,7 @@ class SiteController extends Controller
 
         $afterDiscount = max(0.0, round($subtotal - $discountAmount, 2));
         $deliveryFee = 0.0;
-        if ($site->theme !== 'restaurant' && $commerce['cart_enabled']) {
+        if ($commerce['cart_enabled']) {
             $freeOver = $commerce['free_delivery_over'];
             $deliveryFee = ($freeOver !== null && $afterDiscount >= $freeOver)
                 ? 0.0
@@ -888,6 +890,15 @@ class SiteController extends Controller
             $total,
             $utm['medium'] ?? null
         );
+
+        try {
+            $ownerEmail = $site->owner?->email ?? $site->email;
+            if (!empty($ownerEmail)) {
+                Mail::to($ownerEmail)->send(new NewOrderNotification($site, $order));
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Could not dispatch order email notification: " . $e->getMessage());
+        }
 
         return response()->json([
             'success' => true,

@@ -61,6 +61,24 @@ class WaaSEngineTest extends TestCase
         }
     }
 
+    public function test_baantepa_restaurant_theme_renders_with_figma_assets_and_interactions(): void
+    {
+        $response = $this->get('/site/baantepa-demo');
+        $response->assertStatus(200);
+        $response->assertSee('طعام شهي. لحظات لا تُنسى.');
+        $response->assertSee('مصممة لكل رغبة');
+        $response->assertSee('الأكثر مبيعاً');
+        $response->assertSee('كاري السلطعون المقرمش');
+        $response->assertSee('100% من المزرعة إلى المائدة');
+        $response->assertSee('لماذا تختارنا؟');
+        $response->assertSee('استكشف المطعم');
+        $response->assertSee('images/themes/baantepa/floorplan-base.png');
+        $response->assertSee('images/themes/baantepa/pov-table-01.png');
+        $response->assertSee('images/themes/baantepa/gallery-1-chef.png');
+        $response->assertSee('btTestimonialsMarquee');
+        $response->assertSee('bt-why-card');
+    }
+
     public function test_products_exist_and_have_whatsapp_links(): void
     {
         $site = Site::first();

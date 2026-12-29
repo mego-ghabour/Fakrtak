@@ -209,6 +209,9 @@ class AICopywriterService
             ],
         ];
 
+        if ($theme === 'baantepa') {
+            $theme = 'restaurant';
+        }
         $cat = $themeCategories[$theme] ?? $themeCategories['corporate'];
 
         if ($type === 'tagline') {
@@ -255,6 +258,7 @@ class AICopywriterService
         if ($type === 'seo_keywords') {
             $kwMap = [
                 'restaurant' => "{$businessName}، مطعم، منيو، طلبات توصيل، أكلات طازجة، حجز طاولة",
+                'baantepa' => "{$businessName}، مطعم فاخر، منيو، حجز طاولات، طلبات توصيل، أطباق مميزة",
                 'realestate' => "{$businessName}، عقارات، شقق للبيع، فلل، استثمار عقاري، تسويق عقاري",
                 'law' => "{$businessName}، مكتب محاماة، استشارات قانونية، قضايا، عقود، توثيق",
                 'medical' => "{$businessName}، عيادة، حجز موعد، استشارات طبية، خدمات صحية",

@@ -38,6 +38,7 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     Route::get('/', [PortalController::class, 'index'])->name('tenant.dashboard');
     Route::get('/editor', [PortalController::class, 'editor'])->name('tenant.editor');
     Route::post('/site', [PortalController::class, 'update'])->name('tenant.site.update');
+    Route::post('/switch-site', [PortalController::class, 'switchSite'])->name('tenant.site.switch');
     Route::post('/switch-theme/{theme}', [PortalController::class, 'switchTheme'])->name('tenant.site.switch-theme');
     
     // AI Copywriter Generation (Rate Limited)

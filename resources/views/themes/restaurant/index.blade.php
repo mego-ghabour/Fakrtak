@@ -464,13 +464,18 @@
     </div>
 </footer>
 
+@php
+    $restCommerce = $site->effective_commerce;
+    $restCurrency = $restCommerce['currency'] ?? 'ر.س';
+@endphp
+
 <!-- Floating WhatsApp Multi-Item Cart Bar -->
 <div id="restaurantCartBar" class="fixed bottom-6 right-4 left-4 sm:left-auto sm:right-6 z-50 bg-[#221812] border-2 border-primary text-white p-3.5 sm:px-5 rounded-2xl shadow-2xl flex items-center justify-between gap-4 transition-transform duration-300 transform translate-y-28 opacity-0 pointer-events-none">{{-- taste-skill-ignore --}}
     <div class="flex items-center gap-3">
         <span class="w-9 h-9 rounded-full btn-primary font-black text-sm flex items-center justify-center tabular-nums" id="cartCountBadge">0</span>
         <div class="text-right">
             <span class="text-xs text-[#d6c9ba] block font-medium">سلة طلباتك:</span>
-            <span class="text-sm font-black text-amber-300 tabular-nums" id="cartTotalText">0 ر.س</span>
+            <span class="text-sm font-black text-amber-300 tabular-nums" id="cartTotalText">0 {{ $restCurrency }}</span>
         </div>
     </div>
     <button type="button" onclick="openCartModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-2 transition">
@@ -494,6 +499,16 @@
 
         <div id="cartItemsContainer" class="space-y-3 max-h-60 overflow-y-auto pr-1"></div>
 
+        <!-- Promo Coupon -->
+        <div class="bg-[#18110c] border border-[#382920] rounded-xl p-3 space-y-2">
+            <label for="restCouponInput" class="block text-xs font-semibold text-[#e6dcd0]">هل لديك كود خصم؟</label>
+            <div class="flex items-center gap-2">
+                <input type="text" id="restCouponInput" placeholder="أدخل الكود" class="flex-1 text-xs bg-[#221812] border border-[#4a372c] rounded-lg px-3 py-2 text-white font-mono uppercase dir-ltr text-left focus:outline-none focus:border-amber-400">
+                <button type="button" onclick="applyRestCoupon()" class="px-3.5 py-2 rounded-lg btn-primary text-xs font-bold">تطبيق</button>
+            </div>
+            <p id="restCouponFeedback" class="hidden text-[11px] font-bold"></p>
+        </div>
+
         <div class="space-y-3 border-t border-[#382920] pt-4 text-right">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
@@ -511,13 +526,25 @@
             </div>
         </div>
 
-        <div class="border-t border-[#382920] pt-4 space-y-3">
-            <div class="flex items-center justify-between text-sm">
+        <div class="border-t border-[#382920] pt-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between text-[#d6c9ba]">
+                <span>المجموع الفرعي:</span>
+                <span class="font-bold tabular-nums" id="cartModalSubtotal">0 {{ $restCurrency }}</span>
+            </div>
+            <div id="restDiscountRow" class="hidden flex items-center justify-between text-emerald-400 font-bold">
+                <span>الخصم (<span id="restDiscountLabel"></span>):</span>
+                <span class="tabular-nums" id="cartModalDiscount">0 {{ $restCurrency }}</span>
+            </div>
+            <div class="flex items-center justify-between text-[#d6c9ba]">
+                <span>التوصيل:</span>
+                <span class="font-bold tabular-nums" id="cartModalDelivery">مجاني</span>
+            </div>
+            <div class="flex items-center justify-between text-sm pt-2 border-t border-[#382920]">
                 <span class="text-[#d6c9ba]">الإجمالي الكلي:</span>
-                <span class="font-black text-amber-300 text-lg tabular-nums" id="cartModalTotal">0 ر.س</span>
+                <span class="font-black text-amber-300 text-lg tabular-nums" id="cartModalTotal">0 {{ $restCurrency }}</span>
             </div>
 
-            <button type="button" onclick="checkoutWhatsAppCart()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3.5 rounded-full flex items-center justify-center gap-2 transition">
+            <button type="button" id="restCheckoutBtn" onclick="checkoutWhatsAppCart()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3.5 rounded-full flex items-center justify-center gap-2 transition mt-2">
                 <i class="fa-brands fa-whatsapp text-base"></i>
                 <span>تأكيد وإرسال الفاتورة عبر واتساب</span>
             </button>
@@ -546,6 +573,9 @@
     }
 
     let cart = [];
+    let restAppliedCoupon = null;
+    const restCommerce = @json($restCommerce);
+    const restCurrency = restCommerce.currency || 'ر.س';
     const merchantPhone = "{{ $site->clean_whatsapp ?? $site->clean_phone }}";
     const merchantBusiness = "{{ addslashes($site->business_name) }}";
 
@@ -571,19 +601,78 @@
         renderCart();
     }
 
+    function applyRestCoupon() {
+        const input = document.getElementById('restCouponInput');
+        const fb = document.getElementById('restCouponFeedback');
+        if (!input || !fb) return;
+        const code = input.value.trim().toUpperCase();
+        fb.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+        if (!code) {
+            restAppliedCoupon = null;
+            fb.classList.add('hidden');
+            renderCart();
+            return;
+        }
+        const match = (restCommerce.coupons || []).find(c => c.active !== false && String(c.code).toUpperCase() === code);
+        if (!match) {
+            restAppliedCoupon = null;
+            fb.textContent = 'كود الخصم غير صالح أو منتهي الصلاحية.';
+            fb.classList.add('text-rose-400');
+        } else {
+            restAppliedCoupon = match;
+            const lbl = match.type === 'percent' ? (match.value + '%') : (match.value + ' ' + restCurrency);
+            fb.textContent = 'تم تطبيق الخصم (' + lbl + ') ✓';
+            fb.classList.add('text-emerald-400');
+        }
+        renderCart();
+    }
+
+    function computeRestTotals() {
+        const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        let discount = 0;
+        if (restAppliedCoupon && subtotal > 0) {
+            discount = restAppliedCoupon.type === 'percent'
+                ? (subtotal * (Number(restAppliedCoupon.value) / 100))
+                : Number(restAppliedCoupon.value);
+            discount = Math.min(subtotal, discount);
+        }
+        const afterDiscount = Math.max(0, subtotal - discount);
+        let delivery = Number(restCommerce.delivery_fee || 0);
+        const freeOver = restCommerce.free_delivery_over ? Number(restCommerce.free_delivery_over) : null;
+        if (freeOver && afterDiscount >= freeOver) {
+            delivery = 0;
+        }
+        return { subtotal, discount, delivery, grandTotal: afterDiscount + delivery };
+    }
+
     function renderCart() {
         const totalCount = cart.reduce((sum, i) => sum + i.qty, 0);
-        const totalPrice = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        const totals = computeRestTotals();
 
         const countBadge = document.getElementById('cartCountBadge');
         const totalText = document.getElementById('cartTotalText');
+        const modalSub = document.getElementById('cartModalSubtotal');
+        const modalDiscRow = document.getElementById('restDiscountRow');
+        const modalDeliv = document.getElementById('cartModalDelivery');
         const modalTotal = document.getElementById('cartModalTotal');
         const container = document.getElementById('cartItemsContainer');
         const bar = document.getElementById('restaurantCartBar');
 
         if (countBadge) countBadge.textContent = totalCount;
-        if (totalText) totalText.textContent = totalPrice.toFixed(0) + ' ر.س';
-        if (modalTotal) modalTotal.textContent = totalPrice.toFixed(0) + ' ر.س';
+        if (totalText) totalText.textContent = totals.grandTotal.toFixed(0) + ' ' + restCurrency;
+        if (modalSub) modalSub.textContent = totals.subtotal.toFixed(0) + ' ' + restCurrency;
+        if (modalDeliv) modalDeliv.textContent = totals.delivery === 0 ? 'مجاني' : (totals.delivery.toFixed(0) + ' ' + restCurrency);
+        if (modalTotal) modalTotal.textContent = totals.grandTotal.toFixed(0) + ' ' + restCurrency;
+
+        if (modalDiscRow) {
+            if (totals.discount > 0 && restAppliedCoupon) {
+                modalDiscRow.classList.remove('hidden');
+                document.getElementById('restDiscountLabel').textContent = restAppliedCoupon.code;
+                document.getElementById('cartModalDiscount').textContent = '-' + totals.discount.toFixed(0) + ' ' + restCurrency;
+            } else {
+                modalDiscRow.classList.add('hidden');
+            }
+        }
 
         if (totalCount === 0) {
             if (bar) bar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
@@ -598,7 +687,7 @@
                         <img src="${item.image}" class="w-11 h-11 rounded-lg object-cover bg-[#2c1f18]">
                         <div>
                             <strong class="text-white block">${item.name}</strong>
-                            <span class="text-amber-300 font-bold tabular-nums">${item.price} ر.س</span>
+                            <span class="text-amber-300 font-bold tabular-nums">${item.price} ${restCurrency}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 bg-[#2c1f18] border border-[#4a372c] px-2.5 py-1 rounded-lg">
@@ -619,57 +708,94 @@
         document.getElementById('cartModalOverlay')?.classList.add('hidden');
     }
 
-    function checkoutWhatsAppCart() {
+    async function checkoutWhatsAppCart() {
         if (cart.length === 0) return;
 
         const name = document.getElementById('cartCustomerName')?.value?.trim();
         const phone = document.getElementById('cartCustomerPhone')?.value?.trim();
         const address = document.getElementById('cartDeliveryAddress')?.value?.trim();
-        const totalPrice = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        const totals = computeRestTotals();
+
+        const btn = document.getElementById('restCheckoutBtn');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-base"></i><span>جاري تسجيل الطلب...</span>';
+        }
+
+        let serverOrder = null;
+        try {
+            const res = await fetch("{{ route('sites.orders.store', $site->slug) }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    items: cart.map(i => ({ id: i.id, qty: i.qty })),
+                    coupon_code: restAppliedCoupon ? restAppliedCoupon.code : null,
+                    customer_name: name || null,
+                    customer_phone: phone || null,
+                    customer_address: address || null
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
+                serverOrder = data;
+            } else if (res.status === 403 || res.status === 422) {
+                alert(data.message || 'تعذر تسجيل الطلب حالياً.');
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                return;
+            }
+        } catch (e) {}
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+
+        const finalSub = serverOrder ? Number(serverOrder.subtotal) : totals.subtotal;
+        const finalDisc = serverOrder ? Number(serverOrder.discount_amount) : totals.discount;
+        const finalDeliv = serverOrder ? Number(serverOrder.delivery_fee) : totals.delivery;
+        const finalTotal = serverOrder ? Number(serverOrder.total) : totals.grandTotal;
+        const finalCurr = serverOrder?.currency || restCurrency;
 
         let message = "مرحباً (" + merchantBusiness + ")، أود تأكيد الطلب التالي عبر الموقع:\n";
+        if (serverOrder?.order_number) {
+            message += "*رقم الفاتورة:* " + serverOrder.order_number + "\n";
+        }
         message += "----------------\n";
         message += "*تفاصيل الوجبات والطلب:*\n";
         cart.forEach(item => {
-            message += "- " + item.qty + "x " + item.name + " (" + (item.price * item.qty) + " ر.س)\n";
+            message += "- " + item.qty + "x " + item.name + " (" + (item.price * item.qty).toFixed(0) + " " + finalCurr + ")\n";
         });
         message += "----------------\n";
-        message += "*الإجمالي الكلي:* " + totalPrice.toFixed(0) + " ر.س\n";
+        message += "*المجموع الفرعي:* " + finalSub.toFixed(0) + " " + finalCurr + "\n";
+        if (finalDisc > 0 && restAppliedCoupon) {
+            message += "*كود الخصم (" + restAppliedCoupon.code + "):* -" + finalDisc.toFixed(0) + " " + finalCurr + "\n";
+        }
+        message += "*التوصيل:* " + (finalDeliv === 0 ? "مجاني" : (finalDeliv.toFixed(0) + " " + finalCurr)) + "\n";
+        message += "*الإجمالي الكلي:* " + finalTotal.toFixed(0) + " " + finalCurr + "\n";
         if (name) message += "*الاسم:* " + name + "\n";
         if (phone) message += "*الجوال:* " + phone + "\n";
         if (address) message += "*العنوان / الطاولة:* " + address + "\n";
         message += "----------------\n";
         message += "يرجى تأكيد الاستلام ووقت التجهيز المتوقع.";
 
-        fetch("{{ route('sites.orders.store', $site->slug) }}", {
-            method: 'POST',
-            keepalive: true,
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({
-                items: cart.map(i => ({ id: i.id, qty: i.qty })),
-                customer_name: name || null,
-                customer_phone: phone || null,
-                customer_address: address || null
-            })
-        }).catch(function() {});
-
         if (typeof recordWhatsappClick === 'function') {
             recordWhatsappClick();
         }
         if (typeof trackConversion === 'function') {
             trackConversion('InitiateCheckout', {
-                value: totalPrice,
+                value: finalTotal,
                 name: 'WhatsApp Multi-Item Cart',
-                currency: 'SAR'
+                currency: '{{ $site->currency_iso_code }}'
             });
         }
 
         const waUrl = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(merchantPhone) + "&text=" + encodeURIComponent(message);
-        window.open(waUrl, '_blank');
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 </script>
 @endsection

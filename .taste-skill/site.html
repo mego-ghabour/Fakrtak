@@ -196,6 +196,7 @@
     }
 </style>
 
+    
     <!-- Ad Pixels & Analytics Tracking -->
     
     
@@ -521,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             <!-- Live Countdown Digits + CTA -->
             <div class="lg:col-span-6 space-y-5">
-                <div class="grid grid-cols-4 gap-3 text-center" data-countdown-end="2026-12-28T23:59" id="sajedCountdownBox">
+                <div class="grid grid-cols-4 gap-3 text-center" data-countdown-end="2027-01-05T23:59" id="sajedCountdownBox">
                     <div class="bg-white/10 border border-white/15 rounded-xl py-4 px-2">
                         <span class="text-2xl sm:text-4xl font-black block tabular-nums cd-days">00</span>
                         <span class="text-xs text-slate-300 block mt-1">أيام</span>
@@ -1250,48 +1251,75 @@ function filterCorporate(keyword, btn) {
                 document.getElementById('refakCartGrandTotal').textContent = totals.grandTotal.toFixed(0) + ' ' + currency;
             };
 
-            window.checkoutUniversalCartWhatsapp = function() {
+            window.checkoutUniversalCartWhatsapp = async function() {
                 if (uCart.length === 0) return;
                 const totals = computeCartTotals();
                 const custName = (document.getElementById('refakCartCustomerName')?.value || '').trim();
                 const custPhone = (document.getElementById('refakCartCustomerPhone')?.value || '').trim();
                 const custAddr = (document.getElementById('refakCartCustomerAddress')?.value || '').trim();
+                const checkoutBtn = document.querySelector('#refakUniversalCartModal button[onclick="checkoutUniversalCartWhatsapp()"]');
+                const origBtnHtml = checkoutBtn ? checkoutBtn.innerHTML : '';
+                if (checkoutBtn) {
+                    checkoutBtn.disabled = true;
+                    checkoutBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري تسجيل الطلب...</span>';
+                }
+
+                let serverOrder = null;
+                try {
+                    const res = await fetch("http://localhost:8000/site/restaurant-demo/orders", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': ''
+                        },
+                        body: JSON.stringify({
+                            items: uCart.map(i => ({ id: i.id, qty: i.qty })),
+                            coupon_code: appliedCoupon ? appliedCoupon.code : null,
+                            customer_name: custName || null,
+                            customer_phone: custPhone || null,
+                            customer_address: custAddr || null
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.success) {
+                        serverOrder = data;
+                    } else if (res.status === 403 || res.status === 422) {
+                        alert(data.message || 'تعذر إتمام الطلب حالياً.');
+                        if (checkoutBtn) { checkoutBtn.disabled = false; checkoutBtn.innerHTML = origBtnHtml; }
+                        return;
+                    }
+                } catch (e) {}
+
+                if (checkoutBtn) {
+                    checkoutBtn.disabled = false;
+                    checkoutBtn.innerHTML = origBtnHtml;
+                }
+
+                const finalSubtotal = serverOrder ? Number(serverOrder.subtotal) : totals.subtotal;
+                const finalDiscount = serverOrder ? Number(serverOrder.discount_amount) : totals.discount;
+                const finalDelivery = serverOrder ? Number(serverOrder.delivery_fee) : totals.delivery;
+                const finalTotal = serverOrder ? Number(serverOrder.total) : totals.grandTotal;
+                const finalCurrency = serverOrder?.currency || currency;
 
                 let lines = [
                     'طلب جديد من متجر: ' + businessTitle,
+                    ...(serverOrder?.order_number ? ['رقم الفاتورة: ' + serverOrder.order_number] : []),
                     '------------------------',
                 ];
                 uCart.forEach((i, idx) => {
-                    lines.push(`${idx + 1}. ${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(0)} ${currency}`);
+                    lines.push(`${idx + 1}. ${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(0)} ${finalCurrency}`);
                 });
                 lines.push('------------------------');
-                lines.push('المجموع الفرعي: ' + totals.subtotal.toFixed(0) + ' ' + currency);
-                if (totals.discount > 0 && appliedCoupon) {
-                    lines.push('كود الخصم (' + appliedCoupon.code + '): -' + totals.discount.toFixed(0) + ' ' + currency);
+                lines.push('المجموع الفرعي: ' + finalSubtotal.toFixed(0) + ' ' + finalCurrency);
+                if (finalDiscount > 0 && appliedCoupon) {
+                    lines.push('كود الخصم (' + appliedCoupon.code + '): -' + finalDiscount.toFixed(0) + ' ' + finalCurrency);
                 }
-                lines.push('التوصيل: ' + (totals.delivery === 0 ? 'مجاني' : totals.delivery.toFixed(0) + ' ' + currency));
-                lines.push('الإجمالي النهائي: ' + totals.grandTotal.toFixed(0) + ' ' + currency);
+                lines.push('التوصيل: ' + (finalDelivery === 0 ? 'مجاني' : finalDelivery.toFixed(0) + ' ' + finalCurrency));
+                lines.push('الإجمالي النهائي: ' + finalTotal.toFixed(0) + ' ' + finalCurrency);
                 if (custName) lines.push('الاسم: ' + custName);
                 if (custPhone) lines.push('الجوال: ' + custPhone);
                 if (custAddr) lines.push('العنوان: ' + custAddr);
-
-                // Persist Smart Cart Order digitally for Merchant Dashboard
-                fetch("http://localhost:8000/site/restaurant-demo/orders", {
-                    method: 'POST',
-                    keepalive: true,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': ''
-                    },
-                    body: JSON.stringify({
-                        items: uCart.map(i => ({ id: i.id, qty: i.qty })),
-                        coupon_code: appliedCoupon ? appliedCoupon.code : null,
-                        customer_name: custName || null,
-                        customer_phone: custPhone || null,
-                        customer_address: custAddr || null
-                    })
-                }).catch(function() {});
 
                 const savedBanner = document.getElementById('refakCartSavedBanner');
                 if (savedBanner) {
@@ -1300,7 +1328,7 @@ function filterCorporate(keyword, btn) {
                 }
 
                 if (typeof recordWhatsappClick === 'function') recordWhatsappClick();
-                if (typeof trackConversion === 'function') trackConversion('Purchase', { value: totals.grandTotal, name: 'Universal Cart Order' });
+                if (typeof trackConversion === 'function') trackConversion('Purchase', { value: finalTotal, name: 'Universal Cart Order' });
 
                 const msg = encodeURIComponent(lines.join('\n'));
                 const targetPhone = merchantWhatsapp.replace(/[^0-9]/g, '');
@@ -1432,5 +1460,10 @@ function filterCorporate(keyword, btn) {
                     });
     </script>
 
+                <div id="refak-platform-badge" class="bg-slate-950 text-slate-400 border-t border-white/10 py-3 px-4 text-center text-[11px]">
+            <span>مدعوم من </span>
+            <a href="http://localhost:8000" target="_blank" rel="noopener noreferrer" class="text-white font-bold hover:underline">منصة رفاق</a>
+        </div>
+    
     </body>
 </html>

@@ -837,6 +837,43 @@
                             @endforeach
                         </div>
                     </div>
+
+                    <!-- Custom CSS & JS (Admin-Permission Gated) -->
+                    <div class="border border-[#E4EEF0] rounded-2xl p-4 bg-white space-y-3">
+                        <div class="flex items-center justify-between border-b border-[#EFF3F8] pb-2">
+                            <h3 class="text-xs font-extrabold text-[#01003A]">تخصيص الأكواد (CSS / JS)</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6F9FF] text-[#51627A] border border-[#E4EEF0]">للمتقدمين</span>
+                        </div>
+                        <input type="hidden" name="has_custom_code_settings" value="1">
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-[#01003A]">تنسيقات CSS مخصصة</label>
+                                <span class="text-[10px] font-bold {{ $site->allow_custom_css ? 'text-emerald-700' : 'text-amber-700' }}">
+                                    {{ $site->allow_custom_css ? 'مفعّل' : 'مقفل من الإدارة' }}
+                                </span>
+                            </div>
+                            @if($site->allow_custom_css)
+                                <textarea name="custom_css" rows="4" placeholder=".hero-title { letter-spacing: 0; }" class="w-full text-[11px] px-3 py-2 rounded-xl border border-[#D4DFEC] bg-[#FAFBFD] font-mono dir-ltr text-left">{{ $site->custom_fields['custom_css'] ?? '' }}</textarea>
+                            @else
+                                <p class="text-[11px] text-[#51627A] bg-[#FAFBFD] border border-dashed border-[#D4DFEC] rounded-xl p-2.5">تم تعطيل CSS المخصص لهذا المتجر من قِبل إدارة المنصة.</p>
+                            @endif
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-[#01003A]">أكواد JavaScript مخصصة</label>
+                                <span class="text-[10px] font-bold {{ $site->allow_custom_js ? 'text-emerald-700' : 'text-amber-700' }}">
+                                    {{ $site->allow_custom_js ? 'مصرح به' : 'مقفل أمنياً' }}
+                                </span>
+                            </div>
+                            @if($site->allow_custom_js)
+                                <textarea name="custom_js" rows="4" placeholder="console.log('Custom Store Script');" class="w-full text-[11px] px-3 py-2 rounded-xl border border-[#D4DFEC] bg-[#FAFBFD] font-mono dir-ltr text-left">{{ $site->custom_fields['custom_js'] ?? '' }}</textarea>
+                            @else
+                                <p class="text-[11px] text-[#51627A] bg-[#FAFBFD] border border-dashed border-[#D4DFEC] rounded-xl p-2.5">تشغيل JavaScript المخصص مقفل افتراضياً للحماية ويمكن تفعيله من إدارة المنصة.</p>
+                            @endif
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ========================================================= -->

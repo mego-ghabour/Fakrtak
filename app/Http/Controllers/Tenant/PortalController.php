@@ -22,12 +22,50 @@ use Illuminate\Validation\Rule;
 class PortalController extends Controller
 {
     /**
+     * Resolve the active store for the authenticated merchant (supports multi-store switching)
+     */
+    protected function currentSite(): ?Site
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return null;
+        }
+
+        $activeId = session('active_tenant_site_id');
+        if ($activeId) {
+            $selected = $user->sites()->where('id', $activeId)->first();
+            if ($selected) {
+                return $selected;
+            }
+            session()->forget('active_tenant_site_id');
+        }
+
+        return $user->site()->first();
+    }
+
+    /**
+     * Switch active store in multi-store merchant session
+     */
+    public function switchSite(Request $request)
+    {
+        $validated = $request->validate([
+            'site_id' => 'required|integer',
+        ]);
+
+        $target = Auth::user()->sites()->where('id', $validated['site_id'])->firstOrFail();
+        session(['active_tenant_site_id' => $target->id]);
+
+        return back()->with('success', "تم التبديل إلى متجر «{$target->business_name}».");
+    }
+
+    /**
      * Tenant Client Dashboard
      */
     public function index(Request $request)
     {
         $user = Auth::user();
-        $site = $user->site;
+        $site = $this->currentSite();
+        $userSites = $user->sites()->orderBy('business_name')->get(['id', 'business_name', 'slug']);
         $themes = ThemeManager::all();
         $activities = BusinessActivityManager::all();
         $leadStatusFilter = $request->query('lead_status', 'all');
@@ -76,6 +114,9 @@ class PortalController extends Controller
 
         $pages = $site ? $site->pages()->latest()->get() : collect();
         $products = $site ? $site->products : collect();
+        if ($site && $products->isNotEmpty()) {
+            $products->each->setRelation('site', $site);
+        }
 
         $rawLeadCounts = $site
             ? $site->leads()->reorder()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
@@ -170,7 +211,7 @@ class PortalController extends Controller
         }
 
         return view('tenant.dashboard', compact(
-            'user', 'site', 'themes', 'activities',
+            'user', 'site', 'userSites', 'themes', 'activities',
             'leads', 'recentLeads', 'pages', 'products',
             'totalLeadsCount', 'newLeadsCount', 'leadStatusCounts',
             'leadStatusFilter', 'leadSearch',
@@ -187,7 +228,7 @@ class PortalController extends Controller
     public function editor()
     {
         $user = Auth::user();
-        $site = $user->site;
+        $site = $this->currentSite();
 
         if (!$site) {
             return redirect()->route('tenant.dashboard')->with('error', 'يرجى تدشين المتجر أولاً.');
@@ -197,6 +238,7 @@ class PortalController extends Controller
         $activities = BusinessActivityManager::all();
         $currentTheme = ThemeManager::get($site->theme);
         $products = $site->products;
+        $products->each->setRelation('site', $site);
         $customSections = $site->custom_sections;
 
         return view('tenant.editor', compact('user', 'site', 'themes', 'activities', 'currentTheme', 'products', 'customSections'));
@@ -208,7 +250,7 @@ class PortalController extends Controller
     public function update(Request $request)
     {
         $user = Auth::user();
-        $site = $user->site;
+        $site = $this->currentSite();
 
         if ($site) {
             if (!$request->filled('business_name')) {
@@ -642,12 +684,18 @@ class PortalController extends Controller
 
         // Partners & Clients Slider (Swiper)
         if ($request->has('has_partners_settings') || $request->hasAny(['partners_title', 'partners_names'])) {
+            $oldPartnerLogos = array_values(array_filter(array_map(
+                static fn ($item) => is_array($item) ? trim((string) ($item['logo'] ?? '')) : '',
+                (array) ($currentCustom['partners']['items'] ?? [])
+            )));
+
             $pNames = (array) $request->input('partners_names', []);
             $pLogos = (array) $request->input('partners_logos', []);
             $pUrls = (array) $request->input('partners_urls', []);
             $pFiles = $request->file('partners_logo_files', []);
 
             $partnerItems = [];
+            $keptLogos = [];
             $maxRows = max(count($pNames), count($pLogos), is_array($pFiles) ? count($pFiles) : 0);
             for ($idx = 0; $idx < $maxRows; $idx++) {
                 $cleanName = trim((string) ($pNames[$idx] ?? ''));
@@ -659,11 +707,20 @@ class PortalController extends Controller
                 }
 
                 if ($cleanName !== '' || $cleanLogo !== '') {
+                    if ($cleanLogo !== '') {
+                        $keptLogos[] = $cleanLogo;
+                    }
                     $partnerItems[] = [
                         'name' => $cleanName ?: 'شريك نجاح',
                         'logo' => $cleanLogo,
                         'url' => $cleanUrl,
                     ];
+                }
+            }
+
+            foreach ($oldPartnerLogos as $oldLogoPath) {
+                if ($oldLogoPath !== '' && !in_array($oldLogoPath, $keptLogos, true)) {
+                    Site::deleteLocalAsset($oldLogoPath);
                 }
             }
 
@@ -673,6 +730,24 @@ class PortalController extends Controller
                 'items' => $partnerItems,
             ];
             $customModified = true;
+        }
+
+        // Custom CSS & Custom JS (strictly gated by Admin Permissions)
+        if ($request->has('has_custom_code_settings')) {
+            if ($site->allow_custom_css && $request->has('custom_css')) {
+                $rawCss = trim((string) $request->input('custom_css', ''));
+                $rawCss = str_ireplace(['</style', '<script'], ['', ''], $rawCss);
+                $currentCustom['custom_css'] = mb_substr($rawCss, 0, 20000);
+                $customModified = true;
+            }
+            if ($site->allow_custom_js === true && $request->has('custom_js')) {
+                $rawJs = trim((string) $request->input('custom_js', ''));
+                $rawJs = preg_replace('/^\s*<script[^>]*>/i', '', $rawJs);
+                $rawJs = preg_replace('/<\/script>\s*$/i', '', (string) $rawJs);
+                $rawJs = str_ireplace('</script', '<\/script', trim((string) $rawJs));
+                $currentCustom['custom_js'] = mb_substr($rawJs, 0, 20000);
+                $customModified = true;
+            }
         }
 
         // Countdown Flash Offer Banner
@@ -894,7 +969,7 @@ class PortalController extends Controller
      */
     public function switchTheme(Request $request, string $theme)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if ($site && array_key_exists($theme, ThemeManager::all())) {
             $site->update(['theme' => $theme]);
         }
@@ -906,7 +981,7 @@ class PortalController extends Controller
      */
     public function storePage(Request $request)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) {
             abort(404);
         }
@@ -953,7 +1028,7 @@ class PortalController extends Controller
      */
     public function updatePage(Request $request, Page $page)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $page->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذه الصفحة.');
         }
@@ -1000,7 +1075,7 @@ class PortalController extends Controller
      */
     public function exportLeads()
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) abort(404);
 
         $leads = $site->leads()->latest()->get();
@@ -1045,7 +1120,7 @@ class PortalController extends Controller
      */
     public function destroyPage(Page $page)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $page->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بحذف هذه الصفحة.');
         }
@@ -1058,7 +1133,7 @@ class PortalController extends Controller
      */
     public function updateLeadStatus(Request $request, Lead $lead)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $lead->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا الطلب.');
         }
@@ -1097,7 +1172,7 @@ class PortalController extends Controller
      */
     public function destroyLead(Lead $lead)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $lead->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بحذف هذا الطلب.');
         }
@@ -1110,7 +1185,7 @@ class PortalController extends Controller
      */
     public function exportOrders()
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) abort(404);
 
         $orders = $site->orders()->latest()->get();
@@ -1164,7 +1239,7 @@ class PortalController extends Controller
      */
     public function updateOrderStatus(Request $request, Order $order)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $order->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا الطلب.');
         }
@@ -1219,7 +1294,7 @@ class PortalController extends Controller
      */
     public function destroyOrder(Order $order)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $order->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بحذف هذا الطلب.');
         }
@@ -1233,7 +1308,7 @@ class PortalController extends Controller
      */
     public function destroyGalleryPhoto(int $index)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) abort(404);
 
         $gallery = is_array($site->gallery) ? $site->gallery : [];
@@ -1255,7 +1330,7 @@ class PortalController extends Controller
      */
     public function storeProduct(Request $request)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) abort(404);
 
         $validated = $request->validate([
@@ -1299,7 +1374,7 @@ class PortalController extends Controller
      */
     public function updateProduct(Request $request, Product $product)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $product->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا المنتج.');
         }
@@ -1344,7 +1419,7 @@ class PortalController extends Controller
      */
     public function toggleProduct(Request $request, Product $product)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $product->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بتعديل هذا المنتج.');
         }
@@ -1366,7 +1441,7 @@ class PortalController extends Controller
      */
     public function destroyProduct(Product $product)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site || $product->site_id !== $site->id) {
             abort(403, 'غير مصرح لك بحذف هذا المنتج.');
         }
@@ -1382,7 +1457,7 @@ class PortalController extends Controller
      */
     public function verifyDomain(Request $request)
     {
-        $site = Auth::user()->site;
+        $site = $this->currentSite();
         if (!$site) {
             abort(404);
         }

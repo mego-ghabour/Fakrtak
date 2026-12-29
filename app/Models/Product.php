@@ -66,21 +66,30 @@ class Product extends Model
     }
 
     /**
+     * Effective display currency from parent site (defaults to ر.س)
+     */
+    public function getCurrencyAttribute(): string
+    {
+        $currency = $this->site?->effective_commerce['currency'] ?? null;
+        return !empty($currency) ? (string) $currency : 'ر.س';
+    }
+
+    /**
      * Formatted prices
      */
     public function getFormattedPriceAttribute(): string
     {
-        return number_format($this->price, 0) . ' ر.س';
+        return number_format($this->price, 0) . ' ' . $this->currency;
     }
 
     public function getFormattedSalePriceAttribute(): string
     {
-        return number_format((float) $this->sale_price, 0) . ' ر.س';
+        return number_format((float) $this->sale_price, 0) . ' ' . $this->currency;
     }
 
     public function getFormattedEffectivePriceAttribute(): string
     {
-        return number_format($this->effective_price, 0) . ' ر.س';
+        return number_format($this->effective_price, 0) . ' ' . $this->currency;
     }
 
     /**
@@ -91,6 +100,9 @@ class Product extends Model
         if (!empty($this->image)) {
             if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
                 return $this->image;
+            }
+            if (str_starts_with($this->image, 'images/')) {
+                return asset($this->image);
             }
             return asset('storage/' . $this->image);
         }

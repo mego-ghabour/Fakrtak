@@ -216,6 +216,19 @@
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                             </a>
                         </div>
+                        @if(isset($userSites) && $userSites->count() > 1)
+                            <form action="{{ route('tenant.site.switch') }}" method="POST" class="pt-2 border-t border-[#e3e9f0]">
+                                @csrf
+                                <label class="block text-[10px] font-bold text-[#526575] mb-1">التبديل بين متاجرك ({{ $userSites->count() }}):</label>
+                                <select name="site_id" onchange="this.form.submit()" class="w-full h-8 text-xs bg-white border border-[#cfd9e3] rounded-lg px-2 text-[#0f2537] font-semibold">
+                                    @foreach($userSites as $uSite)
+                                        <option value="{{ $uSite->id }}" {{ (int) $uSite->id === (int) $site->id ? 'selected' : '' }}>
+                                            {{ $uSite->business_name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        @endif
                     </div>
                 @endif
 

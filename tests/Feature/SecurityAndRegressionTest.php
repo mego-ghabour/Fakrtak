@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\NewOrderNotification;
 use App\Models\Lead;
 use App\Models\Page;
 use App\Models\Product;
@@ -10,6 +11,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -700,5 +702,161 @@ class SecurityAndRegressionTest extends TestCase
             ->assertSee('#about')
             ->assertSee('#products')
             ->assertSee('#contact');
+    }
+
+    public function test_admin_custom_code_and_branding_permissions_are_enforced_in_editor_and_storefront(): void
+    {
+        [$owner, $site] = $this->createTenant('codeperm@test.sa', 'code-perm-shop', [
+            'allow_custom_css' => true,
+            'allow_custom_js' => false,
+            'hide_platform_branding' => false,
+        ]);
+
+        // 1. Custom JS is ignored when allow_custom_js is false, while CSS is sanitized & saved
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'has_custom_code_settings' => 1,
+            'custom_css' => '.custom-marker { color: #111; }</style><script>alert(1)',
+            'custom_js' => 'window.__blockedCustomJs = true;',
+        ])->assertStatus(200);
+
+        $site->refresh();
+        $this->assertStringContainsString('.custom-marker { color: #111; }', $site->custom_css);
+        $this->assertStringNotContainsString('</style', $site->custom_css);
+        $this->assertSame('', $site->custom_js);
+
+        $html = $this->get(route('sites.show', $site->slug))->assertStatus(200)->getContent();
+        $this->assertStringContainsString('id="merchant-custom-css"', $html);
+        $this->assertStringNotContainsString('id="merchant-custom-js"', $html);
+        $this->assertStringContainsString('id="refak-platform-badge"', $html);
+
+        // 2. Super Admin enables allow_custom_js & hide_platform_branding, disables allow_custom_css
+        $site->update([
+            'allow_custom_css' => false,
+            'allow_custom_js' => true,
+            'hide_platform_branding' => true,
+        ]);
+
+        $this->actingAs($owner)->postJson(route('tenant.site.update'), [
+            'has_custom_code_settings' => 1,
+            'custom_js' => '<script>window.__allowedCustomJs = 42;</script>',
+        ])->assertStatus(200);
+
+        $site->refresh();
+        $this->assertSame('', $site->custom_css);
+        $this->assertSame('window.__allowedCustomJs = 42;', $site->custom_js);
+
+        $html2 = $this->get(route('sites.show', $site->slug))->assertStatus(200)->getContent();
+        $this->assertStringNotContainsString('id="merchant-custom-css"', $html2);
+        $this->assertStringContainsString('id="merchant-custom-js"', $html2);
+        $this->assertStringContainsString('window.__allowedCustomJs = 42;', $html2);
+        $this->assertStringNotContainsString('id="refak-platform-badge"', $html2);
+    }
+
+    public function test_dynamic_currency_and_restaurant_coupons_and_order_email_notification(): void
+    {
+        Mail::fake();
+
+        [$owner, $site] = $this->createTenant('restcurr@test.sa', 'rest-curr-shop', [
+            'theme' => 'restaurant',
+            'custom_fields' => [
+                'commerce' => [
+                    'cart_enabled' => true,
+                    'delivery_fee' => 20,
+                    'free_delivery_over' => 300,
+                    'currency' => 'ج.م',
+                    'coupons' => [
+                        ['code' => 'REST20', 'type' => 'percent', 'value' => 20, 'active' => true],
+                    ],
+                ],
+            ],
+        ]);
+
+        $product = Product::create([
+            'site_id' => $site->id,
+            'name' => 'وجبة مشويات',
+            'price' => 200,
+            'is_available' => true,
+        ]);
+        $product->setRelation('site', $site);
+        $this->assertSame('200 ج.م', $product->formatted_price);
+        $this->assertSame('EGP', $site->currency_iso_code);
+
+        // Restaurant storefront uses dynamic currency & JSON-LD EGP
+        $html = $this->get(route('sites.show', $site->slug))->assertStatus(200)->getContent();
+        $this->assertStringContainsString('200 ج.م', $html);
+        $this->assertStringContainsString('"priceCurrency": "EGP"', $html);
+        $this->assertStringContainsString('restCouponInput', $html);
+
+        // Store order on restaurant applies coupon + delivery and dispatches NewOrderNotification
+        $orderRes = $this->postJson(route('sites.orders.store', $site->slug), [
+            'items' => [['id' => $product->id, 'qty' => 1]],
+            'coupon_code' => 'REST20',
+            'customer_name' => 'محمود',
+            'customer_phone' => '01000000001',
+        ]);
+
+        // 200 - 20% (40) = 160 + 20 delivery = 180
+        $orderRes->assertStatus(201)
+            ->assertJsonPath('subtotal', 200)
+            ->assertJsonPath('discount_amount', 40)
+            ->assertJsonPath('delivery_fee', 20)
+            ->assertJsonPath('total', 180)
+            ->assertJsonPath('currency', 'ج.م');
+
+        Mail::assertQueued(NewOrderNotification::class, function ($mail) use ($site, $owner) {
+            return $mail->site->id === $site->id && $mail->hasTo($owner->email);
+        });
+    }
+
+    public function test_merchant_with_multiple_stores_can_switch_active_store_with_isolation(): void
+    {
+        [$owner, $site1] = $this->createTenant('multi@test.sa', 'multi-first', [
+            'business_name' => 'المتجر الأول',
+        ]);
+
+        $site2 = Site::create([
+            'user_id' => $owner->id,
+            'business_name' => 'المتجر الثاني',
+            'business_type' => 'corporate',
+            'slug' => 'multi-second',
+            'subdomain' => 'multi-second',
+            'theme' => 'corporate',
+            'is_published' => true,
+            'subscription_status' => 'active',
+            'plan' => 'lifetime',
+        ]);
+
+        [, $strangerSite] = $this->createTenant('stranger@test.sa', 'stranger-store');
+
+        // Default shows one store and renders switcher
+        $this->actingAs($owner)
+            ->get(route('tenant.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('التبديل بين متاجرك (2)');
+
+        // Switch to site1 explicitly
+        $this->actingAs($owner)
+            ->post(route('tenant.site.switch'), ['site_id' => $site1->id])
+            ->assertRedirect();
+
+        $this->actingAs($owner)
+            ->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('المتجر الأول');
+
+        // Switch to site2
+        $this->actingAs($owner)
+            ->post(route('tenant.site.switch'), ['site_id' => $site2->id])
+            ->assertRedirect();
+
+        $this->actingAs($owner)
+            ->get(route('tenant.editor'))
+            ->assertStatus(200)
+            ->assertSee('المتجر الثاني');
+
+        // Cannot switch to another merchant's store
+        $this->actingAs($owner)
+            ->post(route('tenant.site.switch'), ['site_id' => $strangerSite->id])
+            ->assertStatus(404);
     }
 }

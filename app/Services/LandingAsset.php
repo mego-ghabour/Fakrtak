@@ -71,6 +71,7 @@ class LandingAsset
     {
         $files = [
             'restaurant' => '73e249da17418b02.png',
+            'baantepa' => 'theme-baantepa.png',
             'realestate' => 'b136b5db8861bd3a.png',
             'law' => '25d517c096615cff.png',
             'medical' => '814794ee584cb2ae.png',
