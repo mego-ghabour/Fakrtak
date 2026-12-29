@@ -79,6 +79,12 @@ class WaaSEngineTest extends TestCase
         $response->assertSee('images/themes/baantepa/gallery-1-chef.png');
         $response->assertSee('btTestimonialsMarquee');
         $response->assertSee('bt-why-card');
+
+        // Also verify auto-provisioning when baantepa-demo is missing from DB
+        Site::where('slug', 'baantepa-demo')->delete();
+        $autoResp = $this->get('/site/baantepa-demo');
+        $autoResp->assertStatus(200);
+        $autoResp->assertSee('كاري السلطعون المقرمش');
     }
 
     public function test_products_exist_and_have_whatsapp_links(): void

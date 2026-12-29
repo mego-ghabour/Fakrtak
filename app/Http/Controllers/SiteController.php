@@ -634,15 +634,21 @@ class SiteController extends Controller
      */
     public function show(Request $request, $slug)
     {
-        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->firstOrFail();
-        
+        $site = Site::where('slug', $slug)->orWhere('subdomain', $slug)->first();
+        if (!$site && $slug === 'baantepa-demo') {
+            $site = $this->ensureBaantepaDemoSite();
+        }
+        if (!$site) {
+            abort(404);
+        }
+
         $canBypass = auth()->check() && (auth()->user()->isSuperAdmin() || auth()->id() === $site->user_id);
         if (($site->isSuspended() || !$site->is_published) && !$canBypass) {
             return response()->view('themes.suspended', compact('site'));
         }
 
         $attr = SiteTrafficSource::detectFromRequest($request);
-        $utmSessionKey = 'site_utm_' . $site->id;
+        $utmSessionKey = 'site_utm_' . ($site->id ?: $site->slug);
         if (!session()->has($utmSessionKey) || $attr['has_explicit_utm']) {
             session()->put($utmSessionKey, [
                 'source' => $attr['source'],
@@ -652,34 +658,36 @@ class SiteController extends Controller
         }
         $storedAttr = session()->get($utmSessionKey, $attr);
 
-        $sessionKey = 'viewed_site_' . $site->id;
-        $utmTrackKey = 'utm_tracked_' . $site->id;
+        $sessionKey = 'viewed_site_' . ($site->id ?: $site->slug);
+        $utmTrackKey = 'utm_tracked_' . ($site->id ?: $site->slug);
         $utmSignature = ($storedAttr['source'] ?? 'direct') . '|' . ($storedAttr['campaign'] ?? '');
 
-        if (!session()->has($sessionKey)) {
-            $site->increment('views_count');
-            $site->recordDailyStat('views');
-            session()->put($sessionKey, true);
+        if ($site->exists) {
+            if (!session()->has($sessionKey)) {
+                $site->increment('views_count');
+                $site->recordDailyStat('views');
+                session()->put($sessionKey, true);
 
-            SiteTrafficSource::recordEvent(
-                $site->id,
-                $storedAttr['source'] ?? 'direct',
-                $storedAttr['campaign'] ?? '',
-                'visits',
-                0.0,
-                $storedAttr['medium'] ?? null
-            );
-            session()->put($utmTrackKey, $utmSignature);
-        } elseif ($attr['has_explicit_utm'] && session()->get($utmTrackKey) !== $utmSignature) {
-            SiteTrafficSource::recordEvent(
-                $site->id,
-                $attr['source'],
-                $attr['campaign'],
-                'visits',
-                0.0,
-                $attr['medium']
-            );
-            session()->put($utmTrackKey, $utmSignature);
+                SiteTrafficSource::recordEvent(
+                    $site->id,
+                    $storedAttr['source'] ?? 'direct',
+                    $storedAttr['campaign'] ?? '',
+                    'visits',
+                    0.0,
+                    $storedAttr['medium'] ?? null
+                );
+                session()->put($utmTrackKey, $utmSignature);
+            } elseif ($attr['has_explicit_utm'] && session()->get($utmTrackKey) !== $utmSignature) {
+                SiteTrafficSource::recordEvent(
+                    $site->id,
+                    $attr['source'],
+                    $attr['campaign'],
+                    'visits',
+                    0.0,
+                    $attr['medium']
+                );
+                session()->put($utmTrackKey, $utmSignature);
+            }
         }
 
         $site->load(['availableProducts', 'publishedPages']);
@@ -688,6 +696,72 @@ class SiteController extends Controller
         $allThemes = ThemeManager::all();
 
         return view($viewName, compact('site', 'allThemes'));
+    }
+
+    /**
+     * Auto-provision the Baan Tepa demo site if visited before seeding production DB.
+     */
+    protected function ensureBaantepaDemoSite(): Site
+    {
+        $attributes = [
+            'slug' => 'baantepa-demo',
+            'subdomain' => 'baantepa-demo',
+            'plan' => 'lifetime',
+            'business_type' => 'restaurant',
+            'theme' => 'baantepa',
+            'business_name' => 'مطعم بان تيبا',
+            'tagline' => 'طعام شهي. لحظات لا تُنسى.',
+            'hero_badge' => 'من المزرعة إلى المائدة',
+            'hero_description' => 'اكتشف النكهات الجريئة والمكونات الطازجة وتجارب الطعام الاستثنائية في أجواء دافئة ومفعمة بالحياة.',
+            'hero_image' => null,
+            'cta_text' => 'استكشف القائمة',
+            'cta_url' => '#products',
+            'about_title' => 'جذور في التقاليد، وإبداع لليوم',
+            'about_text' => null,
+            'primary_color' => '#D63C16',
+            'secondary_color' => '#29251F',
+            'font_family' => 'Cairo',
+            'phone' => '+66 2 123 4567',
+            'whatsapp' => '+6621234567',
+            'email' => 'reservations@baantepa.com',
+            'address' => '561 طريق رامخامهينج، هوا ماك، بانج كابي، بانكوك 10240',
+            'working_hours' => 'الأربعاء – الأحد: 5:00 مساءً – 11:00 مساءً',
+            'is_published' => true,
+            'subscription_status' => 'active',
+        ];
+
+        $owner = User::where('role', 'tenant_owner')->first() ?? User::first();
+        if (!$owner) {
+            return new Site($attributes);
+        }
+
+        $site = Site::firstOrCreate(
+            ['slug' => 'baantepa-demo'],
+            array_merge($attributes, ['user_id' => $owner->id])
+        );
+
+        if ($site->products()->count() === 0) {
+            $dishes = [
+                ['كاري السلطعون المقرمش', 'الأطباق الرئيسية', 24, 'الأكثر طلباً', 'سلطعون أزرق مطهو في صلصة الكاري الأصفر بالكركم العطري وأوراق التنبول.', 'images/themes/baantepa/dish-crab-curry.png'],
+                ['ساتاي الواغيو المشوي', 'المشويات', 28, 'اختيار الشيف', 'أسياخ لحم الواغيو المشوية على اللهب مع صلصة الفول السوداني المحمص والخيار المخلل.', 'images/themes/baantepa/dish-wagyu-satay.png'],
+                ['سلطة الروبيان والبوملي', 'السلطات', 20, 'الأكثر طلباً', 'قطع البوملي الحلوة مع الروبيان النهري المشوي وجوز الهند المحمص وتتبيلة الليمون والفلفل.', 'images/themes/baantepa/dish-shrimp-pomelo.png'],
+                ['تارت المانجو الذهبي', 'الحلويات', 20, 'شائع', 'مانجو نام دوك ماي الحلوة فوق أرز جوز الهند الدافئ مع حبوب المونج المقرمشة.', 'images/themes/baantepa/dish-mango-tart.png'],
+            ];
+            foreach ($dishes as $idx => $dish) {
+                $site->products()->create([
+                    'name' => $dish[0],
+                    'category' => $dish[1],
+                    'price' => $dish[2],
+                    'badge' => $dish[3],
+                    'description' => $dish[4],
+                    'image' => $dish[5],
+                    'is_available' => true,
+                    'sort_order' => $idx + 1,
+                ]);
+            }
+        }
+
+        return $site;
     }
 
     /**
